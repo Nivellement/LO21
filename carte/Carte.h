@@ -25,6 +25,7 @@ using namespace std;
  */
 
 enum class Face {Recto, Verso}; //A discuter mais permet de savoir dans Plateau si la carte place est sur sa face recto ou verso
+enum class Position {HG, HD, M, BG, BD};//Pour donner la position d'un coin sur une carte
 
 namespace Codex {
 
@@ -78,35 +79,35 @@ namespace Codex {
         string couleur;
         vector<Coin> verso;
         vector<Coin> recto;
-        Coin milieuVerso;
-        Coin milieuRecto;
+        vector<Milieu> milieuVerso; //On va utiliser un vecteur pour le milieu car il est possible d'avoir jusqu'a 3 ressources/objets au mileiu d'une carte
+        vector<Milieu> milieuRecto;
 
     public :
-        CartePlacement(const int i, const string& c, Coin& vhg, Coin& vhd, Coin& vbg, Coin& vbd
-        , Coin& rhg, Coin& rhd, Coin& rbg, Coin& rbd, Coin& vm, Coin& rm); // v = verso, r = recto, h = haut, g = gauche, d = droit
-        //L'attribut position des coins est instancie dans le constructeur de CartePlacement
+        CartePlacement( int i, const string& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
+        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm); // v = verso, r = recto
 
         const string& getCouleur() const {return couleur;}
-        const Coin& getCoin(Position p, Face f) const ; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
 
+        Coin& getCoin(Position p, Face f) ; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
+        Milieu& getMilieuVerso(size_t i, Face f);
     };
 
-ostream& operator<<(ostream& f, const CartePlacement& cp);
+ostream& operator<<(ostream& f, CartePlacement& cp);
 
     //CarteDepart prend exactement les meme attributs qu'une carte de placement aucune difference
     class CarteDepart : public CartePlacement {
 
     public :
-        CarteDepart(const int i, const string& c, Coin& vhg, Coin& vhd, Coin& vbg, Coin& vbd
-        , Coin& rhg, Coin& rhd, Coin& rbg, Coin& rbd, Coin& vm, Coin& rm) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm){}
+        CarteDepart(const int i, const string& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
+        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm){}
 
     };
 
     class CarteRessource : public CartePlacement {
 
     public :
-        CarteRessource(const int i, const string& c, Coin& vhg, Coin& vhd, Coin& vbg, Coin& vbd
-        , Coin& rhg, Coin& rhd, Coin& rbg, Coin& rbd, Coin& vm, Coin& rm) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm){}
+        CarteRessource(const int i, const string& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
+        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm){}
 
     };
 

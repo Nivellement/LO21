@@ -15,34 +15,42 @@ std::ostream& operator<<(std::ostream& f, const Carte& c) {
 //***Carte***///
 
 //***CartePlacement***///
-CartePlacement::CartePlacement(const int i, const string& c, Coin& vhg, Coin& vhd, Coin& vbg, Coin& vbd
-        , Coin& rhg, Coin& rhd, Coin& rbg, Coin& rbd, Coin& vm, Coin& rm) :
-        Carte(i), couleur(c), verso{vhg, vhd, vbg, vbd}, recto{rhg, rhd, rbg, rbd}, milieuVerso(vm), milieuRecto(rm) {
-    vhg.setPosition(Position::HG); vhd.setPosition(Position::HD); vbg.setPosition(Position::BG); vbd.setPosition(Position::BD);
-    rhg.setPosition(Position::HG); rhd.setPosition(Position::HD); rbg.setPosition(Position::BG); rbd.setPosition(Position::BD);
-    vm.setPosition(Position::M); rm.setPosition(Position::M);
-}        //L'attribut position des coins est instancie dans le constructeur de CartePlacement => CartePlace plus tres utile !?
+CartePlacement::CartePlacement(const int i, const string& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
+        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : Carte(i) {
+
+}    //L'attribut position des coins est instancie dans le constructeur de CartePlacement => CartePlace plus tres utile !?
 
 
 
-ostream& operator<<(ostream& f, const CartePlacement& cp){
+ostream& Codex::operator<<(ostream& f, CartePlacement& cp){
+
     f <<"Id = " << cp.getId() << endl;
     f <<"Verso : " << endl;
-    f <<cp.getCoin(Position::HG, Face::Verso)<<"\t"<<cp.getCoin(Position::HD, Face::Verso)<<endl;
-    f <<"\t"<<cp.getCoin(Position::M, Face::Verso)<<"----------"<<endl;
-    f <<cp.getCoin(Position::BG, Face::Verso)<<"\t"<<cp.getCoin(Position::BG, Face::Verso)<<endl;
+    cp.getCoin(Position::HD, Face::Verso).print(f);
+    f <<"\t";
+    cp.getCoin(Position::M, Face::Verso).print(f);
+    f <<"----------"<<endl;
+    cp.getCoin(Position::BG, Face::Verso).print(f);
+    f <<"\t";
+    cp.getCoin(Position::BG, Face::Verso).print(f);
+    f<<endl;
     f <<"Recto : " << endl;
-    f <<cp.getCoin(Position::HG, Face::Recto)<<"\t"<<cp.getCoin(Position::HD, Face::Recto)<<endl;
-    f <<"\t"<<cp.getCoin(Position::M, Face::Recto)<<"----------"<<endl;
-    f <<cp.getCoin(Position::BG, Face::Recto)<<"\t"<<cp.getCoin(Position::BG, Face::Recto)<<endl;
+    cp.getCoin(Position::HG, Face::Recto).print(f);
+    f <<"\t";
+    cp.getCoin(Position::HD, Face::Recto).print(f);
+    f <<endl;
+    f <<"\t";
+    cp.getCoin(Position::M, Face::Recto).print(f);
+    f<<"----------"<<endl;
+    cp.getCoin(Position::BG, Face::Recto).print(f);
+    f<<"\t";
+    cp.getCoin(Position::BG, Face::Recto).print(f);
+    f<<endl;
 
     return f;
 }
 
-const Coin& CartePlacement::getCoin(Position p, Face f) const {
-    if (p == Position::NaN) {
-        throw CarteException("On ne pas acceder a une position NaN d'une carte.\nNaN est utilise uniquement a l'instanciation de l'attribut position d'un coin \n");
-    }
+Coin& CartePlacement::getCoin(const Position p, const Face f) {
 
     if (f == Face::Verso) {
         if (p == Position::HG) {
@@ -56,9 +64,6 @@ const Coin& CartePlacement::getCoin(Position p, Face f) const {
         }
         else if (p == Position::BD) {
             return verso[3];
-        }
-        else if (p == Position::M) {
-            return milieuVerso;
         }
     }
     else {
@@ -74,12 +79,22 @@ const Coin& CartePlacement::getCoin(Position p, Face f) const {
         else if (p == Position::BD) {
             return recto[3];
         }
-        else if (p == Position::M) {
-            return milieuRecto;
-        }
 
     }
-    throw CarteException("PROBLEME DE CODE DE LA METHODE"); //SIMPLE ERROR DE VERIF DE CODE
+    throw CarteException("IL FAUT UTILISER GETMILIEU POUR LES MILIEU ET PAS GETCOIN!!!!"); //SIMPLE ERROR DE VERIF DE CODE
+}
+
+Milieu& CartePlacement::getMilieuVerso(const size_t i, Face f) {
+    if (i <= 2) {
+        if (f == Face::Verso) {
+            return milieuVerso[i];
+        }
+        else {
+            return milieuRecto[i];
+        }
+    }
+
+    throw CarteException("Il peut y avoir au maximum 3 trucs au centre d'une carte donc i compris entre 0 et 2");
 }
 
 //***CartePlacement***///

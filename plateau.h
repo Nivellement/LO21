@@ -8,21 +8,22 @@
 
 
 class Plateau {
-     Codex::Coin matrice[100][100];
+     Codex::Coin* matrice[100][100];
 
     public :
-    explicit Plateau(const Codex::CarteDepart& cd, Face f);
-    bool peutAjouterCarte(const Codex::CartePlacement& cd, Face f, const size_t& i, const size_t& j) const;
-    bool verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
-    bool verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
-    bool verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
-    bool verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
-    void insererHG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
-    void insererHD(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
-    void insererBG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
-    void insererBD(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
+    explicit Plateau() : matrice{} {}; //Normalement matrice{} met tout a nullptr
+    explicit Plateau(Codex::CarteDepart& cd, Face f);
+    bool peutAjouterCarte(Codex::CartePlacement& cd, Face f, const size_t& i, const size_t& j) const;
+    bool verifInsereHG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
+    bool verifInsereHD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
+    bool verifInsereBG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
+    bool verifInsereBD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
+    void insererHG(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
+    void insererHD(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
+    void insererBG(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
+    void insererBD(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
 
-    void ajouterCarte(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
+    void ajouterCarte(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
 
 };
 

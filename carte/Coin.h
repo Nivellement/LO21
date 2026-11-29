@@ -15,10 +15,10 @@
  * adresse. Les objets Ressource / Objet passés au constructeur doivent donc
  * exister plus longtemps que le coin (pas de temporaire).
  */
-enum class Position {NaN, HG, HD, M, BG, BD};//Pour donner la position d'un coin sur une carte
 //ATTENTION : l'attribut position de coin est instancie a la creation de la carte
 //+ Utiliser en parametre a la palce de int position pour renvoyer un coin precis de la partie verso ou recto d'une carte
 
+enum class Couleur{Vert, Rouge, Bleu, NaN}; //NaN car je crois qu'il y a des cartes sans couleurs
 
 namespace Codex {
 
@@ -27,16 +27,14 @@ namespace Codex {
     private:
         RessourceType ressource;   // nullptr si le coin ne contient pas de ressource
         Objet* objet;           // nullptr si le coin ne contient pas d'objet
-        Position position;            // position ne sera instancie que lorsque est asscoie a une carte (et donc a un coin)
-        void setPosition(const Position& p) {position = p;} //Placee dans la partie private car on souhaite que seul CartePlacement puisse instancier l'attribut
-
     public:
         // Coin vide
-        explicit Coin() : ressource(RessourceType::NaN), objet(nullptr), position(Position::NaN) {}
+        explicit Coin() : ressource(RessourceType::NaN), objet(nullptr) {}
 
         // Coin un constructeur pour chaque possibilité de coin faisable. Le bon sera appeler automatiquement.
-        explicit Coin(const RessourceType& r) : ressource(r), objet(nullptr), position(Position::NaN) {}
-        explicit Coin(Objet& o) : ressource(RessourceType::NaN), objet(&o), position(Position::NaN) {}
+        explicit Coin(const RessourceType& r) : ressource(r), objet(nullptr) {}
+        explicit Coin(Objet& o) : ressource(RessourceType::NaN), objet(&o) {}
+        virtual ~Coin() = default; //Savoir qui est responsable de la destruction de Objet*
 
         // Truc qui sera sûrement utile
         bool estVide() const;
@@ -46,11 +44,68 @@ namespace Codex {
         // Accesseurs **en lecture uniquement**: renvoient nullptr si le coin ne contient pas ce type d'élément
         const RessourceType& getRessource() const {return ressource;}
         const Objet* getObjet() const {return objet;};
-        Position getPosition() const {return position;}
+        virtual void print(std::ostream& f) const = 0;   // pure => Coin abstraite
     };
 
-    std::ostream& operator<<(std::ostream& f, const Coin& c);
+    class CoinHG : public Coin {
+        bool recouvre; //Cet attribut va nous permettre de realiser les verifications pour savoir si on peut poser une carte
 
+        public:
+            CoinHG() : Coin(), recouvre(false) {}
+            ~CoinHG() override = default;
+            explicit CoinHG(const RessourceType& r) : Coin(r), recouvre(false) {}
+            explicit CoinHG(Objet& o) : Coin(o), recouvre(false) {}
+            void print(std::ostream& f) const override;
+            void setRecouvre(const bool r) { recouvre = r; }
+
+    };
+
+    class CoinBG : public Coin {
+        bool recouvre; //Cet attribut va nous permettre de realiser les verifications pour savoir si on peut poser une carte
+
+    public:
+        CoinBG() : Coin(), recouvre(false) {}
+        ~CoinBG() override = default;
+        explicit CoinBG(const RessourceType& r) : Coin(r), recouvre(false) {}
+        explicit CoinBG(Objet& o) : Coin(o), recouvre(false) {}
+        void print(std::ostream& f) const override;
+
+    };
+
+    class CoinHD : public Coin {
+        bool recouvre; //Cet attribut va nous permettre de realiser les verifications pour savoir si on peut poser une carte
+
+    public:
+        CoinHD() : Coin(), recouvre(false) {}
+        ~CoinHD() override = default;
+        explicit CoinHD(const RessourceType& r) : Coin(r), recouvre(false) {}
+        explicit CoinHD(Objet& o) : Coin(o), recouvre(false) {}
+        void print(std::ostream& f) const override;
+
+    };
+
+    class CoinBD : public Coin {
+        bool recouvre; //Cet attribut va nous permettre de realiser les verifications pour savoir si on peut poser une carte
+
+    public:
+        CoinBD() : Coin(), recouvre(false) {}
+        ~CoinBD() override = default;
+        explicit CoinBD(const RessourceType& r) : Coin(r), recouvre(false) {}
+        explicit CoinBD(Objet& o) : Coin(o), recouvre(false) {}
+        void print(std::ostream& f) const override;
+
+    };
+
+    class Milieu : public Coin {
+        Couleur couleur;
+        public:
+        Milieu() : Coin(), couleur(Couleur::NaN){}
+        ~Milieu() override = default;
+        explicit Milieu(const RessourceType& r) : Coin(r), couleur(Couleur::NaN) {}
+        explicit Milieu(Objet& o) : Coin(o), couleur(Couleur::NaN) {}
+        void print(std::ostream& f) const override;
+
+    };
 }
 
 #endif
