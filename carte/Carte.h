@@ -33,7 +33,7 @@ namespace Codex {
         string info;
 
         public:
-        CarteException(const string& i) : info(i){}
+        explicit CarteException(const string& i) : info(i){}
         const string& getInfo() const { return info;}
     };
     class Carte {
@@ -61,8 +61,6 @@ namespace Codex {
     };
 
     // Affichage d'une carte de n'importe quel type sur un flux (appelle afficher)
-    ostream& operator<<(ostream& f, const Carte& c);
-
     /*
     On cree deux vecteur qui vont contenir les 4 coins de chaque face (recto et verso)
     On devrait utiliser array au lieu de vector car array nous permet de preciser une taille (=> array<Coin, 4>)
@@ -77,19 +75,23 @@ namespace Codex {
     class CartePlacement : public Carte {
     protected :
         string couleur;
-        vector<Coin> verso;
-        vector<Coin> recto;
+        vector<Coin*> verso;
+        vector<Coin*> recto;
         vector<Milieu> milieuVerso; //On va utiliser un vecteur pour le milieu car il est possible d'avoir jusqu'a 3 ressources/objets au mileiu d'une carte
         vector<Milieu> milieuRecto;
 
+
     public :
-        CartePlacement( int i, const string& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
+        CartePlacement( int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
         , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm); // v = verso, r = recto
 
         const string& getCouleur() const {return couleur;}
 
         Coin& getCoin(Position p, Face f) ; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
-        Milieu& getMilieuVerso(size_t i, Face f);
+        Milieu& getMilieu(size_t i, Face f);
+
+        void afficher(std::ostream& f) const override {}
+
     };
 
 ostream& operator<<(ostream& f, CartePlacement& cp);
@@ -98,7 +100,7 @@ ostream& operator<<(ostream& f, CartePlacement& cp);
     class CarteDepart : public CartePlacement {
 
     public :
-        CarteDepart(const int i, const string& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
+        CarteDepart(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
         , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm){}
 
     };
@@ -106,7 +108,7 @@ ostream& operator<<(ostream& f, CartePlacement& cp);
     class CarteRessource : public CartePlacement {
 
     public :
-        CarteRessource(const int i, const string& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
+        CarteRessource(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
         , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm){}
 
     };

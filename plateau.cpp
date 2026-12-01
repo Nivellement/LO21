@@ -8,17 +8,17 @@
 Plateau::Plateau(Codex::CarteDepart& cd, const Face f) : matrice{} { //matrice{} permet normalement de mettre toutes les cases a Nullptr
     if (f == Face::Verso) {
         matrice[50][50] = &(cd.getCoin(Position::M, Face::Verso));
-        matrice[51][49] = &(cd.getCoin(Position::HG, Face::Verso));
-        matrice[51][51] = &(cd.getCoin(Position::HD, Face::Verso));
-        matrice[49][49] = &(cd.getCoin(Position::BG, Face::Verso));
-        matrice[49][51] = &(cd.getCoin(Position::BD, Face::Verso));
+        matrice[49][49] = &(cd.getCoin(Position::HG, Face::Verso));
+        matrice[49][51] = &(cd.getCoin(Position::HD, Face::Verso));
+        matrice[51][49] = &(cd.getCoin(Position::BG, Face::Verso));
+        matrice[51][51] = &(cd.getCoin(Position::BD, Face::Verso));
     }
     else {
         matrice[50][50] = &(cd.getCoin(Position::M, Face::Recto));
-        matrice[51][49] = &(cd.getCoin(Position::HG, Face::Recto));
-        matrice[51][51] = &(cd.getCoin(Position::HD, Face::Recto));
-        matrice[49][49] = &(cd.getCoin(Position::BG, Face::Recto));
-        matrice[49][51] = &(cd.getCoin(Position::BD, Face::Recto));
+        matrice[49][49] = &(cd.getCoin(Position::HG, Face::Recto));
+        matrice[49][51] = &(cd.getCoin(Position::HD, Face::Recto));
+        matrice[51][49] = &(cd.getCoin(Position::BG, Face::Recto));
+        matrice[51][51] = &(cd.getCoin(Position::BD, Face::Recto));
     }
 }
 
@@ -68,23 +68,24 @@ bool Plateau::peutAjouterCarte(Codex::CartePlacement& cd, const Face f, const si
     }
 
     const Codex::Coin* c = matrice[i][j];
-    const RessourceType r = c->getRessource();
-    if (r == RessourceType::Vide) {
-        if (dynamic_cast<const Codex::CoinHG*>(c)) { //pointeur nul (nullptr) → false
-                                                    //pointeur non nul (n'importe quelle adresse valide) → true
-            return verifInsereHG(cd, f, i, j);
-        }
-        else if (dynamic_cast<const Codex::CoinHD*>(c)) {
-            return verifInsereHD(cd, f, i, j);
-        }
-        else if (dynamic_cast<const Codex::CoinBG*>(c)) {
-            return verifInsereBG(cd, f, i, j);
-        }
-        else if (dynamic_cast<const Codex::CoinBD*>(c)) {
-            return verifInsereBD(cd, f, i, j);
+    if (c != nullptr) {
+        const RessourceType r = c->getRessource();
+        if (r == RessourceType::Vide) {
+            if (dynamic_cast<const Codex::CoinHG*>(c)) { //pointeur nul (nullptr) → false
+                //pointeur non nul (n'importe quelle adresse valide) → true
+                return verifInsereHG(cd, f, i, j);
+            }
+            else if (dynamic_cast<const Codex::CoinHD*>(c)) {
+                return verifInsereHD(cd, f, i, j);
+            }
+            else if (dynamic_cast<const Codex::CoinBG*>(c)) {
+                return verifInsereBG(cd, f, i, j);
+            }
+            else if (dynamic_cast<const Codex::CoinBD*>(c)) {
+                return verifInsereBD(cd, f, i, j);
+            }
         }
     }
-
     return false;
 }
 
@@ -139,5 +140,15 @@ void Plateau::ajouterCarte(Codex::CartePlacement& c, Face f, const size_t& i, co
         if (dynamic_cast<const Codex::CoinBD*>(coin)) {
             insererBD(c, f, i, j);
         }
+    }
+}
+
+void Plateau::afficher(std::ostream& f) const {
+    for (auto& i : matrice) {
+        for (auto& j : i) {
+            if (j != nullptr) { j->print(f);}
+            else f << "     ";
+        }
+        f << '\n';
     }
 }

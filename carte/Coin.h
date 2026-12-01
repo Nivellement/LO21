@@ -21,25 +21,33 @@
 enum class Couleur{Vert, Rouge, Bleu, NaN}; //NaN car je crois qu'il y a des cartes sans couleurs
 
 namespace Codex {
-
     class Coin {
         friend class CartePlacement;
-    private:
+
+    protected:
+        //Les attributs en protected car permet aux classes filles d'acceder par leur nom aux attributs
         RessourceType ressource;   // nullptr si le coin ne contient pas de ressource
         Objet* objet;           // nullptr si le coin ne contient pas d'objet
+        Couleur couleur;
+
+        static const char* ansi(Couleur c);      // static : pas besoin de this
+        char symbole() const;
+        void setCouleur(const Couleur c) { couleur = c; }
+
     public:
         // Coin vide
-        explicit Coin() : ressource(RessourceType::NaN), objet(nullptr) {}
+        explicit Coin() : ressource(RessourceType::NaN), objet(nullptr), couleur(Couleur::NaN) {}
 
         // Coin un constructeur pour chaque possibilité de coin faisable. Le bon sera appeler automatiquement.
-        explicit Coin(const RessourceType& r) : ressource(r), objet(nullptr) {}
-        explicit Coin(Objet& o) : ressource(RessourceType::NaN), objet(&o) {}
+        explicit Coin(const RessourceType& r) : ressource(r), objet(nullptr), couleur(Couleur::NaN) {}
+        explicit Coin(Objet& o) : ressource(RessourceType::NaN), objet(&o), couleur(Couleur::NaN) {}
+
         virtual ~Coin() = default; //Savoir qui est responsable de la destruction de Objet*
 
         // Truc qui sera sûrement utile
-        bool estVide() const;
-        bool aRessource() const;
-        bool aObjet() const;
+        bool estVide() const { return (objet == nullptr && ressource == RessourceType::NaN ); }
+        bool aRessource() const { return (ressource != RessourceType::NaN); }
+        bool aObjet() const {return (objet != nullptr);}
 
         // Accesseurs **en lecture uniquement**: renvoient nullptr si le coin ne contient pas ce type d'élément
         const RessourceType& getRessource() const {return ressource;}
@@ -97,12 +105,11 @@ namespace Codex {
     };
 
     class Milieu : public Coin {
-        Couleur couleur;
         public:
-        Milieu() : Coin(), couleur(Couleur::NaN){}
+        Milieu() : Coin() {}
         ~Milieu() override = default;
-        explicit Milieu(const RessourceType& r) : Coin(r), couleur(Couleur::NaN) {}
-        explicit Milieu(Objet& o) : Coin(o), couleur(Couleur::NaN) {}
+        explicit Milieu(const RessourceType& r) : Coin(r) {}
+        explicit Milieu(Objet& o) : Coin(o) {}
         void print(std::ostream& f) const override;
 
     };

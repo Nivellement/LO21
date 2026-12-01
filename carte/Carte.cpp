@@ -7,18 +7,22 @@ using namespace Codex;
 
 //***Carte***///
 
-std::ostream& operator<<(std::ostream& f, const Carte& c) {
-    f <<"Id = " << c.getId() << endl;
-    return f;
-}
-
 //***Carte***///
 
 //***CartePlacement***///
-CartePlacement::CartePlacement(const int i, const string& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
-        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : Carte(i) {
+CartePlacement::CartePlacement(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
+        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : Carte(i),
+        verso{&vhg, &vhd, &vbg, &vbd}, recto{&rhg, &rhd, &rbg, &rbd}  {
+        vhg.setCouleur(c); vhd.setCouleur(c); vbd.setCouleur(c); vbg.setCouleur(c);
 
-}    //L'attribut position des coins est instancie dans le constructeur de CartePlacement => CartePlace plus tres utile !?
+    for (auto& m : vm) {
+        m.setCouleur(c);
+    }
+
+    for (auto& m : rm) {
+        m.setCouleur(c);
+    }
+}
 
 
 
@@ -54,37 +58,43 @@ Coin& CartePlacement::getCoin(const Position p, const Face f) {
 
     if (f == Face::Verso) {
         if (p == Position::HG) {
-            return verso[0];
+            return *verso[0];
         }
         else if (p == Position::HD) {
-            return verso[1];
+            return *verso[1];
         }
         else if (p == Position::BG) {
-            return verso[2];
+            return *verso[2];
         }
         else if (p == Position::BD) {
-            return verso[3];
+            return *verso[3];
+        }
+        else if (p == Position::M) {
+            return milieuVerso[0];
         }
     }
     else {
         if (p == Position::HG) {
-            return recto[0];
+            return *recto[0];
         }
         else if (p == Position::HD) {
-            return recto[1];
+            return *recto[1];
         }
         else if (p == Position::BG) {
-            return recto[2];
+            return *recto[2];
         }
         else if (p == Position::BD) {
-            return recto[3];
+            return *recto[3];
+        }
+        else if (p == Position::M) {
+            return milieuRecto[0];
         }
 
     }
     throw CarteException("IL FAUT UTILISER GETMILIEU POUR LES MILIEU ET PAS GETCOIN!!!!"); //SIMPLE ERROR DE VERIF DE CODE
 }
 
-Milieu& CartePlacement::getMilieuVerso(const size_t i, Face f) {
+Milieu& CartePlacement::getMilieu(const size_t i, const Face f) {
     if (i <= 2) {
         if (f == Face::Verso) {
             return milieuVerso[i];

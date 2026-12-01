@@ -25,6 +25,8 @@ class Plateau {
 
     void ajouterCarte(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
 
+    void afficher(std::ostream& f) const ;
+
 };
 
 
