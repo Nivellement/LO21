@@ -14,7 +14,8 @@
 ## 1. Tâches réalisées au cours de cette 3e phase
 
 L'objectif était d’implémenter la  plupart des fonctionnalités à partir de notre UML pour avoir un prototype jouable.
-Lors de cette 3eme phase, nous ne sommes pas parvenus à tout implémenter et définir. Toutes les classes relatives au plateau d'un joueur ainsi que le plateau lui-même ont été implémentées. Les différentes pioches présentes dans Codex Naturalis ont également été entièrement réalisées.
+Lors de cette troisième phase, nous avons principalement avancé sur l'implémentation des classes liées au plateau, aux pioches et au déroulement d'une partie. Nous avons également développé le module Tybor pour le mode solo.
+Cependant, certaines classes et fonctionnalités restent à terminer ou à intégrer. Nous disposons donc de plusieurs modules développés et testés séparément, mais pas encore d'une version complète du jeu jouable en console.
 
 
 ### 1.1 Tableau récapitulatif des tâches réalisées
@@ -28,8 +29,8 @@ Lors de cette 3eme phase, nous ne sommes pas parvenus à tout implémenter et d�
 | T5 | Déclaration de la class Manager | Élevée | 3h | Ulysse Virlogeux--Chabaille
 | T6 | Fin de la déclaration et définition de plateau + gestion de l'affichage de plateau | Élevée | 6h | Hans Vinçon | 27/11/2026 - 01/12/2026
 | T7 | Rédaction du troisième compte-rendu | Élevée | 3h | Hans Vinçon et Zeineb Mokded | 02/12/2026
-| T8 | Développement de `IA` et `Tybor` : difficultés, ressources, score et arbre décisionnel du mode solo | Élevée | À renseigner | Zeineb Mokded | Module autonome développé ; intégration non faite | Zeineb : … h |
-| T9 | Tests du module Tybor (initialisation, décisions et ordre des colonnes) | Moyenne | À renseigner | Zeineb Mokded | Tests autonomes réalisés | Zeineb : … h |
+| T8 | Développement de `IA` et `Tybor` : difficultés, ressources, score et arbre décisionnel du mode solo | Élevée | 5h | Zeineb Mokded | Fin novembre – début décembre |
+| T9 | Tests du module Tybor (initialisation, décisions et ordre des colonnes) | Moyenne | 2h | Zeineb Mokded | Tests autonomes réalisés | Début décembre |
 
 ## 2. Bilan sur la cohésion de groupe et l'implication
 
@@ -47,7 +48,7 @@ L'architecture du projet étant établie, un travail de programmation considéra
 
 * **Ulysse Virlogeux--Chabaille** : Annonce des tâches à réaliser à travers Discord et organisation du projet. L'implication dans la programmation n'as pas non plus été négligé puisqu'il est celui qui s'est chargé de la création du .h de carte et de la plus part de ses dépendances.
 * **Hans Vinçon** : Développement de l'UML. Déclaration et définition des classes filles de la classe Carte. 
-* **Victor Pottier** : Rédaction du compte-rendu. Ne disposant pas de Visual Studio ni de CodeBlocks sur son ordinateur personnel, des installations seront à prévoir rapidement en anticipation du fort travail de programmation qui devra être réalisé.
+* **Victor Pottier** : Ne disposant pas de Visual Studio ni de CodeBlocks sur son ordinateur personnel, des installations seront à prévoir rapidement en anticipation du fort travail de programmation qui devra être réalisé.
 * **Zeineb Mokded** : Après le travail sur l'UML et les classes liées aux objectifs réalisé lors de la phase précédente, développement du module Tybor pour le mode solo. Création des fichiers `iA.h` et `iA.cpp`, puis de `tybor.h` et `tybor.cpp` pour gérer ses ressources, son score et ses décisions selon les règles du jeu. Réalisation de plusieurs tests pour vérifier son fonctionnement. L'intégration avec `ManagerSolo` reste à faire.
 
 Bilan : très bonne entente du groupe, la prise de décision peut toutefois être ralentie du fait des médians reportés plusieurs fois et des priorités de chacun. Une solide base organisationnelle a été posée, ce qui facilitera la programmation plus poussée du projet.
@@ -68,7 +69,7 @@ Le récapitulatif qui suit résume les choix de conception et d'implémentation 
    * Chaque coin a son propre affichage
 
 * class **Carte** (abstract) :
-  * En accord avec notre UML, nous avons implémenté une sous-class **CartePlacement** qui est lui-meme la class mere de **CarteDepart**, **CarteRessource**, **CarteDorure** et une sous-class CarteObjectif bien distincte des **CartePlacement**
+  * La classe **CartePlacement** hérite de **Carte** et sert de classe mère aux cartes de placement, comme **CarteDepart** et **CarteRessource**. **CarteDorure** est prévue dans cette hiérarchie, mais son implémentation complète reste à vérifier. **CarteObjectif** hérite directement de **Carte**, indépendamment de **CartePlacement**.
 
 * class **Plateau** :
   * La class Plateau représente le plateau du joueur donc l'espace où le joueur va pouvoir insérer des cartes suivant des règles précises. Nous représentons le plateau d'un joueur par une matrice de **Coin***. Pour le moment nous avons défini une taille fixe à la matrice mais nous prévoyons d'allouer dynamiquement l'espace afin d'avoir une taille de matrice "optimale".
@@ -110,19 +111,7 @@ Une architecture détaillée ayant été développée au cours de la phase 2, la
 
 On retrouvera ci-dessous un descriptif détaillé des tâches à anticiper au cours de la prochaine phase.
 
-#### Tableau prévisionnel des tâches jusqu'au CR3
+#### Tableau prévisionnel 
+!!Il faut remplacer entièrement le dernier tableau,
 
-| ID | Tâche / Sous-tâche | Priorité | Complexité | Dépendances | Durée estimée | Responsable (Affectation a priori) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **T1** | **Programmation du squelette de toutes les classes restantes (fichiers .h)**<br>•Besoin de définir classes Position, CartePlacee, CarteDorure, PiocheDorure, etc. | Indispensable | Moyenne | Aucune | 2h | Tous les membres |
-| **T2** | **Fonctionnalités de la classe Plateau**<br>• La méthode peutAjouter vérifiant la permission de placement d'une carte nécessite une attention particulière, l'affichage avec print() est également à considérer | Indispensable | Haute | T1 | 5~6h | Victor Pottier |
-| **T3** | **Fonctionnalités de la classe Joueur**<br>• Fonctionnalité de calcul du score particulièrement complexe | Indispensable | Haute | T2 | 5~6h | Ulysse Virlogeux--Chabaille |
-| **T4** | **Instanciation de toutes les cartes du jeu**<br>• Toutes les cartes du jeu original doivent être instanciées, ce sera un procédé répétitif mais nécessaire pour la définition du constructeur Jeu(). A noter que ces cartes seront sûrement stockées dans une base de données par la suite. | Moyenne | Basse | T1 | 1~2h | Victor Pottier |
-| **T5** | **Fonctionnalités de la classe Jeu**<br>• Une attention particulière sera portée sur la définition du constructeur Jeu(). | Indispensable | Moyenne | T4 | 2~3h | Tous les membres |
-| **T6** | **Fonctionnalités des différentes pioches**<br>• Accès aux cartes instanciées dans Jeu via passage par paramètre, prise en compte de la dimension aléatoire pour la méthode piocher() | Haute | Moyenne | T5 | 1h | Zeineb Mokded |
-| **T7** | **Fonctionnalités de la classe Manager**<br>• La méthode jouerTour() nécessitera une attention particulière | Haute | Haute | T6, T3 | 5~6h | Hans Vinçon |
-| **T8** | Intégration de Tybor | Adapter `ManagerSolo` aux vraies cartes, aux objectifs communs et aux pioches | 5–8 h | Zeineb + responsable du Manager |
-| **T9** | **Tests des différentes fonctionnalités**<br>• Validation du bon fonctionnement des méthodes C++ implémentées, une réunion sera organisée à l'issue de ces tests | Moyenne | Moyenne | T7 | 1h / membre | Tous les membres |
-| **T10** | **Implémentation du mode de Jeu contre l'ordinateur Tybor**<br>• Commencer l'implémentation des stratégies de Tybor et de la sous-classes ManagerSolo | Moyenne | Haute | T7 | 6~7h | Zeineb Mokded + autres membres |
-| **T11** | **Rédaction et mise en forme du Compte Rendu 3**<br>• Création du rapport: détails sur les différents modules du projet et sur les interactions que ces modules ont avec le reste de l'application | Indispensable | Moyenne | T8 | 4~5h | Zeineb Mokded ou Hans Vinçon |
-| **T12** | **Réunion finale et validation CR3**<br>• Relecture collective, mise à jour du GitHub Project, lecture et validation par tous les membres du CR3| Basse | Basse | T10 | 1 h 30 | Tous les membres |
+Actuellement, il présente encore des tâches comme « commencer l'implémentation de Tybor », « rédaction du CR3 » et « réunion de validation du CR3 », alors qu'elles concernent la phase en cours.
