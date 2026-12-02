@@ -91,7 +91,7 @@ Le récapitulatif qui suit résume les choix de conception et d'implémentation 
     * Enfin, voici un exemple pour vérifier la condition selon laquelle nous ne pouvons pas poser le coin d'une carte sur un emplacement non-vide, comme par exemple à l'emplacement de la **CarteDepart** du **Plateau** : 
     <p align="center"><img width="906" height="98" alt="image" src="https://github.com/user-attachments/assets/ec669c70-ec7f-4524-ac8f-0652c44894a6" /></p>
     
-      La méthode de plateau **peutAjouterCarte** renvoie TRUE si l'emplacement renseigné est valide et FALSE sinon. Dans notre cas, sachant que l'emplacement       [50][50] de la matrice de plateau est occupé par un coin non vide d'une des cartes nous obtenons logiquement le message suivant :
+    La méthode de plateau **peutAjouterCarte** renvoie TRUE si l'emplacement renseigné est valide et FALSE sinon. Dans notre cas, sachant que l'emplacement       [50][50] de la matrice de plateau est occupé par un coin non vide d'une des cartes nous obtenons logiquement le message suivant :
     
     <p align="center"><img width="496" height="39" alt="image" src="https://github.com/user-attachments/assets/c11ddb90-3623-471e-be6a-3a4cdd23754f" /></p>
 
