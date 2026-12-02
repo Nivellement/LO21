@@ -16,11 +16,8 @@
 L'objectif était d’implémenter la  plupart des fonctionnalités à partir de notre UML pour avoir un prototype jouable.
 Lors de cette 3eme phase, nous ne sommes pas parvenus à tout implémenter et définir. Toutes les classes relatives au plateau d'un joueur ainsi que le plateau lui-même ont été implémentées. Les différentes pioches présentes dans Codex Naturalis ont également été entièrement réalisées.
 
-### 1.1 Description du travail réalisées
-Pour réaliser cette UML nous nous sommes inspirer du TD SET.
 
-
-### 1.2 Tableau récapitulatif des tâches réalisées
+### 1.1 Tableau récapitulatif des tâches réalisées
 
 | ID | Tâche Macro | Complexité estimée | Durée estimée | Responsable (Affectation a priori) | Date de réalisation
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -28,8 +25,9 @@ Pour réaliser cette UML nous nous sommes inspirer du TD SET.
 | T2 | Réflexion sur "papier" des fonctionnalités de plateau et de son implémentation  | Élevée | 4h | Victor Pottier | 13/11/2026
 | T3 | Début de l’implémentation de plateau et modification des classes associées| Élevée | 3h | Hans Vinçon | 16/11/2026
 | T4 | Réflexion sur "papier" des problématiques rencontrées pour l’implémentation de plateau et l'ajout de cartes dans ce dernier | Élevée | 4h | Victor Pottier - Hans Vinçon | 19/11/2026
-| T5 | Fin de la déclaration et définition de plateau + gestion de l'affichage de plateau | Élevée | 6h | Hans Vinçon | 27/11/2026 - 01/12/2026
-| T6 | Rédaction du troisième compte-rendu | Élevée | 3h | Hans Vinçon | 02/12/2026
+| T5 | Déclaration de la class Manager | Élevée | 3h | Ulysse Virlogeux--Chabaille
+| T6 | Fin de la déclaration et définition de plateau + gestion de l'affichage de plateau | Élevée | 6h | Hans Vinçon | 27/11/2026 - 01/12/2026
+| T7 | Rédaction du troisième compte-rendu | Élevée | 3h | Hans Vinçon | 02/12/2026
 
 ---
 
@@ -56,47 +54,16 @@ Bilan : très bonne entente du groupe, la prise de décision peut toutefois êtr
 
 ---
 
-## 3. Etat d'avancement par rapport au Compte Rendu 1
+## 3. Etat d'avancement par rapport au Compte Rendu 2
 
 
-Le point le plus important concerne la définition plus poussée de l'architecture théorique du projet.
 
-En effet, l'UML associé à cette architecture a été davantage détaillé lors de cette 2e phase du projet. Notamment, les associations et les héritages entre les classes du projet ont été proprement explicités.
+Au cours de l’implémentation de la class **Plateau**, nous nous sommes rendus compte que sa réalisation nécessitait de nombreuses modifications dans les class associées telles que **Coin**, **Carte** ainsi que dans leur sous-class. En conséquence, l'UML n'est plus tout à fait représentatif de ce qui a été implémenté au niveau du code. Il reste cependant primordial et systématiquement utilisé comme base lorsque nous déclarons de nouvelles class. 
 
-Pour réaliser ce diagramme UML nous nous sommes inspirés du TD SET. 
-Voici une description détaillée des différentes relations entre les classes : 
+Le récapitulatif qui suit résume les choix de conception et d'implémentation retenus à l'issue de notre phase de réflexion :
 
-* Compositions :
-    * Les **CarteDePLacement** (**CarteDorure**, **CarteRessource**, **CarteDepart**) possèdent des coins vides ou remplis. De plus, nous considérons que la **CarteDePlacement** est responsable du cycle de vie. Nous avons donc choisis de créer une composition entre **CarteDePlacement** et **Coins**. La cardinalité est 4 du côté de **Coins** et 1 du côté de **CartePlacement** puisque nous considérons qu’un **Coin** est forcément associé à une seule et unique carte.
-    * La classe **Plateau** compose la classe **Joueur**. Nous avons choisis que **Plateau** ne pouvait pas vivre indépendamment de la classe **Joueur**.
-    * Un objet **CartePlacee** est placé sur un objet **Plateau**, il ne peut donc pas exister sans le plateau associé, d’où la relation de composition entre **Plateau** et **CartePlacee**.
-    * L’objet **Manager** est un objet particulier qui contrôle le déroulement de la partie. Une de ses tâches est de notamment assurer la destruction de tous les objets instanciés nécessaires pour jouer la partie une fois que cette dernière se termine. Ainsi, **Manager** gère le cycle de vie des classes **Jeu, PiocheRessource, PiocheDepart, PiocheObjectif, PiocheDorure**, et **Joueur**, impliquant une relation de composition avec ces classes. La destruction de ces classes suffit pour détruire tous les objets du jeu grâce aux autres compositions que nous avons défini.
-    * L’objet **Tybor** est instancié uniquement en mode solo et doit, comme tous les autres objets, être détruit en fin de partie via la classe **Manager**. Ainsi, il existe une relation de composition entre le **Manager** particulier **ManagerSolo** et la classe **Tybor**.
-
-
-* Agrégations  :
-    * Etant donné que les pioches contiennent des cartes mais que le cycle de vie de celles-ci est géré par la classe Jeu, les classes pioches **PiocheRessource**, **PiocheDorure**, **PiocheDepart**, et **PiocheObjectif** sont liés par une agrégation avec les classes **CarteRessource**, **CarteDorure**, **CarteDepart** et **CarteObjectif** respectivement.
-    * La classe **Joueur** possède une main de cartes de placement, c’est donc une relation d’agrégation qui lie la classe **Joueur** à la classe **CarteDePlacement**
-
-* Héritage : 
-    * Les classes **CarteRessource**, **CarteDorure** et **CarteDepart** sont des cartes de placement particulières, elles héritent donc de la classe abstraite **CarteDePlacement**. 
-    * La classe abstraite **CarteDePlacement** est elle même une carte, donc elle hérite d’une classe plus générale Carte, tout comme la classe **CarteObjectif**.
-    * De manière similaire, les classes PiocheRessource, **PiocheDorure**, **PiocheDepart**, et **piocheObjectif** sont des pioches particulières, elles héritent donc de la classe abstraite Pioche.
-    * Enfin, vu que deux modes de jeu sont disponibles (solo ou multijoueur), on divise la classe Manager en 2 sous-classes pour chacun des 2 modes de jeu : **ManagerMulti** et **ManagerSolo** héritent donc de la classe **Manager**.
-
-* Associations simples : les classes suivantes ne sont pas liées par une relation de possession, ce sont donc des associations simples et non des agrégations :
-    * Un **Coin** _contient_ éventuellement une **Ressource** ou un **Objet**
-    * De même les classes **CarteDorure** et **CarteObjectif** _contiennent_ une **ConditionScore**
-    * Une **CartePlacee** _référence_ une **CarteDePlacement**
-    * La classe **Manager** _rend visible_ deux instances de chacune des classes CarteRessource, CarteDorure, et CarteObjectif
-    * La classe Joueur est associée à une CarteObjectif correspondant à son objectif secret. Nous avons choisi une association simple, car le joueur conserve une référence vers cette carte sans pour autant que cela soit une relation de possession. 
-
-Grâce à cet UML, nous avons ensuite pu débuter la programmation du projet, en implémentant concrètement l'architecture théorique, c'est-à-dire en définissant le "squelette" des classes décrites dans l'UML. Plus particulièrement, nous avons déclaré et défini plusieurs classes fondamentales telles que Carte, Player, Manager, Pioche, etc.
-
-Par rapport à la précédente phase, une meilleure organisation et une meilleure communication ont également été mises en place grâce à une séparation concrète des différents thèmes de discussion, ainsi qu'un système d'annonce des tâches à réaliser de manière imminente (système de tickets). Nous avons également approfondi l'utilisation de l'environnement Github afin de maintenir une bonne vision sur l'historique du projet, son avancement, les tâches réalisées au cours du temps, la répartition des tâches, etc.
-
-![alt text](image.png)
-![alt text](image-1.png)
+* class **Coin** (abstract) :
+   * Nous avons choisi de créer des class filles pour chaque coin, c'est a dire pour le coin gauche, le coin droit, etc. Mous avons également considéré que le      **Milieu** des cartes héritait également de class **Coin**. 
 
 ---
 
