@@ -36,7 +36,7 @@ namespace Codex {
 
     public:
         // Coin vide
-        explicit Coin() : ressource(RessourceType::NaN), objet(nullptr), couleur(Couleur::NaN) {}
+        explicit Coin() : ressource(RessourceType::Vide), objet(nullptr), couleur(Couleur::NaN) {}
 
         // Coin un constructeur pour chaque possibilité de coin faisable. Le bon sera appeler automatiquement.
         explicit Coin(const RessourceType& r) : ressource(r), objet(nullptr), couleur(Couleur::NaN) {}

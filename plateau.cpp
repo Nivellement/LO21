@@ -23,16 +23,30 @@ Plateau::Plateau(Codex::CarteDepart& cd, const Face f) : matrice{} { //matrice{}
 }
 
 bool Plateau::verifInsereHG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const{
-    if ((matrice[i-2][j])->getRessource() == RessourceType::Vide &&
-        (matrice[i-2][j-2])->getRessource() == RessourceType::Vide &&
-        (matrice[i][j-2])->getRessource() == RessourceType::Vide &&
-        cAjouter.getCoin(Position::BD, f).getRessource() != RessourceType::NaN) {
+    if (matrice[i][j] == nullptr) {
+        throw Codex::CarteException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
+    }
+    if (matrice[i-2][j] == nullptr && matrice[i-2][j-2] == nullptr && matrice[i][j-2] == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
+    if ((matrice[i-2][j])->getRessource() == RessourceType::Vide &&
+            (matrice[i-2][j-2])->getRessource() == RessourceType::Vide &&
+            (matrice[i][j-2])->getRessource() == RessourceType::Vide &&
+            cAjouter.getCoin(Position::BD, f).getRessource() != RessourceType::NaN)
+        {
+            return true;
+        }
+
     return false;
 }
 
 bool Plateau::verifInsereHD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const{
+    if (matrice[i][j] == nullptr) {
+        throw Codex::CarteException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
+    }
+    if (matrice[i-2][j] == nullptr && matrice[i-2][j+2] == nullptr && matrice[i][j+2] == nullptr) { //Verif importante pour eviter les segmentation fault
+        return true;
+    }
     if ((matrice[i-2][j])->getRessource() == RessourceType::Vide &&
         (matrice[i-2][j+2])->getRessource() == RessourceType::Vide &&
         (matrice[i][j+2])->getRessource() == RessourceType::Vide &&
@@ -43,6 +57,12 @@ bool Plateau::verifInsereHD(Codex::CartePlacement& cAjouter, const Face& f, cons
 }
 
 bool Plateau::verifInsereBG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const{
+    if (matrice[i][j] == nullptr) {
+        throw Codex::CarteException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
+    }
+    if (matrice[i+2][j] == nullptr && matrice[i-2][j-2] == nullptr && matrice[i][j-2] == nullptr) { //Verif importante pour eviter les segmentation fault
+        return true;
+    }
     if ((matrice[i+2][j])->getRessource() == RessourceType::Vide &&
         (matrice[i+2][j-2])->getRessource() == RessourceType::Vide &&
         (matrice[i][j-2])->getRessource() == RessourceType::Vide &&
@@ -54,6 +74,12 @@ bool Plateau::verifInsereBG(Codex::CartePlacement& cAjouter, const Face& f, cons
 
 bool Plateau::verifInsereBD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const{
     //IL NE FAUT PAS OUBLIER DE VERIFER SI UN COIN NE RECOUVRE PAS DEJA LE COIN
+    if (matrice[i][j] == nullptr) {
+        throw Codex::CarteException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
+    }
+    if (matrice[i+2][j] == nullptr && matrice[i+2][j+2] == nullptr && matrice[i][j+2] == nullptr) { //Verif importante pour eviter les segmentation fault
+        return true;
+    }
     if ((matrice[i+2][j])->getRessource() == RessourceType::Vide &&
         (matrice[i+2][j+2])->getRessource() == RessourceType::Vide &&
         (matrice[i][j+2])->getRessource() == RessourceType::Vide &&
