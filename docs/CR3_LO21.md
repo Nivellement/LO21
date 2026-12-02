@@ -75,13 +75,24 @@ Le récapitulatif qui suit résume les choix de conception et d'implémentation 
   * Le constructeur de **Plateau** se fait à partir d'une **CarteDepart**
   * Puisque la class Plateau mobilise toutes les class précédentes voici un premier aperçu de ces différentes fonctionnalités :
     * Ci-dessous, nous voyons ce que donne l'affichage d'une instance **Plateau** avec une **CarteDepart** :
-              <img width="257" height="139" alt="image" src="https://github.com/user-attachments/assets/261b266f-d592-44b4-821c-46cec91f9b00" />
+    
+      <p align="center"><img width="257" height="139" alt="image" src="https://github.com/user-attachments/assets/261b266f-d592-44b4-821c-46cec91f9b00" /></p>
             
     * Lorsque nous ajoutons la "même carte" (seul la couleur de la carte change par rapport à la **CarteDepart**) dans le coin haut-gauche, nous obtenons : 
 
-      <img width="287" height="144" alt="image" src="https://github.com/user-attachments/assets/7b0bf356-f2e3-41b7-96ce-a8e0bc849c78" />
+      <p align="center"><img width="287" height="144" alt="image" src="https://github.com/user-attachments/assets/7b0bf356-f2e3-41b7-96ce-a8e0bc849c78" /></p>
               
-      Note : Lorsque nous avons le coin d'une carte sur-laquelle on ne peut rien poser, le symbole **X** sera affiché à son emplacement. Ici ce n'est pas le cas, donc comme nous le voyons dans l'image ci-dessus l'ajout est correcte. 
+      Note : Lorsque nous avons le coin d'une carte sur-laquelle on ne peut rien poser, le symbole **X** sera affiché à son emplacement. Ici ce n'est pas le cas, donc comme nous le voyons dans l'image ci-dessus l'ajout est correcte.
+
+    * Avec un ajout de la "même carte" (sauf la couleur de la carte qui est verte) dans le coin bas droit de la **CarteDepart** nous obtenons logiquement :
+   
+      <p align="center"><img width="327" height="180" alt="image" src="https://github.com/user-attachments/assets/02c6e1b7-0a71-4f6f-93b5-ccae105f0340" /></p>
+
+    * Enfin, voici un exemple pour vérifier la condition selon laquelle nous ne pouvons pas poser le coin d'une carte sur un emplacement non-vide, comme par exemple à l'emplacement de la **CarteDepart** du **Plateau** : 
+    <p align="center"><img width="906" height="98" alt="image" src="https://github.com/user-attachments/assets/ec669c70-ec7f-4524-ac8f-0652c44894a6" /></p>
+    
+    La méthode de plateau **peutAjouterCarte** renvoie TRUE si l'emplacement renseigné est valide et FALSE sinon. Dans notre cas, sachant que l'emplacement [50][50] de la matrice de plateau est occupé par un coin non vide d'une des cartes nous obtenons logiquement le message suivant : 
+    <p align="center"><img width="496" height="39" alt="image" src="https://github.com/user-attachments/assets/c11ddb90-3623-471e-be6a-3a4cdd23754f" /></p>
 
 
 
