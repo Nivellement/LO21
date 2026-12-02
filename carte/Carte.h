@@ -74,7 +74,7 @@ namespace Codex {
 
     class CartePlacement : public Carte {
     protected :
-        string couleur;
+        Couleur couleur;
         vector<Coin*> verso;
         vector<Coin*> recto;
         vector<Milieu> milieuVerso; //On va utiliser un vecteur pour le milieu car il est possible d'avoir jusqu'a 3 ressources/objets au mileiu d'une carte
@@ -85,8 +85,7 @@ namespace Codex {
         CartePlacement( int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
         , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm); // v = verso, r = recto
 
-        const string& getCouleur() const {return couleur;}
-
+        Couleur getCouleur() const {return couleur;}
         Coin& getCoin(Position p, Face f) ; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
         Milieu& getMilieu(size_t i, Face f);
 
