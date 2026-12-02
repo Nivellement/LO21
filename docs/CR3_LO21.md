@@ -63,8 +63,24 @@ Au cours de l’implémentation de la class **Plateau**, nous nous sommes rendus
 Le récapitulatif qui suit résume les choix de conception et d'implémentation retenus à l'issue de notre phase de réflexion :
 
 * class **Coin** (abstract) :
-   * Pour avoir un affichage unique pour chaque coin d'une carte selon sa position, nous avons choisi de créer des class filles pour chaque coin, c'est a dire    pour le coin gauche, le coin droit, etc. Mous avons également considéré que le **Milieu** des cartes héritait également de class **Coin**.
+   * Pour avoir un affichage unique pour chaque coin d'une carte selon sa position, nous avons choisi de créer des class filles pour chaque coin, c'est-à-dire pour le coin gauche, le coin droit, etc. Mous avons également considéré que le **Milieu** des cartes héritait également de class **Coin**.
    * Un attribut **recouvre** a été ajoute à **Coin**. Il nous permet de savoir si un coin en recouvre un autre. C'est une vérification importante lorsque        l'on veut ajouter une carte dans un plateau et éviter que des cartes se superposent.
+   * Chaque coin a son propre affichage
+
+* class **Carte** (abstract) :
+  * En accord avec notre UML, nous avons implémenté une sous-class **CartePlacement** qui est lui-meme la class mere de **CarteDepart**, **CarteRessource**, **CarteDorure** et une sous-class CarteObjectif bien distincte des **CartePlacement**
+
+* class **Plateau** :
+  * La class Plateau représente le plateau du joueur donc l'espace où le joueur va pouvoir insérer des cartes suivant des règles précises. Nous représentons le plateau d'un joueur par une matrice de **Coin***. Pour le moment nous avons défini une taille fixe à la matrice mais nous prévoyons d'allouer dynamiquement l'espace afin d'avoir une taille de matrice "optimale".
+  * Le constructeur de **Plateau** se fait à partir d'une **CarteDepart**
+  * Puisque la class Plateau mobilise toutes les class precedentes voici un premier aperçu de ces différentes fonctionnalités :
+    * Ci-dessous, nous voyons ce que donne l'affichage d'une instance **Plateau** avec une **CarteDepart**
+    <img width="257" height="139" alt="image" src="https://github.com/user-attachments/assets/261b266f-d592-44b4-821c-46cec91f9b00" />
+    * Lorsque nous ajoutons la "même carte" (seul la couleur de la carte change par rapport à la **CarteDepart**) dans le coin haut-gauche, nous obtenons :
+    <img width="287" height="144" alt="image" src="https://github.com/user-attachments/assets/7b0bf356-f2e3-41b7-96ce-a8e0bc849c78" />
+      Note : Lorsque nous avons le coin d'une carte sur-laquelle on ne peut rien poser, le symbole **X** sera affiché à son emplacement. Ici ce n'est pas le cas, donc comme nous le voyons dans l'image ci-dessus l'ajout est correcte. 
+
+
 
 ---
 
@@ -72,7 +88,7 @@ Le récapitulatif qui suit résume les choix de conception et d'implémentation 
 
 Pour le troisième livrable, l'objectif serait de pouvoir conclure une première version jouable sur terminal du projet. Nous nous concentrerons donc sur la programmation des fonctionnalités essentielles au bon déroulement d'une partie de Codex Naturalis. Ainsi, nous n'accorderons que peu d'importance à l'interface graphique et à la connexion avec une base de données pendant cette prochaine phase.
 
-Une architecture détaillée ayant été dévéloppée au cours de la phase 2, la programmation des classes et de leurs fonctionnalités au cours de la prochaine phase sera nettement facilitée.
+Une architecture détaillée ayant été développée au cours de la phase 2, la programmation des classes et de leurs fonctionnalités au cours de la prochaine phase sera nettement facilitée.
 
 On retrouvera ci-dessous un descriptif détaillé des tâches à anticiper au cours de la prochaine phase.
 
