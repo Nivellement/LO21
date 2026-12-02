@@ -1,4 +1,4 @@
-# Compte Rendu 2 - Projet Codex Naturalis
+# Compte Rendu 3 - Projet Codex Naturalis
 
 **Date de rendu :** Semaine du 30 novembre  
 **Auteur responsable du livrable :** Victor Pottier<br>
