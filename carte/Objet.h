@@ -15,13 +15,13 @@ namespace Codex {
 
     class Objet {
     private:
-        std::string nom;
+        char nom;
 
     public:
-        explicit Objet(const std::string& n);
+        explicit Objet(const char& n) : nom(n) {}
 
         // Accesseur **en lecture uniquement**
-        const std::string& getNom() const;
+        const char& getNom() const { return nom; }
 
         // Pour comparer, regarder le nom
         bool operator==(const Objet& o) const;

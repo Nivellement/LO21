@@ -13,7 +13,7 @@
  *Nouvelles suggestions => considerer Ressource comme un Enum car beaucoup plus simple
 */
 
-enum class RessourceType {Ch, Pap, Loup, Plume, Parch, Potion, Feuille,Vide, NaN};
+enum class RessourceType {Ch, Pap, Loup, Feuille, Vide, NaN};
 //NaN permet d'avoir une valeur par defaut pour les class utilisant cet enum
 //Vide est different de NaN !!! NaN <=> NULL et Vide correspond a un coin vide comme on peut en rencontrer dans le jeu
 /*

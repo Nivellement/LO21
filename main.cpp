@@ -1,10 +1,80 @@
 #include <iostream>
 #include "carte/Carte.h"
-using namespace std;
+#include "plateau.h"
+using namespace Codex;
 
 int main()
 {
-
     cout << "Hello world!" << endl;
+
+    try {
+        // 1. Carte de départ (la ressource et le milieu sont sur le verso)
+        CoinHG vhg(RessourceType::Vide);   CoinHD vhd(RessourceType::Pap);
+        CoinBG vbg(RessourceType::Loup); CoinBD vbd(RessourceType::Vide);
+        CoinHG rhg; CoinHD rhd; CoinBG rbg; CoinBD rbd;
+        Milieu mDepart;
+        vector<Milieu> vm{mDepart}, rm;
+        CarteDepart depart(0, Couleur::Vert, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm);
+
+
+        Plateau p(depart, Face::Verso);
+        cout << "=== Apres la carte de depart ===\n";
+        p.afficher(cout);
+
+
+        // 2. Cartes à ajouter
+        CoinHG vhg1(RessourceType::Vide);   CoinHD vhd1(RessourceType::Pap);
+        CoinBG vbg1(RessourceType::Loup); CoinBD vbd1(RessourceType::Vide);
+        CoinHG rhg1; CoinHD rhd1; CoinBG rbg1; CoinBD rbd1;
+        Milieu mDepart1;
+        vector<Milieu> vm1{mDepart1}, rm1;
+
+        CoinHG vhg2(RessourceType::Vide);   CoinHD vhd2(RessourceType::Pap);
+        CoinBG vbg2(RessourceType::Loup); CoinBD vbd2;
+        CoinHG rhg2; CoinHD rhd2; CoinBG rbg2; CoinBD rbd2;
+        Milieu mDepart2;
+        vector<Milieu> vm2{mDepart2}, rm2;
+
+
+
+        CarteRessource* c1 = new CarteRessource(1, Couleur::Bleu, vhg1, vhd1, vbg1, vbd1, rhg1, rhd1, rbg1, rbd1, vm1, rm1);
+        CarteRessource* c2 = new CarteRessource(2, Couleur::Rouge, vhg2, vhd2, vbg2, vbd2, rhg2, rhd2, rbg2, rbd2, vm2, rm2);
+
+        // HYPOTHESE : (i, j) = case du plateau visée par la carte.
+        // A adapter selon ce que fait vraiment peutAjouterCarte / ajouterCarte.
+        const size_t i1 = 49, j1 = 49;
+        const size_t i2 = 51, j2 = 51;
+
+        // 3. Ajout valide
+        if (p.peutAjouterCarte(*c1, Face::Verso, i1, j1)) {
+            p.ajouterCarte(*c1, Face::Verso, i1, j1);
+            cout << "\n=== Apres ajout de c1 en (" << i1 << "," << j1 << ") ===\n";
+        } else {
+            cout << "\nc1 refusee en (" << i1 << "," << j1 << ")\n";
+        }
+        p.afficher(cout);
+
+        // 4. Ajout de c2
+        if (p.peutAjouterCarte(*c2, Face::Verso, i2, j2)) {
+            p.ajouterCarte(*c2, Face::Verso, i2, j2);
+            cout << "\n=== Apres ajout de c2 en (" << i2 << "," << j2 << ") ===\n";
+        } else {
+            cout << "\nc2 refusee en (" << i2 << "," << j2 << ")\n";
+        }
+        p.afficher(cout);
+
+        // 5. Cas qui doit être refusé : case déjà occupée par la carte de départ
+        cout << "\nAjout sur la case de depart (doit etre refuse) : "
+             << (p.peutAjouterCarte(*c1, Face::Verso, 50, 50) ? "ACCEPTE (bug ?)" : "refuse (ok)")
+             << '\n';
+
+        delete c1;
+        delete c2;
+
+    }
+    catch (const CarteException& e) {
+        cerr << "Erreur carte : " << e.getInfo() << '\n';
+        return 1;
+    }
     return 0;
 }
