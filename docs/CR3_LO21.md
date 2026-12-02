@@ -73,11 +73,13 @@ Le récapitulatif qui suit résume les choix de conception et d'implémentation 
 * class **Plateau** :
   * La class Plateau représente le plateau du joueur donc l'espace où le joueur va pouvoir insérer des cartes suivant des règles précises. Nous représentons le plateau d'un joueur par une matrice de **Coin***. Pour le moment nous avons défini une taille fixe à la matrice mais nous prévoyons d'allouer dynamiquement l'espace afin d'avoir une taille de matrice "optimale".
   * Le constructeur de **Plateau** se fait à partir d'une **CarteDepart**
-  * Puisque la class Plateau mobilise toutes les class precedentes voici un premier aperçu de ces différentes fonctionnalités :
+  * Puisque la class Plateau mobilise toutes les class précédentes voici un premier aperçu de ces différentes fonctionnalités :
     * Ci-dessous, nous voyons ce que donne l'affichage d'une instance **Plateau** avec une **CarteDepart**
-    <img width="257" height="139" alt="image" src="https://github.com/user-attachments/assets/261b266f-d592-44b4-821c-46cec91f9b00" />
+            <img width="257" height="139" alt="image" src="https://github.com/user-attachments/assets/261b266f-d592-44b4-821c-46cec91f9b00" />
+            
     * Lorsque nous ajoutons la "même carte" (seul la couleur de la carte change par rapport à la **CarteDepart**) dans le coin haut-gauche, nous obtenons :
-    <img width="287" height="144" alt="image" src="https://github.com/user-attachments/assets/7b0bf356-f2e3-41b7-96ce-a8e0bc849c78" />
+              <img width="287" height="144" alt="image" src="https://github.com/user-attachments/assets/7b0bf356-f2e3-41b7-96ce-a8e0bc849c78" />
+              
       Note : Lorsque nous avons le coin d'une carte sur-laquelle on ne peut rien poser, le symbole **X** sera affiché à son emplacement. Ici ce n'est pas le cas, donc comme nous le voyons dans l'image ci-dessus l'ajout est correcte. 
 
 
