@@ -27,9 +27,9 @@ Lors de cette 3eme phase, nous ne sommes pas parvenus à tout implémenter et d�
 | T4 | Réflexion sur "papier" des problématiques rencontrées pour l’implémentation de plateau et l'ajout de cartes dans ce dernier | Élevée | 4h | Victor Pottier - Hans Vinçon | 19/11/2026
 | T5 | Déclaration de la class Manager | Élevée | 3h | Ulysse Virlogeux--Chabaille
 | T6 | Fin de la déclaration et définition de plateau + gestion de l'affichage de plateau | Élevée | 6h | Hans Vinçon | 27/11/2026 - 01/12/2026
-| T7 | Rédaction du troisième compte-rendu | Élevée | 3h | Hans Vinçon | 02/12/2026
-
----
+| T7 | Rédaction du troisième compte-rendu | Élevée | 3h | Hans Vinçon et Zeineb Mokded | 02/12/2026
+| T8 | Développement de `IA` et `Tybor` : difficultés, ressources, score et arbre décisionnel du mode solo | Élevée | À renseigner | Zeineb Mokded | Module autonome développé ; intégration non faite | Zeineb : … h |
+| T9 | Tests du module Tybor (initialisation, décisions et ordre des colonnes) | Moyenne | À renseigner | Zeineb Mokded | Tests autonomes réalisés | Zeineb : … h |
 
 ## 2. Bilan sur la cohésion de groupe et l'implication
 
@@ -48,7 +48,7 @@ L'architecture du projet étant établie, un travail de programmation considéra
 * **Ulysse Virlogeux--Chabaille** : Annonce des tâches à réaliser à travers Discord et organisation du projet. L'implication dans la programmation n'as pas non plus été négligé puisqu'il est celui qui s'est chargé de la création du .h de carte et de la plus part de ses dépendances.
 * **Hans Vinçon** : Développement de l'UML. Déclaration et définition des classes filles de la classe Carte. 
 * **Victor Pottier** : Rédaction du compte-rendu. Ne disposant pas de Visual Studio ni de CodeBlocks sur son ordinateur personnel, des installations seront à prévoir rapidement en anticipation du fort travail de programmation qui devra être réalisé.
-* **Zeineb Mokded** :Participation à l'amélioration et à la mise à jour du diagramme UML, notamment pour mieux représenter les mécanismes du jeu et faciliter son implémentation. Développement de la classe CarteObjectif et  de l'énumération TypeObjectif, ainsi que de la structure abstraite ConditionScore.
+* **Zeineb Mokded** : Après le travail sur l'UML et les classes liées aux objectifs réalisé lors de la phase précédente, développement du module Tybor pour le mode solo. Création des fichiers `iA.h` et `iA.cpp`, puis de `tybor.h` et `tybor.cpp` pour gérer ses ressources, son score et ses décisions selon les règles du jeu. Réalisation de plusieurs tests pour vérifier son fonctionnement. L'intégration avec `ManagerSolo` reste à faire.
 
 Bilan : très bonne entente du groupe, la prise de décision peut toutefois être ralentie du fait des médians reportés plusieurs fois et des priorités de chacun. Une solide base organisationnelle a été posée, ce qui facilitera la programmation plus poussée du projet.
 
@@ -95,11 +95,14 @@ Le récapitulatif qui suit résume les choix de conception et d'implémentation 
     
     <p align="center"><img width="496" height="39" alt="image" src="https://github.com/user-attachments/assets/c11ddb90-3623-471e-be6a-3a4cdd23754f" /></p>
 
+### Avancement du module Tybor (mode solo)
+Pour le mode solo, nous avons créé une classe abstraite IA, dont hérite Tybor, ainsi que la classe ColonneTybor, qui regroupe les informations des cartes visibles utiles à ses décisions. Tybor mémorise la couleur de ses cartes, chaque couleur correspondant à une ressource : il sait ainsi s'il peut valider une Dorure.
 
+Son arbre de décision respecte les priorités des règles : valider la Dorure s'il a les ressources, sinon la prendre si elle vaut 5 points ou correspond à un objectif commun, sinon prendre la carte Ressource. jouerTour() traite la colonne de gauche avant celle de droite. Des tests vérifient l'initialisation, chaque décision et le calcul des ressources.
 
 ---
 
-## 4. Planification et objectifs pour le Compte Rendu 3 (Semaine du 30 novembre)
+## 4. Planification et objectifs pour le livrable final
 
 Pour le troisième livrable, l'objectif serait de pouvoir conclure une première version jouable sur terminal du projet. Nous nous concentrerons donc sur la programmation des fonctionnalités essentielles au bon déroulement d'une partie de Codex Naturalis. Ainsi, nous n'accorderons que peu d'importance à l'interface graphique et à la connexion avec une base de données pendant cette prochaine phase.
 
@@ -118,7 +121,8 @@ On retrouvera ci-dessous un descriptif détaillé des tâches à anticiper au co
 | **T5** | **Fonctionnalités de la classe Jeu**<br>• Une attention particulière sera portée sur la définition du constructeur Jeu(). | Indispensable | Moyenne | T4 | 2~3h | Tous les membres |
 | **T6** | **Fonctionnalités des différentes pioches**<br>• Accès aux cartes instanciées dans Jeu via passage par paramètre, prise en compte de la dimension aléatoire pour la méthode piocher() | Haute | Moyenne | T5 | 1h | Zeineb Mokded |
 | **T7** | **Fonctionnalités de la classe Manager**<br>• La méthode jouerTour() nécessitera une attention particulière | Haute | Haute | T6, T3 | 5~6h | Hans Vinçon |
-| **T8** | **Tests des différentes fonctionnalités**<br>• Validation du bon fonctionnement des méthodes C++ implémentées, une réunion sera organisée à l'issue de ces tests | Moyenne | Moyenne | T7 | 1h / membre | Tous les membres |
-| **T9** | **Implémentation du mode de Jeu contre l'ordinateur Tybor**<br>• Commencer l'implémentation des stratégies de Tybor et de la sous-classes ManagerSolo | Moyenne | Haute | T7 | 6~7h | Zeineb Mokded + autres membres |
-| **T10** | **Rédaction et mise en forme du Compte Rendu 3**<br>• Création du rapport: détails sur les différents modules du projet et sur les interactions que ces modules ont avec le reste de l'application | Indispensable | Moyenne | T8 | 4~5h | Zeineb Mokded ou Hans Vinçon |
-| **T11** | **Réunion finale et validation CR3**<br>• Relecture collective, mise à jour du GitHub Project, lecture et validation par tous les membres du CR3| Basse | Basse | T10 | 1 h 30 | Tous les membres |
+| **T8** | Intégration de Tybor | Adapter `ManagerSolo` aux vraies cartes, aux objectifs communs et aux pioches | 5–8 h | Zeineb + responsable du Manager |
+| **T9** | **Tests des différentes fonctionnalités**<br>• Validation du bon fonctionnement des méthodes C++ implémentées, une réunion sera organisée à l'issue de ces tests | Moyenne | Moyenne | T7 | 1h / membre | Tous les membres |
+| **T10** | **Implémentation du mode de Jeu contre l'ordinateur Tybor**<br>• Commencer l'implémentation des stratégies de Tybor et de la sous-classes ManagerSolo | Moyenne | Haute | T7 | 6~7h | Zeineb Mokded + autres membres |
+| **T11** | **Rédaction et mise en forme du Compte Rendu 3**<br>• Création du rapport: détails sur les différents modules du projet et sur les interactions que ces modules ont avec le reste de l'application | Indispensable | Moyenne | T8 | 4~5h | Zeineb Mokded ou Hans Vinçon |
+| **T12** | **Réunion finale et validation CR3**<br>• Relecture collective, mise à jour du GitHub Project, lecture et validation par tous les membres du CR3| Basse | Basse | T10 | 1 h 30 | Tous les membres |
