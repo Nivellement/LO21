@@ -63,7 +63,8 @@ Au cours de l’implémentation de la class **Plateau**, nous nous sommes rendus
 Le récapitulatif qui suit résume les choix de conception et d'implémentation retenus à l'issue de notre phase de réflexion :
 
 * class **Coin** (abstract) :
-   * Nous avons choisi de créer des class filles pour chaque coin, c'est a dire pour le coin gauche, le coin droit, etc. Mous avons également considéré que le      **Milieu** des cartes héritait également de class **Coin**. 
+   * Pour avoir un affichage unique pour chaque coin d'une carte selon sa position, nous avons choisi de créer des class filles pour chaque coin, c'est a dire    pour le coin gauche, le coin droit, etc. Mous avons également considéré que le **Milieu** des cartes héritait également de class **Coin**.
+   * Un attribut **recouvre** a été ajoute à **Coin**. Il nous permet de savoir si un coin en recouvre un autre. C'est une vérification importante lorsque        l'on veut ajouter une carte dans un plateau et éviter que des cartes se superposent.
 
 ---
 
