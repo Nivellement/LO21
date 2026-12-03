@@ -108,19 +108,17 @@ Une architecture détaillée ayant été développée au cours de la phase 2, la
 On retrouvera ci-dessous un descriptif détaillé des tâches à anticiper au cours de la prochaine phase.
 
 #### Tableau prévisionnel 
-!!Il faut remplacer entièrement le dernier tableau,
-
-Actuellement, il présente encore des tâches comme « commencer l'implémentation de Tybor », « rédaction du CR3 » et « réunion de validation du CR3 », alors qu'elles concernent la phase en cours.
 
 | ID | Tâche / Sous-tâche | Priorité | Complexité | Dépendances | Durée estimée | Responsable (Affectation a priori) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **T1** | **Faire la class Player et ses méthodes** <br>• | Indispensable | Moyenne | Aucune | 3h | Victor Pottier |
-| **T2** | **Réaliser l'affichage des pioches** <br>• | Indispensable | Moyenne | Aucune | 3h | Hans Vinçon |
-| **T3** | **Création de la BDD**<br>• Réfléchir au format de la BDD (fichier Json ou methode responsable de la création) | Indispensable | Haute | Aucune | 5~6h | Ulysse Virlogeux--Chabaille responsable mais tout le groupe impliqué dans la réflexion |
-| **T4** | **Fonctionnalités de la classe Manager (responsable du déroulement d'une partie)** <br>• Fonctionnalité de calcul du score particulièrement complexe | Indispensable | Haute | T2 | 5~6h | Ulysse Virlogeux--Chabaille |
-| **T5** | **Réaliser l'interface graphique dans le terminal** <br>• Créer une class **Interface** responsable de proposer les différentes fonctionnalités aux joueurs à chaque étape du jeu | Moyenne | Élevée | T1 à T4 | 4h | Tout le monde |
-| **T6** | **Tests des différentes fonctionnalités**<br>• Validation du bon fonctionnement des méthodes C++ implémentées, une réunion sera organisée à l'issue de ces tests | Haute | Moyenne | T5 | 2h / membre | Tous les membres |
-| **T7** | **Réaliser toute la partie QT** <br> | Importante | Haute | T1 à T5 | 5~6h | Hans responsable mais tous les membres impliqués |
-| **T8** | **Vidéo sur le projet**<br> | Indispensable | Moyenne | Finir projet | 4h | Zeineb Mokded responsable et tout le monde impliqué |
-| **T9** | **Rédaction du rapport final**<br>• | Indispensable | Moyenne | Finir projet mais peut être commencer| 5~6h | Tout le monde |
-| **T10** | **Tests des différentes fonctionnalités**<br>• Validation du bon fonctionnement des méthodes C++ implémentées, une réunion sera organisée à l'issue de ces tests | Moyenne | Moyenne | T7 | 2h / membre | Tous les membres |
+| **T1** | **Faire la class Player et ses méthodes** | Indispensable | Moyenne | Aucune | 3h | Victor Pottier |
+| **T2** | **Réaliser l'affichage des pioches** | Indispensable | Moyenne | Aucune | 3h | Hans Vinçon |
+| **T3** | **Réfléchir et réaliser le calcul du score à partir des cartes objectifs** <br>• Repenser la class **CarteObjectif** | Indispensable | Moyenne | Aucune | 3h | Victor Pottier et Hans Vinçon |
+| **T4** | **Création de la BDD** <br>• Réfléchir au format de la BDD (fichier Json ou méthode responsable de la création) | Indispensable | Haute | Aucune | 5~6h | Ulysse Virlogeux--Chabaille responsable mais tout le groupe impliqué dans la réflexion |
+| **T5** | **Fonctionnalités de la classe Manager (responsable du déroulement d'une partie)** | Indispensable | Haute | T2 | 5~6h | Ulysse Virlogeux--Chabaille |
+| **T6** | **Réaliser l'interface graphique dans le terminal** <br>• Créer une class **Interface** responsable de proposer les différentes fonctionnalités aux joueurs à chaque étape du jeu | Moyenne | Élevée | T1 à T4 | 4h | Tout le monde |
+| **T7** | **Tests des différentes fonctionnalités**<br>• Validation du bon fonctionnement des méthodes C++ implémentées, une réunion sera organisée à l'issue de ces tests | Haute | Moyenne | T5 | 2h / membre | Tous les membres |
+| **T8** | **Réaliser toute la partie QT** <br> | Importante | Haute | T1 à T5 | 5~6h | Hans responsable mais tous les membres impliqués |
+| **T9** | **Vidéo sur le projet**<br> | Indispensable | Moyenne | Finir projet | 4h | Zeineb Mokded responsable et tout le monde impliqué |
+| **T10** | **Rédaction du rapport final**<br>• | Indispensable | Moyenne | Finir projet mais peut être commencer| 5~6h | Tout le monde |
+| **T11** | **Tests des différentes fonctionnalités**<br>• Validation du bon fonctionnement des méthodes C++ implémentées, une réunion sera organisée à l'issue de ces tests | Moyenne | Moyenne | T7 | 2h / membre | Tous les membres |
