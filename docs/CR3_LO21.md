@@ -28,7 +28,7 @@ Cependant, certaines classes et fonctionnalités restent à terminer ou à inté
 | T4 | Réflexion sur "papier" des problématiques rencontrées pour l’implémentation de plateau et l'ajout de cartes dans ce dernier | Élevée | 4h | Victor Pottier - Hans Vinçon | 19/11/2026
 | T5 | Déclaration de la class Manager | Élevée | 3h | Ulysse Virlogeux--Chabaille
 | T6 | Fin de la déclaration et définition de plateau + gestion de l'affichage de plateau | Élevée | 6h | Hans Vinçon | 27/11/2026 - 01/12/2026
-| T7 | Rédaction du troisième compte-rendu | Élevée | 3h | Hans Vinçon et Zeineb Mokded | 02/12/2026
+| T7 | Rédaction du troisième compte-rendu | Moyenne | 4h | Hans Vinçon et Zeineb Mokded | 02/12/2026
 | T8 | Développement de `IA` et `Tybor` : difficultés, ressources, score et arbre décisionnel du mode solo | Élevée | 5h | Zeineb Mokded | Fin novembre – début décembre |
 | T9 | Tests du module Tybor (initialisation, décisions et ordre des colonnes) | Moyenne | 2h | Zeineb Mokded | Tests autonomes réalisés | Début décembre |
 
@@ -36,28 +36,23 @@ Cependant, certaines classes et fonctionnalités restent à terminer ou à inté
 
 **État de la cohésion :**
 
-Pour des questions d'organisation, le groupe a mis en place un serveur discord, afin de retrouver au mieux l'information relative aux tâches à effectuer (système d'annonce par ticket), à l'information à inclure dans le compte-rendu, etc....;
+Avec les perturbations que nous avons connues à l'UTC, il a été particulièrement difficile de travailler de manière optimale sur le projet. Nous avons eu du mal à trouver des créneaux pour nous voir tous ensemble. Nous avons constaté que ce manque de disponibilités communes nuisait à la qualité de notre communication : les échanges restaient souvent partiels et certaines informations mettaient du temps à circuler entre les membres du groupe. En conséquence, nous avons dû nous restreindre à des réunions de deux ou trois personnes, sans jamais pouvoir réunir le groupe au complet. Cette organisation a ralenti la prise de décisions collectives et nous a obligés à fournir un effort supplémentaire de synchronisation pour que chacun reste informé de l'avancement global du projet.
 
-L'affectation des tâches s'est réalisée à travers Github comme prévu dans le premier compte-rendu.
-
-Les mouvements sociaux et le report des examens médians ont généré une pression supplémentaire qui nous a contraint à réajuster l'organisation du groupe.
-
-L'architecture du projet étant établie, un travail de programmation considérable reste à faire jusqu'au prochain compte-rendu.
 
 **Implication des membres :**
 
 * **Ulysse Virlogeux--Chabaille** : Annonce des tâches à réaliser à travers Discord et organisation du projet. L'implication dans la programmation n'as pas non plus été négligé puisqu'il est celui qui s'est chargé de la création du .h de carte et de la plus part de ses dépendances.
-* **Hans Vinçon** : Développement de l'UML. Déclaration et définition des classes filles de la classe Carte. 
-* **Victor Pottier** : Ne disposant pas de Visual Studio ni de CodeBlocks sur son ordinateur personnel, des installations seront à prévoir rapidement en anticipation du fort travail de programmation qui devra être réalisé.
-* **Zeineb Mokded** : Après le travail sur l'UML et les classes liées aux objectifs réalisé lors de la phase précédente, développement du module Tybor pour le mode solo. Création des fichiers `iA.h` et `iA.cpp`, puis de `tybor.h` et `tybor.cpp` pour gérer ses ressources, son score et ses décisions selon les règles du jeu. Réalisation de plusieurs tests pour vérifier son fonctionnement. L'intégration avec `ManagerSolo` reste à faire.
+* **Hans Vinçon** : A réalisé la class Plateau et de nombreuses modifications à tous les niveaux du code. A également implémenté l'affichage du PLateau d'un joueur. 
+* **Victor Pottier** : A réfléchi à la manière de concevoir la class Plateau et aux methodes permettant l'ajout d'une carte dans ce dernier en respectant les règles du jeux.
+* **Zeineb Mokded** : A principalement realise l'algor
 
-Bilan : très bonne entente du groupe, la prise de décision peut toutefois être ralentie du fait des médians reportés plusieurs fois et des priorités de chacun. Une solide base organisationnelle a été posée, ce qui facilitera la programmation plus poussée du projet.
+Bilan : très bonne entente du groupe, la prise de décision a toutefois été ralentie du fait des médians reportés plusieurs fois et des priorités de chacun.
 
 ---
 
-## 3. Etat d'avancement par rapport au Compte Rendu 2
+## 3. État d'avancement par rapport au Compte Rendu 2
 
-
+### Avancement de la class Plateau et de ses class associées
 
 Au cours de l’implémentation de la class **Plateau**, nous nous sommes rendus compte que sa réalisation nécessitait de nombreuses modifications dans les class associées telles que **Coin**, **Carte** ainsi que dans leur sous-class. En conséquence, l'UML n'est plus tout à fait représentatif de ce qui a été implémenté au niveau du code. Il reste cependant primordial et systématiquement utilisé comme base lorsque nous déclarons de nouvelles class. 
 
@@ -97,6 +92,7 @@ Le récapitulatif qui suit résume les choix de conception et d'implémentation 
     <p align="center"><img width="496" height="39" alt="image" src="https://github.com/user-attachments/assets/c11ddb90-3623-471e-be6a-3a4cdd23754f" /></p>
 
 ### Avancement du module Tybor (mode solo)
+
 Pour le mode solo, nous avons créé une classe abstraite IA, dont hérite Tybor, ainsi que la classe ColonneTybor, qui regroupe les informations des cartes visibles utiles à ses décisions. Tybor mémorise la couleur de ses cartes, chaque couleur correspondant à une ressource : il sait ainsi s'il peut valider une Dorure.
 
 Son arbre de décision respecte les priorités des règles : valider la Dorure s'il a les ressources, sinon la prendre si elle vaut 5 points ou correspond à un objectif commun, sinon prendre la carte Ressource. jouerTour() traite la colonne de gauche avant celle de droite. Des tests vérifient l'initialisation, chaque décision et le calcul des ressources.
