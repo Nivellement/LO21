@@ -110,7 +110,7 @@ Ordre de priorité de l'arbre de décision (la colonne de gauche est traitée av
 3. Sinon, prendre la carte Ressource.
 
 Des tests vérifient l'initialisation, chaque décision, le calcul des ressources et l'ordre des colonnes.
-<p align="center"><img width="257" height="139" alt="Plateau contenant uniquement la carte de départ" src="https://github.com/user-attachments/assets/1f495dea-6306-4c2b-8442-3941d440142e" /></p>
+<p align="center"><img width="750" alt="Plateau contenant uniquement la carte de départ" src="https://github.com/user-attachments/assets/1f495dea-6306-4c2b-8442-3941d440142e" /></p>
       <p align="center"><em>Figure 6 – Résultat de l'exécution des tests du module Tybor.</em></p>
 
 Pour le moment, le module Tybor fonctionne indépendamment du reste du jeu. Il reste à l'intégrer à `ManagerSolo` pour utiliser les vraies cartes, gérer leur remplacement et permettre le déroulement complet d'une partie solo.
