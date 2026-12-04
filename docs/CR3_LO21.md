@@ -111,13 +111,13 @@ Ordre de priorité de l'arbre de décision (la colonne de gauche est traitée av
 
 Des tests vérifient l'initialisation, chaque décision, le calcul des ressources et l'ordre des colonnes.
 
----
+Pour le moment, le module Tybor fonctionne indépendamment du reste du jeu. Il reste à l'intégrer à `ManagerSolo` pour utiliser les vraies cartes, gérer leur remplacement et permettre le déroulement complet d'une partie solo.
 
 ## 4. Planification et objectifs pour le livrable final
 
-Pour le troisième livrable, l'objectif serait de pouvoir aboutir à une première version jouable sur terminal du projet. Nous nous concentrerons donc sur la programmation des fonctionnalités essentielles au bon déroulement d'une partie de Codex Naturalis. Ainsi, nous n'accorderons que peu d'importance à l'interface graphique et à la connexion avec une base de données (BDD) pendant cette prochaine phase.
+Pour le livrable final, notre priorité est de terminer les fonctionnalités principales du jeu et de permettre le déroulement d'une partie complète en console. Il reste notamment à finaliser certaines classes, le calcul des scores et l'intégration du mode solo.
 
-Une architecture détaillée ayant été développée au cours de la phase 2, la programmation des classes et de leurs fonctionnalités au cours de la prochaine phase sera nettement facilitée.
+Nous devrons également développer l'interface Qt, réaliser les tests d'intégration et préparer la vidéo ainsi que le rapport final. Les tâches restantes ont été réparties en fonction de leur priorité et des dépendances entre les différentes classes.
 
 On retrouvera ci-dessous un descriptif détaillé des tâches à anticiper au cours de la prochaine phase.
 
@@ -126,13 +126,16 @@ On retrouvera ci-dessous un descriptif détaillé des tâches à anticiper au co
 | ID | Tâche / Sous-tâche | Priorité | Complexité | Dépendances | Durée estimée | Responsable (Affectation a priori) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **T1** | Faire la classe `Joueur` et ses méthodes | Indispensable | Moyenne | Aucune | 3h | Victor Pottier |
-| **T2** | Réaliser l'affichage des pioches | Indispensable | Moyenne | Aucune | 3h | Hans Vinçon |
+| **T2.1** | Affichage des pioches en console : type et nombre de cartes restantes | Indispensable | Moyenne | Classe `Pioche` | 2 h | Hans Vinçon |
+| **T2.2** | Affichage en console des cartes Ressource et Dorure visibles, avec tests sur des cartes simulées | Indispensable | Moyenne | Aucune pour les tests ; classes `Carte` et `Jeu` pour l'intégration | 2–3 h | Zeineb Mokded |
 | **T3** | Réfléchir et réaliser le calcul du score à partir des cartes objectifs <br>• Repenser la classe `CarteObjectif` | Indispensable | Moyenne | Aucune | 3h | Victor Pottier et Hans Vinçon |
 | **T4** | Création de la BDD <br>• Réfléchir au format de la BDD (fichier Json ou méthode responsable de la création) | Indispensable | Élevée | Aucune | 5~6h | Ulysse Virlogeux--Chabaille (réflexion collective) |
 | **T5** | Fonctionnalités de la classe `Manager` (responsable du déroulement d'une partie) | Indispensable | Élevée | T2 | 5~6h | Ulysse Virlogeux--Chabaille |
 | **T6** | Réaliser l'interface en mode console <br>• Créer une classe `Interface` responsable de proposer les différentes fonctionnalités aux joueurs à chaque étape du jeu | Moyenne | Élevée | T1 à T4 | 4h | Tout le monde |
 | **T7** | Tests des différentes fonctionnalités<br>• Validation du bon fonctionnement des méthodes C++ implémentées, une réunion sera organisée à l'issue de ces tests | Haute | Moyenne | T5 | 2h / membre | Tous les membres |
 | **T8** | Réaliser toute la partie QT <br> | Haute | Élevée | T1 à T5 | 5~6h | Hans responsable mais tous les membres impliqués |
-| **T9** | Vidéo sur le projet<br> | Indispensable | Moyenne | Projet terminé | 4h | Zeineb Mokded responsable et tout le monde impliqué |
+| **T9** | Vidéo sur le projet<br> | Indispensable | Moyenne | Projet terminé | 4h | Tous les membres |
 | **T10** | Rédaction du rapport final | Indispensable | Moyenne | Fin du projet (peut être commencé en amont) | 5~6h | Tout le monde |
 | **T11** | Tests finaux de l'ensemble, interface Qt incluse<br>• Validation du bon fonctionnement des méthodes C++ implémentées, une réunion sera organisée à l'issue de ces tests | Moyenne | Moyenne | T7 | 2h / membre | Tous les membres |
+| **T12** | Adaptation de Tybor aux vraies cartes du jeu : récupérer les informations des cartes Ressource et Dorure, ainsi que leur correspondance avec les objectifs communs | Indispensable | Moyenne | T3, T4 | 3–4 h | Zeineb Mokded |
+| **T13** | Intégration de Tybor dans ManagerSolo : distribution des cartes de départ, déroulement des deux colonnes, remplacement des cartes visibles et gestion de la fin de partie | Indispensable | Élevée | T1, T2, T5, T12 | 5–8 h | Zeineb Mokded |
