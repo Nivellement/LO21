@@ -111,6 +111,10 @@ Ordre de priorité de l'arbre de décision (la colonne de gauche est traitée av
 
 Des tests vérifient l'initialisation, chaque décision, le calcul des ressources et l'ordre des colonnes.
 
+<img width="566" height="335" alt="image" src="https://github.com/user-attachments/assets/1f495dea-6306-4c2b-8442-3941d440142e" />
+
+Figure 6 – Résultat de l'exécution des tests du module Tybor.
+
 Pour le moment, le module Tybor fonctionne indépendamment du reste du jeu. Il reste à l'intégrer à `ManagerSolo` pour utiliser les vraies cartes, gérer leur remplacement et permettre le déroulement complet d'une partie solo.
 
 ## 4. Planification et objectifs pour le livrable final
