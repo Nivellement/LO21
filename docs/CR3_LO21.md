@@ -26,7 +26,7 @@ Cependant, certaines classes et fonctionnalités restent à terminer ou à inté
 | T6 | Fin de la déclaration et définition de plateau + gestion de l'affichage de plateau | Élevée | 6h | Hans Vinçon | 27/11/2026 - 01/12/2026 | ✅ |
 | T7 | Rédaction du troisième compte-rendu | Moyenne | 4h | Hans Vinçon et Zeineb Mokded | 02/12/2026 | ✅ |
 | T8 | Développement de `IA` et `Tybor` : difficultés, ressources, score et arbre décisionnel du mode solo | Élevée | 5h | Zeineb Mokded | Fin novembre – début décembre | ✅ |
-| T9 | Tests du module `Tybor` (initialisation, décisions et ordre des colonnes) | Moyenne | 2h | Zeineb Mokded | Début décembre | ✅ |
+| T9 | Tests du module `Tybor` (initialisation, décisions et ordre des colonnes) | Moyenne | 2h30 | Zeineb Mokded | Début décembre | ✅ |
 
 ---
 
