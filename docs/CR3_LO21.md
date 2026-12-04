@@ -41,7 +41,7 @@ Avec les perturbations que nous avons connues à l'UTC, il a été particulière
 * **Ulysse Virlogeux--Chabaille** : Annonce des tâches à réaliser à travers Discord et organisation du projet. L'implication dans la programmation n'a pas non plus été négligée puisqu'il est celui qui s'est chargé de la création du fichier `Carte.h` et de la plupart de ses dépendances.
 * **Hans Vinçon** : A réalisé la classe `Plateau` et de nombreuses modifications à tous les niveaux du code. A également implémenté l'affichage du `Plateau` d'un joueur, ainsi que la classe `Pioche` et ses classes filles.
 * **Victor Pottier** : A réfléchi à la manière de concevoir la classe `Plateau` et aux méthodes permettant l'ajout d'une carte dans ce dernier en respectant les règles du jeu.
-* **Zeineb Mokded** : A principalement réalisé l'algorithme du mode solo : les classes `IA`, `Tybor` et `ColonneTybor`, ainsi que leurs tests.
+* **Zeineb Mokded** : A développé le module Tybor pour le mode solo, avec les classes IA, Tybor et ColonneTybor. Elle a programmé la gestion des ressources, du score et les décisions de Tybor, puis réalisé des tests pour vérifier son fonctionnement.
 
 > **Bilan :** bonne entente du groupe malgré des conditions de travail difficiles ; la prise de décision a toutefois été ralentie du fait des examens médians reportés plusieurs fois et des priorités de chacun.
 
