@@ -24,10 +24,10 @@ Cependant, certaines classes et fonctionnalités restent à terminer ou à inté
 | T4 | Réflexion sur "papier" des problématiques rencontrées pour l'implémentation de plateau et l'ajout de cartes dans ce dernier | Élevée | 4h | Victor Pottier - Hans Vinçon | 19/11/2026 | ✅ |
 | T5 | Déclaration de la classe `Manager` | Élevée | 3h | Ulysse Virlogeux--Chabaille | À compléter | ✅ |
 | T6 | Fin de la déclaration et définition de plateau + gestion de l'affichage de plateau | Élevée | 6h | Hans Vinçon | 27/11/2026 - 01/12/2026 | ✅ |
-| T7 | Rédaction du troisième compte-rendu | Moyenne | 4h | Hans Vinçon et Zeineb Mokded | 02/12/2026 | ✅ |
-| T8 | Développement de `IA` et `Tybor` : difficultés, ressources, score et arbre décisionnel du mode solo | Élevée | 5h | Zeineb Mokded | Fin novembre – début décembre | ✅ |
-| T9 | Tests du module `Tybor` (initialisation, décisions et ordre des colonnes) | Moyenne | 2h30 | Zeineb Mokded | Début décembre | ✅ |
-
+| T7 | Conception et réalisation de la classe `Manager` (`.h` et `.cpp`) | Élevée | 6h | Ulysse Virlogeux--Chabaille | 01/12/2026 | ✅ |
+| T8 | Rédaction du troisième compte-rendu | Moyenne | 4h | Hans Vinçon et Zeineb Mokded | 02/12/2026 | ✅ |
+| T9 | Développement de `IA` et `Tybor` : difficultés, ressources, score et arbre décisionnel du mode solo | Élevée | 5h | Zeineb Mokded | Fin novembre – début décembre | ✅ |
+| T10 | Tests du module `Tybor` (initialisation, décisions et ordre des colonnes) | Moyenne | 2h30 | Zeineb Mokded | Début décembre | ✅ |
 ---
 
 ## 2. Bilan sur la cohésion de groupe et l'implication
@@ -38,7 +38,7 @@ Avec les perturbations que nous avons connues à l'UTC, il a été particulière
 
 ### 2.2 Implication des membres
 
-* **Ulysse Virlogeux--Chabaille** : Annonce des tâches à réaliser à travers Discord et organisation du projet. L'implication dans la programmation n'a pas non plus été négligée puisqu'il est celui qui s'est chargé de la création du fichier `Carte.h` et de la plupart de ses dépendances.
+* **Ulysse Virlogeux--Chabaille** : Annonce des tâches à réaliser à travers Discord et organisation du projet, bien que beaucoup moins intensive qu'auparavant. Il a surtout ériger le premier véritable .cpp, celui de manager et défini par la même occasion les méthodes des autres classes qui lui serait nécessaire et la structure de travail général du groupe.
 * **Hans Vinçon** : A réalisé la classe `Plateau` et de nombreuses modifications à tous les niveaux du code. A également implémenté l'affichage du `Plateau` d'un joueur, ainsi que la classe `Pioche` et ses classes filles.
 * **Victor Pottier** : A réfléchi à la manière de concevoir la classe `Plateau` et aux méthodes permettant l'ajout d'une carte dans ce dernier en respectant les règles du jeu.
 * **Zeineb Mokded** : A développé le module Tybor pour le mode solo, avec les classes IA, Tybor et ColonneTybor. Elle a programmé la gestion des ressources, du score et les décisions de Tybor, puis réalisé des tests pour vérifier son fonctionnement.
