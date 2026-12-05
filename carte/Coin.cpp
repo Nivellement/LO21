@@ -9,6 +9,7 @@ const char* ansi(const Couleur c) {
         case Couleur::Vert:  return "\033[32m";
         case Couleur::Rouge: return "\033[31m";
         case Couleur::Bleu:  return "\033[34m";
+        case Couleur::Violet: return "\033[35m";
         default:             return "\033[90m";   // gris pour NaN
     }
 }

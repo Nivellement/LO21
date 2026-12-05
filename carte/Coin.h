@@ -18,7 +18,7 @@
 //ATTENTION : l'attribut position de coin est instancie a la creation de la carte
 //+ Utiliser en parametre a la palce de int position pour renvoyer un coin precis de la partie verso ou recto d'une carte
 
-enum class Couleur{Vert, Rouge, Bleu, NaN}; //NaN car je crois qu'il y a des cartes sans couleurs
+enum class Couleur{Vert, Rouge, Bleu, Violet, NaN}; //NaN car je crois qu'il y a des cartes sans couleurs
 const char* ansi(Couleur c);
 
 namespace Codex {
