@@ -18,11 +18,10 @@ namespace Codex {
 		~Jeu();
 		Jeu& operator=(const Jeu&);
 
-		Jeu()
-		const size_t getNbCartesRessource() const { return 40 };
-		const size_t getNbCartesDorure() const { return 40 };
-		const size_t getNbCartesDepart() const { return 6 };
-		const size_t getNbCartesObjectif() const { return 16 };
+		const size_t getNbCartesRessource() const { return 40; }
+		const size_t getNbCartesDorure() const { return 40; }
+		const size_t getNbCartesDepart() const { return 6; }
+		const size_t getNbCartesObjectif() const { return 16; }
 
 		const CarteRessource* getCarteRessource(size_t i) const;
 		const CarteDorure* getCarteDorure(size_t i) const;

@@ -19,6 +19,7 @@
 //+ Utiliser en parametre a la palce de int position pour renvoyer un coin precis de la partie verso ou recto d'une carte
 
 enum class Couleur{Vert, Rouge, Bleu, NaN}; //NaN car je crois qu'il y a des cartes sans couleurs
+const char* ansi(Couleur c);
 
 namespace Codex {
     class Coin {
@@ -30,8 +31,7 @@ namespace Codex {
         Objet* objet;           // nullptr si le coin ne contient pas d'objet
         Couleur couleur;
 
-        static const char* ansi(Couleur c);      // static : pas besoin de this
-        char symbole() const;
+
         void setCouleur(const Couleur c) { couleur = c; }
 
     public:

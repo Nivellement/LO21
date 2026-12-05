@@ -34,7 +34,8 @@ public:
         return type;
     }
 
-    void afficher(std::ostream& f) const override;
+    void afficherRecto(std::ostream& f) const override;
+    void afficherVerso(std::ostream &f) const override {}
 };
 
 
