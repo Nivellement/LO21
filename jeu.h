@@ -1,4 +1,6 @@
-#include "carte/carte.h"
+#include "carte/Carte.h"
+#include  "CarteObjectif.h"
+
 
 
 namespace Codex {

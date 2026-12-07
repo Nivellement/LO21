@@ -15,7 +15,7 @@ public:
 };
 
 class Plateau {
-    Codex::Coin* matrice[100][100];
+    const Codex::Coin* matrice[100][100];
     size_t ressourceDisponible[7]; //Indice allant de 0 a 6
     /* Index
      * 0  : Champignon
@@ -29,7 +29,7 @@ class Plateau {
 
     public :
     //explicit Plateau() : matrice{}, ressourceDisponible{} {}; //Normalement matrice{} met tout a nullptr et ressourceDisponible{} tout a Zeros
-    explicit Plateau(Codex::CarteDepart& cd, Face f);
+    explicit Plateau(const Codex::CarteDepart& cd, Face f);
     void mettreAjourRessourceDispo(const RessourceType& rAjout, size_t i,  size_t j);
     bool peutAjouterCarte(Codex::CartePlacement& cd, Face f, const size_t& i, const size_t& j);
     bool verifInsereHG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);

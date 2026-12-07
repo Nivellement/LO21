@@ -9,7 +9,7 @@
  *verifInsereHG/HD/....
  */
 
-Plateau::Plateau(Codex::CarteDepart& cd, const Face f) : matrice{}, ressourceDisponible{} { //matrice{} permet normalement de mettre toutes les cases a Nullptr
+Plateau::Plateau(const Codex::CarteDepart& cd, const Face f) : matrice{}, ressourceDisponible{} { //matrice{} permet normalement de mettre toutes les cases a Nullptr
     if (f == Face::Verso) {
         matrice[50][50] = &(cd.getCoin(Position::M, Face::Verso));
         matrice[49][49] = &(cd.getCoin(Position::HG, Face::Verso));

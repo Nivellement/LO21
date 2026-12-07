@@ -46,7 +46,7 @@ namespace Codex {
 
     bool Tybor::aLesRessources(const std::vector<RessourceType>& ressourcesExigees) const {
         const RessourceType types[4] = { RessourceType::Ch, RessourceType::Feuille,
-                                         RessourceType::Loup, RessourceType::Pap };
+                                         RessourceType::Loup, RessourceType::Insecte };
 
         // On compte les quantites demandees, car une ressource peut apparaitre plusieurs fois.
         for (RessourceType type : types) {

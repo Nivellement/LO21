@@ -1,3 +1,6 @@
+#ifndef CODEX_NATURALIS_MANAGER_H
+#define CODEX_NATURALIS_MANAGER_H
+
 #include <cstddef>
 #include <string>
 #include <vector>
