@@ -2,9 +2,8 @@
 
 namespace Codex {
 
-Joueur::Joueur(const std::string& n, const CarteDepart& depart, Face face)
-    : nom(n), score(0), objectifSecret(nullptr),
-      carteDepart(&depart), faceDepart(face), plateau() {
+Joueur::Joueur(const std::string& n, const CarteDepart& depart, const Face face)
+    : nom(n), score(0), objectifSecret(nullptr), plateau(depart, face) {
     // TODO (avec Hans) : initialiser plateau(depart, face).
     // Actuellement, Plateau attend une CarteDepart& non const,
     // alors que Manager transmet une const CarteDepart&.
@@ -40,9 +39,14 @@ const ::CarteObjectif& Joueur::getObjectifSecret() const {
 void Joueur::afficher(std::ostream& f) const {
     f << nom << " (score : " << score << ")\n";
     f << "Main : " << mainCartes.size() << " carte(s)\n";
-    for (std::size_t i = 0; i < mainCartes.size(); ++i)
+    for (std::size_t i = 0; i < mainCartes.size(); ++i) {
         f << "  " << i << " : carte " << mainCartes[i]->getId() << '\n';
-    // CartePlacement::afficher() ne donne pas encore les details des cartes.
+        f << "Recto : "; mainCartes[0]->afficherRecto(f);
+        f << "\t";
+        f << "Verso : "; mainCartes[0]->afficherRecto(f);
+        f << "\n\n";
+        //Voir si l'affichage est Ok
+    }
 }
 
 std::ostream& operator<<(std::ostream& f, const Joueur& j) {

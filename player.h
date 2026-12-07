@@ -26,9 +26,6 @@ private:
     std::vector<const CartePlacement*> mainCartes;
     const ::CarteObjectif* objectifSecret;
 
-    // Carte de depart et face choisie (pour l'affichage, et en attendant que le plateau soit initialise avec)
-    const CarteDepart* carteDepart;
-    Face faceDepart;
 
     // Plateau est dans l'espace de noms global pour le moment.
     // ATTENTION : il reste vide tant que son constructeur n'accepte pas la carte const.
@@ -60,8 +57,6 @@ public:
     const ::Plateau& getPlateau() const { return plateau; }
     ::Plateau& getPlateau() { return plateau; }
 
-    const CarteDepart& getCarteDepart() const { return *carteDepart; }
-    Face getFaceDepart() const { return faceDepart; }
 
     void afficher(std::ostream& f) const;
 };

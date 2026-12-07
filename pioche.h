@@ -64,6 +64,14 @@ public:
 
 };
 
+class PiocheDorure : public Pioche {
+public:
+    PiocheDorure(Codex::CarteDorure** c, const size_t nb)
+        : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
+
+    ~PiocheDorure() override = default;
+
+};
 class PiocheDepart : public Pioche {
 
 public:

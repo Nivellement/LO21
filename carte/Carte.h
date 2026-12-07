@@ -88,7 +88,7 @@ namespace Codex {
         , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm); // v = verso, r = recto
 
         Couleur getCouleur() const {return couleur;}
-        Coin& getCoin(Position p, Face f) ; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
+        const Coin& getCoin(Position p, Face f) const; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
         Milieu& getMilieu(size_t i, Face f);
 
         void afficherVerso(std::ostream& f) const override;

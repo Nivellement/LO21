@@ -54,7 +54,7 @@ ostream& Codex::operator<<(ostream& f, CartePlacement& cp){
     return f;
 }
 
-Coin& CartePlacement::getCoin(const Position p, const Face f) {
+const Coin& CartePlacement::getCoin(const Position p, const Face f) const {
 
     if (f == Face::Verso) {
         if (p == Position::HG) {
