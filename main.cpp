@@ -9,7 +9,7 @@ int main()
 
     try {
         // 1. Carte de départ (la ressource et le milieu sont sur le verso)
-        CoinHG rhg(RessourceType::Vide);   CoinHD rhd(RessourceType::Pap);
+        CoinHG rhg(RessourceType::Vide);   CoinHD rhd(RessourceType::Insecte);
         CoinBG rbg(RessourceType::Loup); CoinBD rbd(RessourceType::Vide);
         CoinHG vhg; CoinHD vhd; CoinBG vbg; CoinBD vbd;
         Milieu mDepart;
@@ -23,13 +23,13 @@ int main()
 
 
         // 2. Cartes à ajouter
-        CoinHG vhg1(RessourceType::Vide);   CoinHD vhd1(RessourceType::Pap);
+        CoinHG vhg1(RessourceType::Vide);   CoinHD vhd1(RessourceType::Insecte);
         CoinBG vbg1(RessourceType::Loup); CoinBD vbd1(RessourceType::Vide);
         CoinHG rhg1; CoinHD rhd1; CoinBG rbg1; CoinBD rbd1;
         Milieu mDepart1;
         vector<Milieu> vm1{mDepart1}, rm1;
 
-        CoinHG vhg2(RessourceType::Vide);   CoinHD vhd2(RessourceType::Pap);
+        CoinHG vhg2(RessourceType::Vide);   CoinHD vhd2(RessourceType::Insecte);
         CoinBG vbg2(RessourceType::Loup); CoinBD vbd2;
         CoinHG rhg2; CoinHD rhd2; CoinBG rbg2; CoinBD rbd2;
         Milieu mDepart2;

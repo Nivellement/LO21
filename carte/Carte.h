@@ -37,6 +37,7 @@ namespace Codex {
         explicit CarteException(const string& i) : info(i){}
         const string& getInfo() const { return info;}
     };
+
     class Carte {
     protected:
         int id;   // identifiant de la carte (unique dans le jeu)
@@ -127,6 +128,7 @@ ostream& operator<<(ostream& f, CartePlacement& cp);
 
         void afficherRecto(std::ostream &f) const override;
         void afficherVerso(std::ostream &f) const override;
+        const Condition& getCondition() const {return condition;}
     };
 
 }

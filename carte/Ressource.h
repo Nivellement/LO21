@@ -13,7 +13,7 @@
  *Nouvelles suggestions => considerer Ressource comme un Enum car beaucoup plus simple
 */
 
-enum class RessourceType {Ch, Pap, Loup, Feuille, Vide, NaN};
+enum class RessourceType {Ch, Insecte, Loup, Feuille, Manuscrit, Plume, Encrier, Vide, NaN};
 
 char symbole(const RessourceType& ressource);
 
