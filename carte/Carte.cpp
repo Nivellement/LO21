@@ -107,4 +107,91 @@ Milieu& CartePlacement::getMilieu(const size_t i, const Face f) {
     throw CarteException("Il peut y avoir au maximum 3 trucs au centre d'une carte donc i compris entre 0 et 2");
 }
 
+void CartePlacement::afficherRecto(std::ostream& f) const {
+    recto[0]->print(f);
+    recto[1]->print(f);
+    f << "\n";
+    size_t i = 0;
+    for (auto& m : milieuRecto) {
+        f << "|"; m.print(f); f << "|";
+        f << "\n";
+        i++; //J'aimerais que toutes les cartes ont la me dimension d'affichage malgre le fait que leur vecteur milieu n'est pas de la meme taille
+    }
+    while (i<4) {
+        f << "|        |\n";
+        i++;
+    }
+    recto[2]->print(f);
+    recto[3]->print(f);
+}
+
+void CartePlacement::afficherVerso(std::ostream& f) const {
+    verso[0]->print(f);
+    verso[1]->print(f);
+    f << "\n";
+    size_t i = 0;
+    for (auto& m : milieuVerso) {
+        f << "|"; m.print(f); f << "|";
+        f << "\n";
+        i++; //J'aimerais que toutes les cartes ont la me dimension d'affichage malgre le fait que leur vecteur milieu n'est pas de la meme taille
+    }
+    while (i<4) {
+        f << "|        |\n";
+        i++;
+    }
+    verso[2]->print(f);
+    verso[3]->print(f);
+}
+
+
 //***CartePlacement***///
+
+void CarteDorure::afficherRecto(std::ostream &f) const {
+    recto[0]->print(f);
+    recto[1]->print(f);
+    f << "\n";
+    size_t i = 0;
+    for (auto& m : milieuRecto) {
+        f << "|"; m.print(f); f << "|";
+        f << "\n";
+        i++; //J'aimerais que toutes les cartes ont la me dimension d'affichage malgre le fait que leur vecteur milieu n'est pas de la meme taille
+    }
+    while (i<3) {
+        f << "|        |\n";
+        i++;
+    }
+    f << "| " << "\033[33m" ;
+    for (auto& co : condition.getRessources()) {
+        f << symbole(co);
+    }
+    f << " |" << "\033[0m" ;
+    //Couleur Jaune : "\033[33m"
+    //Couleur defaut "\033[0m"
+    recto[2]->print(f);
+    recto[3]->print(f);
+}
+
+void CarteDorure::afficherVerso(std::ostream &f) const {
+    verso[0]->print(f);
+    verso[1]->print(f);
+    f << "\n";
+    size_t i = 0;
+    for (auto& m : milieuVerso) {
+        f << "|"; m.print(f); f << "|";
+        f << "\n";
+        i++; //J'aimerais que toutes les cartes ont la me dimension d'affichage malgre le fait que leur vecteur milieu n'est pas de la meme taille
+    }
+    while (i<3) {
+        f << "|        |\n";
+        i++;
+    }
+    f << "| " << "\033[33m" ;
+    for (auto& co : condition.getRessources()) {
+        f << symbole(co);
+    }
+    f << " |" << "\033[0m" ;
+    //Couleur Jaune : "\033[33m"
+    //Couleur defaut "\033[0m"
+    verso[2]->print(f);
+    verso[3]->print(f);
+}

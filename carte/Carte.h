@@ -5,6 +5,7 @@
 #include <string>
 #include <iostream>
 #include "Coin.h"
+#include "ConditionScore.h"
 
 using namespace std;
 
@@ -36,6 +37,7 @@ namespace Codex {
         explicit CarteException(const string& i) : info(i){}
         const string& getInfo() const { return info;}
     };
+
     class Carte {
     protected:
         int id;   // identifiant de la carte (unique dans le jeu)
@@ -53,8 +55,8 @@ namespace Codex {
         int getId() const { return id;}
 
         // Méthode virtuelle : chaque type de carte sait s'afficher
-        virtual void afficher(std::ostream& f) const = 0;
-
+        virtual void afficherVerso(std::ostream& f) const = 0;
+        virtual void afficherRecto(std::ostream& f) const = 0;
         // Deux cartes sont égales si elles ont le même identifiant, tenez en compte dans la défintion de ces méthodes
         bool operator==(const Carte& c) const { return id==c.getId(); }
         bool operator!=(const Carte& c) const { return id!= c.getId(); }
@@ -89,7 +91,8 @@ namespace Codex {
         Coin& getCoin(Position p, Face f) ; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
         Milieu& getMilieu(size_t i, Face f);
 
-        void afficher(std::ostream& f) const override {}
+        void afficherVerso(std::ostream& f) const override;
+        void afficherRecto(std::ostream &f) const override;
 
     };
 
@@ -113,6 +116,19 @@ ostream& operator<<(ostream& f, CartePlacement& cp);
     };
 
 
+    class CarteDorure : public CartePlacement {
+    private:
+        Condition condition;
+        size_t score;
+    public :
+        CarteDorure(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
+        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm, const Condition& co, const size_t& s = 0) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm),
+                                                                                                                                                condition(co), score(s){};
+
+        void afficherRecto(std::ostream &f) const override;
+        void afficherVerso(std::ostream &f) const override;
+        const Condition& getCondition() const {return condition;}
+    };
 
 }
 

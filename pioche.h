@@ -51,24 +51,26 @@ public:
     virtual ~Pioche() = default;
     bool estVide() const { return cartes.empty(); } //non virtual car identique pour chaque class fille
     const Codex::Carte& piocher();
+
+    void afficher(ostream& f) const;
 };
 
 class PiocheRessource : public Pioche {
 public:
-    PiocheRessource(Codex::CarteRessource** c, size_t nb)
+    PiocheRessource(Codex::CarteRessource** c, const size_t nb)
         : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
     
-    ~PiocheRessource() = default;
+    ~PiocheRessource() override = default;
 
 };
 
 class PiocheDepart : public Pioche {
 
 public:
-    PiocheDepart(Codex::CarteDepart** c, size_t nb)
+    PiocheDepart(Codex::CarteDepart** c, const size_t nb)
         : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
 
-    ~PiocheDepart() = default;
+    ~PiocheDepart() override = default;
 
 };
 
@@ -78,7 +80,7 @@ public:
     PiocheObjectif(CarteObjectif** c, size_t nb)
         : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
 
-    ~PiocheObjectif() = default;
+    ~PiocheObjectif() override = default;
 
 };
 #endif // PIOCHE_H_INCLUDED

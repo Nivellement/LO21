@@ -4,8 +4,12 @@
 
 #include "plateau.h"
 
+/*
+ *Pour eviter de refaire les memes verifs dans ajouterCarte() la mise a jour des ressources se fera dans
+ *verifInsereHG/HD/....
+ */
 
-Plateau::Plateau(Codex::CarteDepart& cd, const Face f) : matrice{} { //matrice{} permet normalement de mettre toutes les cases a Nullptr
+Plateau::Plateau(Codex::CarteDepart& cd, const Face f) : matrice{}, ressourceDisponible{} { //matrice{} permet normalement de mettre toutes les cases a Nullptr
     if (f == Face::Verso) {
         matrice[50][50] = &(cd.getCoin(Position::M, Face::Verso));
         matrice[49][49] = &(cd.getCoin(Position::HG, Face::Verso));
@@ -21,76 +25,160 @@ Plateau::Plateau(Codex::CarteDepart& cd, const Face f) : matrice{} { //matrice{}
         matrice[51][51] = &(cd.getCoin(Position::BD, Face::Recto));
     }
 }
+void Plateau::mettreAjourRessourceDispo(const RessourceType& rAjout, const size_t i,  const size_t j) {
+    switch (rAjout) {
+        case RessourceType::Ch : ressourceDisponible[0]++;
+        case RessourceType::Insecte : ressourceDisponible[1]++;
+        case RessourceType::Loup : ressourceDisponible[2]++;
+        case RessourceType::Feuille : ressourceDisponible[3]++;
+        case RessourceType::Manuscrit : ressourceDisponible[4]++;
+        case RessourceType::Encrier : ressourceDisponible[5]++;
+        case RessourceType::Plume : ressourceDisponible[6]++;
+        default : break;
+    }
 
-bool Plateau::verifInsereHG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const{
+    const RessourceType& rEnleve = matrice[i][j]->getRessource();
+
+    switch (rEnleve) {
+        case RessourceType::Ch : ressourceDisponible[0]--;
+        case RessourceType::Insecte : ressourceDisponible[1]--;
+        case RessourceType::Loup : ressourceDisponible[2]--;
+        case RessourceType::Feuille : ressourceDisponible[3]--;
+        case RessourceType::Manuscrit : ressourceDisponible[4]--;
+        case RessourceType::Encrier : ressourceDisponible[5]--;
+        case RessourceType::Plume : ressourceDisponible[6]--;
+        default : break;
+    }
+}
+bool Plateau::verifInsereHG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
     if (matrice[i][j] == nullptr) {
-        throw Codex::CarteException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
+        throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
     if (matrice[i-2][j] == nullptr && matrice[i-2][j-2] == nullptr && matrice[i][j-2] == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
-    if ((matrice[i-2][j])->getRessource() == RessourceType::Vide &&
-            (matrice[i-2][j-2])->getRessource() == RessourceType::Vide &&
-            (matrice[i][j-2])->getRessource() == RessourceType::Vide &&
+    if ((matrice[i-2][j])->getRessource() != RessourceType::NaN &&
+            (matrice[i-2][j-2])->getRessource() != RessourceType::NaN &&
+            (matrice[i][j-2])->getRessource() != RessourceType::NaN &&
             cAjouter.getCoin(Position::BD, f).getRessource() != RessourceType::NaN)
         {
+            //Mise a jour des ressources :
+            mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i-2, j-2);
+            mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i-2, j);
+            mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i, j-2);
+            mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i, j);
             return true;
         }
 
     return false;
 }
 
-bool Plateau::verifInsereHD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const{
+bool Plateau::verifInsereHD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
     if (matrice[i][j] == nullptr) {
-        throw Codex::CarteException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
+        throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
     if (matrice[i-2][j] == nullptr && matrice[i-2][j+2] == nullptr && matrice[i][j+2] == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
-    if ((matrice[i-2][j])->getRessource() == RessourceType::Vide &&
-        (matrice[i-2][j+2])->getRessource() == RessourceType::Vide &&
-        (matrice[i][j+2])->getRessource() == RessourceType::Vide &&
+    if ((matrice[i-2][j])->getRessource() != RessourceType::NaN &&
+        (matrice[i-2][j+2])->getRessource() != RessourceType::NaN &&
+        (matrice[i][j+2])->getRessource() != RessourceType::NaN &&
         cAjouter.getCoin(Position::BG, f).getRessource() != RessourceType::NaN) {
+
+        //Mise a jour des ressources :
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i-2, j);
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i-2, j+2);
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i, j);
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i, j+2);
         return true;
         }
     return false;
 }
 
-bool Plateau::verifInsereBG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const{
+bool Plateau::verifInsereBG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
     if (matrice[i][j] == nullptr) {
-        throw Codex::CarteException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
+        throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
     if (matrice[i+2][j] == nullptr && matrice[i-2][j-2] == nullptr && matrice[i][j-2] == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
-    if ((matrice[i+2][j])->getRessource() == RessourceType::Vide &&
-        (matrice[i+2][j-2])->getRessource() == RessourceType::Vide &&
-        (matrice[i][j-2])->getRessource() == RessourceType::Vide &&
+    if ((matrice[i+2][j])->getRessource() != RessourceType::NaN &&
+        (matrice[i+2][j-2])->getRessource() != RessourceType::NaN &&
+        (matrice[i][j-2])->getRessource() != RessourceType::NaN &&
         cAjouter.getCoin(Position::HD, f).getRessource() != RessourceType::NaN) {
+
+        //Mise a jour des ressources :
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i, j-2);
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i, j);
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i+2, j-2);
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i+2, j);
         return true;
         }
     return false;
 }
 
-bool Plateau::verifInsereBD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const{
+bool Plateau::verifInsereBD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
     //IL NE FAUT PAS OUBLIER DE VERIFER SI UN COIN NE RECOUVRE PAS DEJA LE COIN
     if (matrice[i][j] == nullptr) {
-        throw Codex::CarteException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
+        throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
     if (matrice[i+2][j] == nullptr && matrice[i+2][j+2] == nullptr && matrice[i][j+2] == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
-    if ((matrice[i+2][j])->getRessource() == RessourceType::Vide &&
-        (matrice[i+2][j+2])->getRessource() == RessourceType::Vide &&
-        (matrice[i][j+2])->getRessource() == RessourceType::Vide &&
+    if ((matrice[i+2][j])->getRessource() != RessourceType::NaN &&
+        (matrice[i+2][j+2])->getRessource() != RessourceType::NaN &&
+        (matrice[i][j+2])->getRessource() != RessourceType::NaN &&
         cAjouter.getCoin(Position::HG, f).getRessource() != RessourceType::NaN) {
+
+        //Mise a jour des ressources :
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i, j);
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i, j+2);
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i+2, j);
+        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i+2, j+2);
         return true;
         }
     return false;
 }
-bool Plateau::peutAjouterCarte(Codex::CartePlacement& cd, const Face f, const size_t& i, const size_t& j) const{
+bool Plateau::verifConditionRessource(const vector<RessourceType>& r) const {
+    size_t nbRessource[7] = {}; //nbRessource va contenir pour chaque ressource le nombre requis pour poser la carte (dorure)
+
+    //Je cree un tableau pour savoir les ressources requises et lesquelles
+    for (const auto& ressource : r) {
+        switch (ressource) {
+            case RessourceType::Ch : nbRessource[0]++;
+            case RessourceType::Insecte : nbRessource[1]++;
+            case RessourceType::Loup : nbRessource[2]++;
+            case RessourceType::Feuille : nbRessource[3]++;
+            case RessourceType::Manuscrit : nbRessource[4]++;
+            case RessourceType::Encrier : nbRessource[5]++;
+            case RessourceType::Plume : nbRessource[6]++;
+            default: throw PlateauException("ERROR : On a une carteDorure dont la condition de pose n'est pas bonne (ressource vide ou NaN dans le vector Condition)");
+        }
+    }
+
+    for (size_t i = 0; i < 7; i++) {
+        if (ressourceDisponible[i] < nbRessource[i]) {
+            return false;
+        }
+    }
+
+    return true;
+
+}
+
+bool Plateau::peutAjouterCarte(Codex::CartePlacement& cd, const Face f, const size_t& i, const size_t& j) {
     if (i > 100 || j > 100) {
         throw Codex::CarteException("Index incorrect pour ajouter une carte dans un plateau\n");
+    }
+
+    if (dynamic_cast<Codex::CarteDorure*>(&cd) != nullptr ) {
+        Codex::CarteDorure* carte_dorure = dynamic_cast<Codex::CarteDorure*>(&cd);
+        Codex::Condition cond = carte_dorure->getCondition();
+        if (!(verifConditionRessource(cond.getRessources()))) { //Si on ne verifie pas les conditions de la carteDorure
+            printf(" Vous ne pouvez pas poser cette carte dorure car votre plateau ne verifie pas la condition de la carte\n");
+            return false;
+        }
+        //Si on a une CarteDorure on doit verifier la condition de la CarteDorure
     }
 
     const Codex::Coin* c = matrice[i][j];
@@ -127,6 +215,7 @@ void Plateau::insererHG(Codex::CartePlacement& c, Face f, const size_t& i, const
     matrice[i][j-2] = &(c.getCoin(Position::BG, f));
     matrice[i-2][j] = &(c.getCoin(Position::HD, f));
     matrice[i-2][j-2] = &(c.getCoin(Position::HG, f));
+
 }
 
 void Plateau::insererHD(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {

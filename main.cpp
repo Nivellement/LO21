@@ -9,27 +9,27 @@ int main()
 
     try {
         // 1. Carte de départ (la ressource et le milieu sont sur le verso)
-        CoinHG vhg(RessourceType::Vide);   CoinHD vhd(RessourceType::Pap);
-        CoinBG vbg(RessourceType::Loup); CoinBD vbd(RessourceType::Vide);
-        CoinHG rhg; CoinHD rhd; CoinBG rbg; CoinBD rbd;
+        CoinHG rhg(RessourceType::Vide);   CoinHD rhd(RessourceType::Insecte);
+        CoinBG rbg(RessourceType::Loup); CoinBD rbd(RessourceType::Vide);
+        CoinHG vhg; CoinHD vhd; CoinBG vbg; CoinBD vbd;
         Milieu mDepart;
-        vector<Milieu> vm{mDepart}, rm;
+        vector<Milieu> rm{mDepart}, vm;
         CarteDepart depart(0, Couleur::Vert, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm);
 
 
-        Plateau p(depart, Face::Verso);
+        Plateau p(depart, Face::Recto);
         cout << "=== Apres la carte de depart ===\n";
         p.afficher(cout);
 
 
         // 2. Cartes à ajouter
-        CoinHG vhg1(RessourceType::Vide);   CoinHD vhd1(RessourceType::Pap);
+        CoinHG vhg1(RessourceType::Vide);   CoinHD vhd1(RessourceType::Insecte);
         CoinBG vbg1(RessourceType::Loup); CoinBD vbd1(RessourceType::Vide);
         CoinHG rhg1; CoinHD rhd1; CoinBG rbg1; CoinBD rbd1;
         Milieu mDepart1;
         vector<Milieu> vm1{mDepart1}, rm1;
 
-        CoinHG vhg2(RessourceType::Vide);   CoinHD vhd2(RessourceType::Pap);
+        CoinHG vhg2(RessourceType::Vide);   CoinHD vhd2(RessourceType::Insecte);
         CoinBG vbg2(RessourceType::Loup); CoinBD vbd2;
         CoinHG rhg2; CoinHD rhd2; CoinBG rbg2; CoinBD rbd2;
         Milieu mDepart2;
@@ -68,6 +68,7 @@ int main()
              << (p.peutAjouterCarte(*c1, Face::Verso, 50, 50) ? "ACCEPTE (bug ?)" : "refuse (ok)")
              << '\n';
 
+        c1 -> afficherVerso(cout);
         delete c1;
         delete c2;
 
