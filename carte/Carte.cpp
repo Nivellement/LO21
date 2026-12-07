@@ -12,7 +12,7 @@ using namespace Codex;
 //***CartePlacement***///
 CartePlacement::CartePlacement(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
         , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : Carte(i),
-        verso{&vhg, &vhd, &vbg, &vbd}, recto{&rhg, &rhd, &rbg, &rbd}  {
+  couleur(c),verso{&vhg, &vhd, &vbg, &vbd},recto{&rhg, &rhd, &rbg, &rbd}  {
         vhg.setCouleur(c); vhd.setCouleur(c); vbd.setCouleur(c); vbg.setCouleur(c);
 
     for (auto& m : vm) {
