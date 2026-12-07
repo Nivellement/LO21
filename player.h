@@ -1,67 +1,73 @@
 #ifndef PLAYER_H_INCLUDED
 #define PLAYER_H_INCLUDED
 
-#include "carte/carte.h"
+#include <cstddef>
+#include <iostream>
+#include <string>
+#include <vector>
 
+#include "carte/Carte.h"
+#include "carte/CarteObjectif.h"
+#include "plateau.h"
 
 namespace Codex {
 
-	class Position {
-	private:
-		int x;
-		int y;
-	};
+class JoueurException {
+    std::string info;
+public:
+    explicit JoueurException(const std::string& message) : info(message) {}
+    const std::string& getInfo() const { return info; }
+};
 
-	class CartePlacee {
-	private:
-		const CartePlacement* carte;
-		Position position;
-		bool estRecto;
-	public:
-		CartePlacee(const CartePlacement& cp, Position& pos, bool recto) : carte(cp), position(pos), estRecto(recto) {}
-		~CartePlacee();
-		CartePlacee(const CartePlacee& c);
-		CartePlacee& operator=(const CartePlacee& c);
-	};
+class Joueur {
+private:
+    std::string nom;
+    std::size_t score;
+    std::vector<const CartePlacement*> mainCartes;
+    const ::CarteObjectif* objectifSecret;
 
+    // Carte de depart et face choisie (pour l'affichage, et en attendant que le plateau soit initialise avec)
+    const CarteDepart* carteDepart;
+    Face faceDepart;
 
-	class Plateau {
-	private:
-		vector<CartePlacee> cartesPlacees = {};
-	public:
-		Plateau();
-		~Plateau();
-		Plateau(const Plateau& p);
-		Plateau& operator=(const Plateau& p);
-		bool peutAjouter(const CartePlacement& cp, const Position& pos, bool recto);
-		void ajouter(const CartePlacement& cp, const Position& pos, bool recto);
-	};
+    // Plateau est dans l'espace de noms global pour le moment.
+    // ATTENTION : il reste vide tant que son constructeur n'accepte pas la carte const.
+    ::Plateau plateau;
 
-	class Joueur {
-	private:
-		string nom;
-		size_t score;
-		vector<const CartePlacement*> mainCartes;
-		const CarteObjectif* objectifSecret;
-		Plateau plateau;
-	public:
-		const string& getNom() const { return nom; }
-		const size_t getScore() const { return score; }
-		const Plateau& getPlateau() const { return plateau; }
-		const CarteObjectif& getCarteObjectif() const { return *objectifSecret; }
-		const CartePlacement& getCarte(size_t numCarte) const { return mainCartes.at(numCarte); }
+    static const std::size_t TAILLE_MAIN = 3;
 
-		// CHANGEMENT PAR RAPPORT A L'UML : jouerCarte se fait à partir d'un indice 0,1, ou 2, désignant l'indice de la carte dans la main, plutôt qu'une carte de placement directement
-		// passée en paramètre.
-		void jouerCarte(size_t numCarte, const Position& pos, bool recto);
-		size_t calculerScore();
-		
-	};
+public:
+    Joueur(const std::string& nom, const CarteDepart& depart, Face face);
+    ~Joueur() = default;
 
+    Joueur(const Joueur&) = delete;
+    Joueur& operator=(const Joueur&) = delete;
 
-}
+    const std::string& getNom() const { return nom; }
+    std::size_t getScore() const { return score; }
+    void ajouterPoints(std::size_t points) { score += points; }
 
-// AFFICHAGE INTERFACE : dépend de la définition de cout<<(CartePlacement)
-std::ostream& operator<<(std::ostream& f, const Codex::Plateau);
+    std::size_t getNbCartesMain() const { return mainCartes.size(); }
+    const CartePlacement& getCarteMain(std::size_t indice) const;
+    void ajouterCarteMain(const CartePlacement& carte);
+    void retirerCarteMain(std::size_t indice);
+
+    void setObjectifSecret(const ::CarteObjectif& objectif) { objectifSecret = &objectif; }
+    const ::CarteObjectif& getObjectifSecret() const;
+
+    // Les ressources sont gerees par Plateau : on passe par getPlateau() quand on en a besoin
+    // (version const pour verifier un coup, non const pour poser une carte)
+    const ::Plateau& getPlateau() const { return plateau; }
+    ::Plateau& getPlateau() { return plateau; }
+
+    const CarteDepart& getCarteDepart() const { return *carteDepart; }
+    Face getFaceDepart() const { return faceDepart; }
+
+    void afficher(std::ostream& f) const;
+};
+
+std::ostream& operator<<(std::ostream& f, const Joueur& j);
+
+} // namespace Codex
 
 #endif // PLAYER_H_INCLUDED
