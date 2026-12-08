@@ -40,17 +40,17 @@ void Plateau::mettreAjourRessourceDispo(const RessourceType& rAjout, const size_
     const RessourceType& rEnleve = matrice[i][j]->getRessource();
 
     switch (rEnleve) {
-        case RessourceType::Ch : ressourceDisponible[0]--;
-        case RessourceType::Insecte : ressourceDisponible[1]--;
-        case RessourceType::Loup : ressourceDisponible[2]--;
-        case RessourceType::Feuille : ressourceDisponible[3]--;
-        case RessourceType::Manuscrit : ressourceDisponible[4]--;
-        case RessourceType::Encrier : ressourceDisponible[5]--;
-        case RessourceType::Plume : ressourceDisponible[6]--;
+        case RessourceType::Ch : ressourceDisponible[0]--; break;
+        case RessourceType::Insecte : ressourceDisponible[1]--; break;
+        case RessourceType::Loup : ressourceDisponible[2]--; break;
+        case RessourceType::Feuille : ressourceDisponible[3]--; break;
+        case RessourceType::Manuscrit : ressourceDisponible[4]--; break;
+        case RessourceType::Encrier : ressourceDisponible[5]--; break;
+        case RessourceType::Plume : ressourceDisponible[6]--; break;
         default : break;
     }
 }
-bool Plateau::verifInsereHG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
+bool Plateau::verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
     if (matrice[i][j] == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
@@ -73,7 +73,7 @@ bool Plateau::verifInsereHG(Codex::CartePlacement& cAjouter, const Face& f, cons
     return false;
 }
 
-bool Plateau::verifInsereHD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
+bool Plateau::verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
     if (matrice[i][j] == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
@@ -95,11 +95,11 @@ bool Plateau::verifInsereHD(Codex::CartePlacement& cAjouter, const Face& f, cons
     return false;
 }
 
-bool Plateau::verifInsereBG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
+bool Plateau::verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
     if (matrice[i][j] == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
-    if (matrice[i+2][j] == nullptr && matrice[i-2][j-2] == nullptr && matrice[i][j-2] == nullptr) { //Verif importante pour eviter les segmentation fault
+    if (matrice[i+2][j] == nullptr && matrice[i+2][j-2] == nullptr && matrice[i][j-2] == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
     if ((matrice[i+2][j])->getRessource() != RessourceType::NaN &&
@@ -117,7 +117,7 @@ bool Plateau::verifInsereBG(Codex::CartePlacement& cAjouter, const Face& f, cons
     return false;
 }
 
-bool Plateau::verifInsereBD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
+bool Plateau::verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
     //IL NE FAUT PAS OUBLIER DE VERIFER SI UN COIN NE RECOUVRE PAS DEJA LE COIN
     if (matrice[i][j] == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
@@ -145,13 +145,13 @@ bool Plateau::verifConditionRessource(const vector<RessourceType>& r) const {
     //Je cree un tableau pour savoir les ressources requises et lesquelles
     for (const auto& ressource : r) {
         switch (ressource) {
-            case RessourceType::Ch : nbRessource[0]++;
-            case RessourceType::Insecte : nbRessource[1]++;
-            case RessourceType::Loup : nbRessource[2]++;
-            case RessourceType::Feuille : nbRessource[3]++;
-            case RessourceType::Manuscrit : nbRessource[4]++;
-            case RessourceType::Encrier : nbRessource[5]++;
-            case RessourceType::Plume : nbRessource[6]++;
+            case RessourceType::Ch : nbRessource[0]++; break;
+            case RessourceType::Insecte : nbRessource[1]++; break;
+            case RessourceType::Loup : nbRessource[2]++; break;
+            case RessourceType::Feuille : nbRessource[3]++; break;
+            case RessourceType::Manuscrit : nbRessource[4]++; break;
+            case RessourceType::Encrier : nbRessource[5]++; break;
+            case RessourceType::Plume : nbRessource[6]++; break;
             default: throw PlateauException("ERROR : On a une carteDorure dont la condition de pose n'est pas bonne (ressource vide ou NaN dans le vector Condition)");
         }
     }
@@ -166,13 +166,13 @@ bool Plateau::verifConditionRessource(const vector<RessourceType>& r) const {
 
 }
 
-bool Plateau::peutAjouterCarte(Codex::CartePlacement& cd, const Face f, const size_t& i, const size_t& j) {
+bool Plateau::peutAjouterCarte(const Codex::CartePlacement& cd, const Face f, const size_t& i, const size_t& j) {
     if (i > 100 || j > 100) {
         throw Codex::CarteException("Index incorrect pour ajouter une carte dans un plateau\n");
     }
 
-    if (dynamic_cast<Codex::CarteDorure*>(&cd) != nullptr ) {
-        Codex::CarteDorure* carte_dorure = dynamic_cast<Codex::CarteDorure*>(&cd);
+    if (dynamic_cast<const Codex::CarteDorure*>(&cd) != nullptr ) {
+        const Codex::CarteDorure* carte_dorure = dynamic_cast<const Codex::CarteDorure*>(&cd);
         Codex::Condition cond = carte_dorure->getCondition();
         if (!(verifConditionRessource(cond.getRessources()))) { //Si on ne verifie pas les conditions de la carteDorure
             printf(" Vous ne pouvez pas poser cette carte dorure car votre plateau ne verifie pas la condition de la carte\n");
@@ -208,7 +208,7 @@ bool Plateau::peutAjouterCarte(Codex::CartePlacement& cd, const Face f, const si
  * - Est ce qu'il serait bien de faire en sorte que cette methode ne soit appelable uniquement depuis ajouterCarte ?
  * Cela eviterait qu'on se trompe a l'utiliser en dehors du cadre prevu + si prof fait des verifs ca pourrait etre une faille potentielle
 */
-void Plateau::insererHG(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
+void Plateau::insererHG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
     matrice[i][j] = &(c.getCoin(Position::BD, f)); //En effet on va bien mettre la coin BD de la nouvelle carte
     //a l'emplacement HG de la carte sur laquelle on pose la nouvelle
 
@@ -218,21 +218,21 @@ void Plateau::insererHG(Codex::CartePlacement& c, Face f, const size_t& i, const
 
 }
 
-void Plateau::insererHD(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
+void Plateau::insererHD(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
     matrice[i][j] = &(c.getCoin(Position::BG, f));
     matrice[i][j+2] = &(c.getCoin(Position::BD, f));
     matrice[i-2][j+2] = &(c.getCoin(Position::HD, f));
     matrice[i-2][j] = &(c.getCoin(Position::HG, f));
 }
 
-void Plateau::insererBG(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
+void Plateau::insererBG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
     matrice[i][j] = &(c.getCoin(Position::HD, f));
     matrice[i][j-2] = &(c.getCoin(Position::HG, f));
     matrice[i+2][j] = &(c.getCoin(Position::BD, f));
     matrice[i+2][j-2] = &(c.getCoin(Position::BG, f));
 }
 
-void Plateau::insererBD(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
+void Plateau::insererBD(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
     matrice[i][j] = &(c.getCoin(Position::HG, f));
     matrice[i][j+2] = &(c.getCoin(Position::HD, f));
     matrice[i+2][j] = &(c.getCoin(Position::BG, f));
@@ -240,7 +240,7 @@ void Plateau::insererBD(Codex::CartePlacement& c, Face f, const size_t& i, const
 }
 
 
-void Plateau::ajouterCarte(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
+void Plateau::ajouterCarte(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
     const Codex::Coin* coin = matrice[i][j];
     if (peutAjouterCarte(c, f, i, j)) {
         if (dynamic_cast<const Codex::CoinHG*>(coin)) {
