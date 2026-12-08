@@ -63,9 +63,9 @@ bool Plateau::verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f
             cAjouter.getCoin(Position::BD, f).getRessource() != RessourceType::NaN)
         {
             //Mise a jour des ressources :
-            mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i-2, j-2);
-            mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i-2, j);
-            mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i, j-2);
+            if (matrice[i-2][j-2]) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i-2, j-2);}
+            if (matrice[i-2][j]) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i-2, j);}
+            if (matrice[i][j-2]) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i, j-2);}
             mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i, j);
             return true;
         }
@@ -86,10 +86,10 @@ bool Plateau::verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f
         cAjouter.getCoin(Position::BG, f).getRessource() != RessourceType::NaN) {
 
         //Mise a jour des ressources :
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i-2, j);
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i-2, j+2);
+        if (matrice[i-2][j]) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i-2, j);}
+        if (matrice[i-2][j+2]) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i-2, j+2);}
         mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i, j);
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i, j+2);
+        if (matrice[i][j+2]){mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i, j+2);}
         return true;
         }
     return false;
@@ -108,10 +108,14 @@ bool Plateau::verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f
         cAjouter.getCoin(Position::HD, f).getRessource() != RessourceType::NaN) {
 
         //Mise a jour des ressources :
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i, j-2);
+        if (matrice[i][j-2] != nullptr) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i, j-2);}
+
         mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i, j);
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i+2, j-2);
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i+2, j);
+
+        if (matrice[i+2][j-2]){mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i+2, j-2);}
+
+        if (matrice[i+2][j]){mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i+2, j);}
+
         return true;
         }
     return false;
@@ -129,12 +133,13 @@ bool Plateau::verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f
         (matrice[i+2][j+2])->getRessource() != RessourceType::NaN &&
         (matrice[i][j+2])->getRessource() != RessourceType::NaN &&
         cAjouter.getCoin(Position::HG, f).getRessource() != RessourceType::NaN) {
-
         //Mise a jour des ressources :
         mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i, j);
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i, j+2);
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i+2, j);
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i+2, j+2);
+        if (matrice[i][j+2] != nullptr) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i, j+2);}
+
+        if (matrice[i+2][j] != nullptr){mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i+2, j);}
+
+        if (matrice[i+2][j+2] != nullptr) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i+2, j+2);}
         return true;
         }
     return false;
