@@ -31,17 +31,17 @@ class Plateau {
     //explicit Plateau() : matrice{}, ressourceDisponible{} {}; //Normalement matrice{} met tout a nullptr et ressourceDisponible{} tout a Zeros
     explicit Plateau(const Codex::CarteDepart& cd, Face f);
     void mettreAjourRessourceDispo(const RessourceType& rAjout, size_t i,  size_t j);
-    bool peutAjouterCarte(Codex::CartePlacement& cd, Face f, const size_t& i, const size_t& j);
-    bool verifInsereHG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
-    bool verifInsereHD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
-    bool verifInsereBG(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
-    bool verifInsereBD(Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
-    void insererHG(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
-    void insererHD(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
-    void insererBG(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
-    void insererBD(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
+    bool peutAjouterCarte(const Codex::CartePlacement& cd, Face f, const size_t& i, const size_t& j);
+    bool verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
+    bool verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
+    bool verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
+    bool verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
+    void insererHG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
+    void insererHD(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
+    void insererBG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
+    void insererBD(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
     bool verifConditionRessource(const vector<RessourceType>& r) const;
-    void ajouterCarte(Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
+    void ajouterCarte(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
 
     void afficher(std::ostream& f) const ;
 
