@@ -27,16 +27,19 @@ Plateau::Plateau(const Codex::CarteDepart& cd, const Face f) : matrice{}, ressou
 }
 void Plateau::mettreAjourRessourceDispo(const RessourceType& rAjout, const size_t i,  const size_t j) {
     switch (rAjout) {
-        case RessourceType::Ch : ressourceDisponible[0]++;
-        case RessourceType::Insecte : ressourceDisponible[1]++;
-        case RessourceType::Loup : ressourceDisponible[2]++;
-        case RessourceType::Feuille : ressourceDisponible[3]++;
-        case RessourceType::Manuscrit : ressourceDisponible[4]++;
-        case RessourceType::Encrier : ressourceDisponible[5]++;
-        case RessourceType::Plume : ressourceDisponible[6]++;
+        case RessourceType::Ch : ressourceDisponible[0]++; break;
+        case RessourceType::Insecte : ressourceDisponible[1]++; break;
+        case RessourceType::Loup : ressourceDisponible[2]++; break;
+        case RessourceType::Feuille : ressourceDisponible[3]++; break;
+        case RessourceType::Manuscrit : ressourceDisponible[4]++; break;
+        case RessourceType::Encrier : ressourceDisponible[5]++; break;
+        case RessourceType::Plume : ressourceDisponible[6]++; break;
         default : break;
     }
 
+    if (matrice[i][j] == nullptr) { //Le nouveau coin ne recouvre rien : rien a enlever
+        return;
+    }
     const RessourceType& rEnleve = matrice[i][j]->getRessource();
 
     switch (rEnleve) {
@@ -50,78 +53,58 @@ void Plateau::mettreAjourRessourceDispo(const RessourceType& rAjout, const size_
         default : break;
     }
 }
-bool Plateau::verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
+bool Plateau::verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const{
     if (matrice[i][j] == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
     if (matrice[i-2][j] == nullptr && matrice[i-2][j-2] == nullptr && matrice[i][j-2] == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
-    if ((matrice[i-2][j])->getRessource() != RessourceType::NaN &&
-            (matrice[i-2][j-2])->getRessource() != RessourceType::NaN &&
-            (matrice[i][j-2])->getRessource() != RessourceType::NaN &&
-            cAjouter.getCoin(Position::BD, f).getRessource() != RessourceType::NaN)
+    if ((matrice[i-2][j] == nullptr || matrice[i-2][j]->getRessource() != RessourceType::NaN) &&
+        (matrice[i-2][j-2] == nullptr || matrice[i-2][j-2]->getRessource() != RessourceType::NaN) &&
+        (matrice[i][j-2] == nullptr || matrice[i][j-2]->getRessource() != RessourceType::NaN) &&
+        cAjouter.getCoin(Position::BD, f).getRessource() != RessourceType::NaN)
         {
-            //Mise a jour des ressources :
-            if (matrice[i-2][j-2]) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i-2, j-2);}
-            if (matrice[i-2][j]) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i-2, j);}
-            if (matrice[i][j-2]) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i, j-2);}
-            mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i, j);
             return true;
         }
 
     return false;
 }
 
-bool Plateau::verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
+bool Plateau::verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const {
     if (matrice[i][j] == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
     if (matrice[i-2][j] == nullptr && matrice[i-2][j+2] == nullptr && matrice[i][j+2] == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
-    if ((matrice[i-2][j])->getRessource() != RessourceType::NaN &&
-        (matrice[i-2][j+2])->getRessource() != RessourceType::NaN &&
-        (matrice[i][j+2])->getRessource() != RessourceType::NaN &&
+    if ((matrice[i-2][j] == nullptr || matrice[i-2][j]->getRessource() != RessourceType::NaN) &&
+        (matrice[i-2][j+2] == nullptr || matrice[i-2][j+2]->getRessource() != RessourceType::NaN) &&
+        (matrice[i][j+2] == nullptr || matrice[i][j+2]->getRessource() != RessourceType::NaN) &&
         cAjouter.getCoin(Position::BG, f).getRessource() != RessourceType::NaN) {
 
-        //Mise a jour des ressources :
-        if (matrice[i-2][j]) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i-2, j);}
-        if (matrice[i-2][j+2]) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i-2, j+2);}
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i, j);
-        if (matrice[i][j+2]){mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i, j+2);}
         return true;
         }
     return false;
 }
 
-bool Plateau::verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
+bool Plateau::verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const {
     if (matrice[i][j] == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
     if (matrice[i+2][j] == nullptr && matrice[i+2][j-2] == nullptr && matrice[i][j-2] == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
-    if ((matrice[i+2][j])->getRessource() != RessourceType::NaN &&
-        (matrice[i+2][j-2])->getRessource() != RessourceType::NaN &&
-        (matrice[i][j-2])->getRessource() != RessourceType::NaN &&
+    if ((matrice[i+2][j] == nullptr || matrice[i+2][j]->getRessource() != RessourceType::NaN) &&
+        (matrice[i+2][j-2] == nullptr || matrice[i+2][j-2]->getRessource() != RessourceType::NaN) &&
+        (matrice[i][j-2] == nullptr || matrice[i][j-2]->getRessource() != RessourceType::NaN) &&
         cAjouter.getCoin(Position::HD, f).getRessource() != RessourceType::NaN) {
-
-        //Mise a jour des ressources :
-        if (matrice[i][j-2] != nullptr) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i, j-2);}
-
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i, j);
-
-        if (matrice[i+2][j-2]){mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i+2, j-2);}
-
-        if (matrice[i+2][j]){mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i+2, j);}
-
         return true;
         }
     return false;
 }
 
-bool Plateau::verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) {
+bool Plateau::verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const {
     //IL NE FAUT PAS OUBLIER DE VERIFER SI UN COIN NE RECOUVRE PAS DEJA LE COIN
     if (matrice[i][j] == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
@@ -129,17 +112,10 @@ bool Plateau::verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f
     if (matrice[i+2][j] == nullptr && matrice[i+2][j+2] == nullptr && matrice[i][j+2] == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
-    if ((matrice[i+2][j])->getRessource() != RessourceType::NaN &&
-        (matrice[i+2][j+2])->getRessource() != RessourceType::NaN &&
-        (matrice[i][j+2])->getRessource() != RessourceType::NaN &&
+    if ((matrice[i+2][j] == nullptr || matrice[i+2][j]->getRessource() != RessourceType::NaN) &&
+        (matrice[i+2][j+2] == nullptr || matrice[i+2][j+2]->getRessource() != RessourceType::NaN) &&
+        (matrice[i][j+2] == nullptr || matrice[i][j+2]->getRessource() != RessourceType::NaN) &&
         cAjouter.getCoin(Position::HG, f).getRessource() != RessourceType::NaN) {
-        //Mise a jour des ressources :
-        mettreAjourRessourceDispo((cAjouter.getCoin(Position::HG, f).getRessource()), i, j);
-        if (matrice[i][j+2] != nullptr) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::HD, f).getRessource()), i, j+2);}
-
-        if (matrice[i+2][j] != nullptr){mettreAjourRessourceDispo((cAjouter.getCoin(Position::BG, f).getRessource()), i+2, j);}
-
-        if (matrice[i+2][j+2] != nullptr) {mettreAjourRessourceDispo((cAjouter.getCoin(Position::BD, f).getRessource()), i+2, j+2);}
         return true;
         }
     return false;
@@ -171,7 +147,7 @@ bool Plateau::verifConditionRessource(const vector<RessourceType>& r) const {
 
 }
 
-bool Plateau::peutAjouterCarte(const Codex::CartePlacement& cd, const Face f, const size_t& i, const size_t& j) {
+bool Plateau::peutAjouterCarte(const Codex::CartePlacement& cd, const Face f, const size_t& i, const size_t& j) const {
     if (i > 100 || j > 100) {
         throw Codex::CarteException("Index incorrect pour ajouter une carte dans un plateau\n");
     }
@@ -214,6 +190,11 @@ bool Plateau::peutAjouterCarte(const Codex::CartePlacement& cd, const Face f, co
  * Cela eviterait qu'on se trompe a l'utiliser en dehors du cadre prevu + si prof fait des verifs ca pourrait etre une faille potentielle
 */
 void Plateau::insererHG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
+
+    mettreAjourRessourceDispo((c.getCoin(Position::HG, f).getRessource()), i-2, j-2);
+    mettreAjourRessourceDispo((c.getCoin(Position::HD, f).getRessource()), i-2, j);
+    mettreAjourRessourceDispo((c.getCoin(Position::BG, f).getRessource()), i, j-2);
+    mettreAjourRessourceDispo((c.getCoin(Position::BD, f).getRessource()), i, j);
     matrice[i][j] = &(c.getCoin(Position::BD, f)); //En effet on va bien mettre la coin BD de la nouvelle carte
     //a l'emplacement HG de la carte sur laquelle on pose la nouvelle
 
@@ -224,6 +205,10 @@ void Plateau::insererHG(const Codex::CartePlacement& c, Face f, const size_t& i,
 }
 
 void Plateau::insererHD(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
+    mettreAjourRessourceDispo((c.getCoin(Position::HG, f).getRessource()), i-2, j);
+    mettreAjourRessourceDispo((c.getCoin(Position::HD, f).getRessource()), i-2, j+2);
+    mettreAjourRessourceDispo((c.getCoin(Position::BG, f).getRessource()), i, j);
+    mettreAjourRessourceDispo((c.getCoin(Position::BD, f).getRessource()), i, j+2);
     matrice[i][j] = &(c.getCoin(Position::BG, f));
     matrice[i][j+2] = &(c.getCoin(Position::BD, f));
     matrice[i-2][j+2] = &(c.getCoin(Position::HD, f));
@@ -231,6 +216,11 @@ void Plateau::insererHD(const Codex::CartePlacement& c, Face f, const size_t& i,
 }
 
 void Plateau::insererBG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
+    mettreAjourRessourceDispo((c.getCoin(Position::HG, f).getRessource()), i, j-2);
+    mettreAjourRessourceDispo((c.getCoin(Position::HD, f).getRessource()), i, j);
+    mettreAjourRessourceDispo((c.getCoin(Position::BG, f).getRessource()), i+2, j-2);
+    mettreAjourRessourceDispo((c.getCoin(Position::BD, f).getRessource()), i+2, j);
+
     matrice[i][j] = &(c.getCoin(Position::HD, f));
     matrice[i][j-2] = &(c.getCoin(Position::HG, f));
     matrice[i+2][j] = &(c.getCoin(Position::BD, f));
@@ -238,6 +228,11 @@ void Plateau::insererBG(const Codex::CartePlacement& c, Face f, const size_t& i,
 }
 
 void Plateau::insererBD(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
+    mettreAjourRessourceDispo((c.getCoin(Position::HG, f).getRessource()), i, j);
+    mettreAjourRessourceDispo((c.getCoin(Position::HD, f).getRessource()), i, j+2);
+    mettreAjourRessourceDispo((c.getCoin(Position::BG, f).getRessource()), i+2, j);
+    mettreAjourRessourceDispo((c.getCoin(Position::BD, f).getRessource()), i+2, j+2);
+
     matrice[i][j] = &(c.getCoin(Position::HG, f));
     matrice[i][j+2] = &(c.getCoin(Position::HD, f));
     matrice[i+2][j] = &(c.getCoin(Position::BG, f));
