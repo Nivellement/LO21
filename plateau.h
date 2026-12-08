@@ -31,11 +31,11 @@ class Plateau {
     //explicit Plateau() : matrice{}, ressourceDisponible{} {}; //Normalement matrice{} met tout a nullptr et ressourceDisponible{} tout a Zeros
     explicit Plateau(const Codex::CarteDepart& cd, Face f);
     void mettreAjourRessourceDispo(const RessourceType& rAjout, size_t i,  size_t j);
-    bool peutAjouterCarte(const Codex::CartePlacement& cd, Face f, const size_t& i, const size_t& j);
-    bool verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
-    bool verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
-    bool verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
-    bool verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j);
+    bool peutAjouterCarte(const Codex::CartePlacement& cd, Face f, const size_t& i, const size_t& j) const;
+    bool verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
+    bool verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
+    bool verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
+    bool verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f, const size_t& i, const size_t& j) const;
     void insererHG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
     void insererHD(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
     void insererBG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
