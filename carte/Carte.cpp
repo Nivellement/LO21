@@ -26,7 +26,7 @@ CartePlacement::CartePlacement(const int i, const Couleur& c, CoinHG& vhg, CoinH
 
 
 
-ostream& Codex::operator<<(ostream& f, CartePlacement& cp){
+ostream& Codex::operator<<(ostream& f, const CartePlacement& cp){
 
     f <<"Id = " << cp.getId() << endl;
     f <<"Verso : " << endl;
@@ -194,4 +194,28 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
     //Couleur defaut "\033[0m"
     verso[2]->print(f);
     verso[3]->print(f);
+}
+
+
+//Affichage cout << pour les cartes :
+
+ostream& operator<<(ostream& f, const CarteDepart& cd) {
+    f << "Recto : "; cd.afficherRecto(f);
+    f << "\t" <<"Verso : "; cd.afficherVerso(f);
+
+    return f;
+}
+
+ostream& operator<<(ostream& f, const CarteRessource& cd) {
+    f << "Recto : "; cd.afficherRecto(f);
+    f << "\t" <<"Verso : "; cd.afficherVerso(f);
+
+    return f;
+}
+
+ostream& operator<<(ostream& f, const CarteDorure& cd) {
+    f << "Recto : "; cd.afficherRecto(f);
+    f << "\t" <<"Verso : "; cd.afficherVerso(f);
+
+    return f;
 }

@@ -96,7 +96,7 @@ namespace Codex {
 
     };
 
-ostream& operator<<(ostream& f, CartePlacement& cp);
+ostream& operator<<(ostream& f, const CartePlacement& cp);
 
     //CarteDepart prend exactement les meme attributs qu'une carte de placement aucune difference
     class CarteDepart : public CartePlacement {
@@ -107,6 +107,8 @@ ostream& operator<<(ostream& f, CartePlacement& cp);
 
     };
 
+    ostream& operator<<(ostream& f, const CarteDepart& cd);
+
     class CarteRessource : public CartePlacement {
 
     public :
@@ -115,6 +117,7 @@ ostream& operator<<(ostream& f, CartePlacement& cp);
 
     };
 
+    ostream& operator<<(ostream& f, const CarteRessource& cp);
 
     class CarteDorure : public CartePlacement {
     private:
@@ -129,6 +132,8 @@ ostream& operator<<(ostream& f, CartePlacement& cp);
         void afficherVerso(std::ostream &f) const override;
         const Condition& getCondition() const {return condition;}
     };
+
+    ostream& operator<<(ostream& f, const CarteDorure& cp);
 
 }
 

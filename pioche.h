@@ -50,7 +50,7 @@ public:
 
     virtual ~Pioche() = default;
     bool estVide() const { return cartes.empty(); } //non virtual car identique pour chaque class fille
-    const Codex::Carte& piocher();
+    virtual const Codex::Carte& piocher();
 
     void afficher(ostream& f) const;
 };
@@ -59,7 +59,10 @@ class PiocheRessource : public Pioche {
 public:
     PiocheRessource(Codex::CarteRessource** c, const size_t nb)
         : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
-    
+
+    const Codex::CarteRessource& piocher() override{
+        return static_cast<const Codex::CarteRessource&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteRessource dans cette pioche
+    }
     ~PiocheRessource() override = default;
 
 };
@@ -68,6 +71,10 @@ class PiocheDorure : public Pioche {
 public:
     PiocheDorure(Codex::CarteDorure** c, const size_t nb)
         : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
+
+    const Codex::CarteDorure& piocher() override{
+        return static_cast<const Codex::CarteDorure&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteDorure dans cette pioche
+    }
 
     ~PiocheDorure() override = default;
 
@@ -78,6 +85,10 @@ public:
     PiocheDepart(Codex::CarteDepart** c, const size_t nb)
         : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
 
+    const Codex::CarteDepart& piocher() override{
+        return static_cast<const Codex::CarteDepart&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteDepart dans cette pioche
+    }
+
     ~PiocheDepart() override = default;
 
 };
@@ -87,6 +98,11 @@ class PiocheObjectif : public Pioche {
 public:
     PiocheObjectif(CarteObjectif** c, size_t nb)
         : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
+
+
+    const CarteObjectif& piocher() override{
+        return static_cast<const CarteObjectif&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteObjectif dans cette pioche
+    }
 
     ~PiocheObjectif() override = default;
 
