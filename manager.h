@@ -8,6 +8,7 @@
 #include "player.h"
 #include "pioche.h"
 #include "iA.h"
+#include "tybor.h"
 
 namespace Codex {
 

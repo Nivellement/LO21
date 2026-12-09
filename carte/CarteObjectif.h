@@ -38,5 +38,6 @@ public:
     void afficherVerso(std::ostream &f) const override {}
 };
 
+ostream& operator<<(ostream& f, const CarteObjectif& cd);
 
 #endif

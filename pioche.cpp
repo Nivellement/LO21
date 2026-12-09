@@ -36,4 +36,3 @@ void Pioche::afficher(ostream& f) const {
 }
 
 
-
