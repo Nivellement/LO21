@@ -23,16 +23,9 @@ void Pioche::afficher(ostream& f) const {
         return;
     }
 
-    const size_t nb = std::min<size_t>(cartes.size(), 3);
-    for (size_t i = 1; i <= nb; ++i) {
-        if (i != nb) {
-            const Codex::Carte* c = cartes[cartes.size()- i];
-            if (c != nullptr) {
-                c->afficherRecto(f);
-            } else {c->afficherVerso(f);}    //On affiche le recto de la carte
-        }
-        if (i > 1) f << "\t";
-    }
+    const Codex::Carte* c = cartes.back();
+    c->afficherVerso(f);
+
 }
 
 
