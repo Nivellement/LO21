@@ -3,6 +3,7 @@
 //
 
 #include "plateau.h"
+#include <iomanip>
 
 /*
  *Pour eviter de refaire les memes verifs dans ajouterCarte() la mise a jour des ressources se fera dans
@@ -98,7 +99,7 @@ bool Plateau::verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f
     if (getCase(i, j) == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
-        if (getCase(i-1, j-1) != nullptr) { //Il y a deja une carte a cet endroit (le milieu de la nouvelle carte est occupe)
+    if (getCase(i-1, j-1) != nullptr) { //Il y a deja une carte a cet endroit (le milieu de la nouvelle carte est occupe)
         return false;
     }
     if (getCase(i-2, j) == nullptr && getCase(i-2, j-2) == nullptr && getCase(i, j-2) == nullptr) { //Verif importante pour eviter les segmentation fault
@@ -106,8 +107,7 @@ bool Plateau::verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f
     }
     if ((getCase(i-2, j) == nullptr || getCase(i-2, j)->getRessource() != RessourceType::NaN) &&
         (getCase(i-2, j-2) == nullptr || getCase(i-2, j-2)->getRessource() != RessourceType::NaN) &&
-        (getCase(i, j-2) == nullptr || getCase(i, j-2)->getRessource() != RessourceType::NaN) &&
-        cAjouter.getCoin(Position::BD, f).getRessource() != RessourceType::NaN)
+        (getCase(i, j-2) == nullptr || getCase(i, j-2)->getRessource() != RessourceType::NaN))
         {
             return true;
         }
@@ -119,7 +119,7 @@ bool Plateau::verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f
     if (getCase(i, j) == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
-        if (getCase(i-1, j+1) != nullptr) { //Il y a deja une carte a cet endroit (le milieu de la nouvelle carte est occupe)
+    if (getCase(i-1, j+1) != nullptr) { //Il y a deja une carte a cet endroit (le milieu de la nouvelle carte est occupe)
         return false;
     }
     if (getCase(i-2, j) == nullptr && getCase(i-2, j+2) == nullptr && getCase(i, j+2) == nullptr) { //Verif importante pour eviter les segmentation fault
@@ -127,8 +127,7 @@ bool Plateau::verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f
     }
     if ((getCase(i-2, j) == nullptr || getCase(i-2, j)->getRessource() != RessourceType::NaN) &&
         (getCase(i-2, j+2) == nullptr || getCase(i-2, j+2)->getRessource() != RessourceType::NaN) &&
-        (getCase(i, j+2) == nullptr || getCase(i, j+2)->getRessource() != RessourceType::NaN) &&
-        cAjouter.getCoin(Position::BG, f).getRessource() != RessourceType::NaN) {
+        (getCase(i, j+2) == nullptr || getCase(i, j+2)->getRessource() != RessourceType::NaN)) {
 
         return true;
         }
@@ -139,7 +138,7 @@ bool Plateau::verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f
     if (getCase(i, j) == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
-        if (getCase(i+1, j-1) != nullptr) { //Il y a deja une carte a cet endroit (le milieu de la nouvelle carte est occupe)
+    if (getCase(i+1, j-1) != nullptr) { //Il y a deja une carte a cet endroit (le milieu de la nouvelle carte est occupe)
         return false;
     }
     if (getCase(i+2, j) == nullptr && getCase(i+2, j-2) == nullptr && getCase(i, j-2) == nullptr) { //Verif importante pour eviter les segmentation fault
@@ -147,8 +146,7 @@ bool Plateau::verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f
     }
     if ((getCase(i+2, j) == nullptr || getCase(i+2, j)->getRessource() != RessourceType::NaN) &&
         (getCase(i+2, j-2) == nullptr || getCase(i+2, j-2)->getRessource() != RessourceType::NaN) &&
-        (getCase(i, j-2) == nullptr || getCase(i, j-2)->getRessource() != RessourceType::NaN) &&
-        cAjouter.getCoin(Position::HD, f).getRessource() != RessourceType::NaN) {
+        (getCase(i, j-2) == nullptr || getCase(i, j-2)->getRessource() != RessourceType::NaN)) {
         return true;
         }
     return false;
@@ -167,8 +165,7 @@ bool Plateau::verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f
     }
     if ((getCase(i+2, j) == nullptr || getCase(i+2, j)->getRessource() != RessourceType::NaN) &&
         (getCase(i+2, j+2) == nullptr || getCase(i+2, j+2)->getRessource() != RessourceType::NaN) &&
-        (getCase(i, j+2) == nullptr || getCase(i, j+2)->getRessource() != RessourceType::NaN) &&
-        cAjouter.getCoin(Position::HG, f).getRessource() != RessourceType::NaN) {
+        (getCase(i, j+2) == nullptr || getCase(i, j+2)->getRessource() != RessourceType::NaN)) {
         return true;
         }
     return false;
@@ -205,15 +202,14 @@ bool Plateau::peutAjouterCarte(const Codex::CartePlacement& cd, const Face f, co
         return false;
     }
 
-    if (f == Face::Recto && dynamic_cast<const Codex::CarteDorure*>(&cd) != nullptr ) { //Le cout ne compte que sur le recto        const Codex::CarteDorure* carte_dorure = dynamic_cast<const Codex::CarteDorure*>(&cd);
+    if (f == Face::Recto && dynamic_cast<const Codex::CarteDorure*>(&cd) != nullptr ) { //Le cout ne compte que sur le recto
+        const Codex::CarteDorure* carte_dorure = dynamic_cast<const Codex::CarteDorure*>(&cd);
         Codex::Condition cond = carte_dorure->getCondition();
         if (!(verifConditionRessource(cond.getRessources()))) { //Si on ne verifie pas les conditions de la carteDorure
-            printf(" Vous ne pouvez pas poser cette carte dorure car votre plateau ne verifie pas la condition de la carte\n");
             return false;
         }
         //Si on a une CarteDorure on doit verifier la condition de la CarteDorure
     }
-
     const Codex::Coin* c = matrice[i][j];
     if (c != nullptr) {
         const RessourceType r = c->getRessource();
@@ -337,10 +333,29 @@ void Plateau::ajouterCarte(const Codex::CartePlacement& c, Face f, const size_t&
         }
     }
 }
+vector<pair<size_t, size_t>> Plateau::emplacementsDisponibles(const Codex::CartePlacement& c, Face f) const {
+    vector<pair<size_t, size_t>> emplacements;
+    for (size_t i = 0; i < matrice.size(); i++) {
+        for (size_t j = 0; j < matrice[i].size(); j++) {
+            if (peutAjouterCarte(c, f, i, j)) {
+                emplacements.push_back({i, j});
+            }
+        }
+    }
+    return emplacements;
+}
+
 void Plateau::afficher(std::ostream& f) const {
-    for (auto& i : matrice) {
-        for (auto& j : i) {
-            if (j != nullptr) { j->print(f);}
+    //Numeros de colonne (chaque case fait 5 caracteres de large)
+    f << "    ";
+    for (size_t j = 0; j < matrice[0].size(); j++) {
+        f << std::setw(3) << j << "  ";
+    }
+    f << '\n';
+    for (size_t i = 0; i < matrice.size(); i++) {
+        f << std::setw(3) << i << " "; //Numero de ligne
+        for (auto& c : matrice[i]) {
+            if (c != nullptr) { c->print(f);}
             else f << "     ";
         }
         f << '\n';
