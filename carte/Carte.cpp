@@ -12,14 +12,23 @@ using namespace Codex;
 //***CartePlacement***///
 CartePlacement::CartePlacement(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
         , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : Carte(i),
-  couleur(c),verso{&vhg, &vhd, &vbg, &vbd},recto{&rhg, &rhd, &rbg, &rbd}  {
+    couleur(c),verso{&vhg, &vhd, &vbg, &vbd},recto{&rhg, &rhd, &rbg, &rbd}, milieuVerso(vm), milieuRecto(rm)  {
         vhg.setCouleur(c); vhd.setCouleur(c); vbd.setCouleur(c); vbg.setCouleur(c);
 
-    for (auto& m : vm) {
+    //Une face sans rien au centre a quand meme un milieu (vide) : comme ca getCoin(Position::M, f) marche toujours
+    //et le Plateau peut marquer le centre de chaque carte posee
+    if (milieuVerso.empty()) {
+        milieuVerso.push_back(Milieu());
+    }
+    if (milieuRecto.empty()) {
+        milieuRecto.push_back(Milieu());
+    }
+
+    for (auto& m : milieuVerso) {
         m.setCouleur(c);
     }
 
-    for (auto& m : rm) {
+    for (auto& m : milieuRecto) {
         m.setCouleur(c);
     }
 }
