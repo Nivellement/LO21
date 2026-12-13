@@ -205,8 +205,7 @@ bool Plateau::peutAjouterCarte(const Codex::CartePlacement& cd, const Face f, co
         return false;
     }
 
-    if (dynamic_cast<const Codex::CarteDorure*>(&cd) != nullptr ) {
-        const Codex::CarteDorure* carte_dorure = dynamic_cast<const Codex::CarteDorure*>(&cd);
+    if (f == Face::Recto && dynamic_cast<const Codex::CarteDorure*>(&cd) != nullptr ) { //Le cout ne compte que sur le recto        const Codex::CarteDorure* carte_dorure = dynamic_cast<const Codex::CarteDorure*>(&cd);
         Codex::Condition cond = carte_dorure->getCondition();
         if (!(verifConditionRessource(cond.getRessources()))) { //Si on ne verifie pas les conditions de la carteDorure
             printf(" Vous ne pouvez pas poser cette carte dorure car votre plateau ne verifie pas la condition de la carte\n");
