@@ -11,28 +11,15 @@ const Codex::Carte& Pioche::piocher() {
 }
 
 void Pioche::afficher(ostream& f) const {
-    /*
-     * Pour rappel, l'affichage d'une pioche est assez special :
-     * On affiche 2 cartes face recto (face avec les ressources dans les coins)
-     * Et evidement on voit le verso de la carte en haut de la pioche
-     * qui est du coup l'avant-avant derniere carte de la pioche car on considere que les 2 posee face visible
-     * font encore partie de la pioche.
-     */
+    //Les 2 cartes visibles ne sont plus dans la pioche (Manager les range dans cartesRessourceVisibles / cartesDorureVisibles),
+    //donc on affiche juste le nombre de cartes restantes et le dos de la carte du dessus
     if (estVide()) {
         f << "************************** La pioche est vide. **************************\n";
         return;
     }
-
-    const size_t nb = std::min<size_t>(cartes.size(), 3);
-    for (size_t i = 1; i <= nb; ++i) {
-        if (i != nb) {
-            const Codex::Carte* c = cartes[cartes.size()- i];
-            if (c != nullptr) {
-                c->afficherRecto(f);
-            } else {c->afficherVerso(f);}    //On affiche le recto de la carte
-        }
-        if (i > 1) f << "\t";
-    }
+    f << cartes.size() << " carte(s) restante(s). Dessus de la pioche :\n";
+    cartes.back()->afficherVerso(f);
+    f << "\n";
 }
 
 
