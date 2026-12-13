@@ -104,16 +104,11 @@ const Coin& CartePlacement::getCoin(const Position p, const Face f) const {
 }
 
 Milieu& CartePlacement::getMilieu(const size_t i, const Face f) {
-    if (i <= 2) {
-        if (f == Face::Verso) {
-            return milieuVerso[i];
-        }
-        else {
-            return milieuRecto[i];
-        }
+    vector<Milieu>& milieux = (f == Face::Verso) ? milieuVerso : milieuRecto;
+    if (i < milieux.size()) { //On verifie que ce milieu existe vraiment (une face peut en avoir 1, 2 ou 3)
+        return milieux[i];
     }
-
-    throw CarteException("Il peut y avoir au maximum 3 trucs au centre d'une carte donc i compris entre 0 et 2");
+    throw CarteException("Pas de milieu a cet indice sur cette face (au maximum 3 trucs au centre d'une carte)");
 }
 
 void CartePlacement::afficherRecto(std::ostream& f) const {
