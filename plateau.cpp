@@ -11,6 +11,14 @@
 
 Plateau::Plateau(const Codex::CarteDepart& cd, const Face f)
     : matrice(3, vector<const Codex::Coin*>(3, nullptr)), ressourceDisponible{} { //On commence avec une matrice 3x3 remplie de nullptr
+    //Les ressources de la carte de depart comptent aussi (on les compte AVANT de remplir les cases, comme dans les inserer)
+    mettreAjourRessourceDispo(cd.getCoin(Position::HG, f).getRessource(), 0, 0);
+    mettreAjourRessourceDispo(cd.getCoin(Position::HD, f).getRessource(), 0, 2);
+    mettreAjourRessourceDispo(cd.getCoin(Position::BG, f).getRessource(), 2, 0);
+    mettreAjourRessourceDispo(cd.getCoin(Position::BD, f).getRessource(), 2, 2);
+    for (const auto& m : cd.getMilieux(f)) { //Jusqu'a 3 ressources au centre
+        mettreAjourRessourceDispo(m.getRessource(), 1, 1);
+    }
     matrice[1][1] = &(cd.getCoin(Position::M, f));
     matrice[0][0] = &(cd.getCoin(Position::HG, f));
     matrice[0][2] = &(cd.getCoin(Position::HD, f));
@@ -90,6 +98,9 @@ bool Plateau::verifInsereHG(const Codex::CartePlacement& cAjouter, const Face& f
     if (getCase(i, j) == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
+        if (getCase(i-1, j-1) != nullptr) { //Il y a deja une carte a cet endroit (le milieu de la nouvelle carte est occupe)
+        return false;
+    }
     if (getCase(i-2, j) == nullptr && getCase(i-2, j-2) == nullptr && getCase(i, j-2) == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
@@ -108,6 +119,9 @@ bool Plateau::verifInsereHD(const Codex::CartePlacement& cAjouter, const Face& f
     if (getCase(i, j) == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
+        if (getCase(i-1, j+1) != nullptr) { //Il y a deja une carte a cet endroit (le milieu de la nouvelle carte est occupe)
+        return false;
+    }
     if (getCase(i-2, j) == nullptr && getCase(i-2, j+2) == nullptr && getCase(i, j+2) == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
@@ -125,6 +139,9 @@ bool Plateau::verifInsereBG(const Codex::CartePlacement& cAjouter, const Face& f
     if (getCase(i, j) == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
     }
+        if (getCase(i+1, j-1) != nullptr) { //Il y a deja une carte a cet endroit (le milieu de la nouvelle carte est occupe)
+        return false;
+    }
     if (getCase(i+2, j) == nullptr && getCase(i+2, j-2) == nullptr && getCase(i, j-2) == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
     }
@@ -141,6 +158,9 @@ bool Plateau::verifInsereBD(const Codex::CartePlacement& cAjouter, const Face& f
     //IL NE FAUT PAS OUBLIER DE VERIFER SI UN COIN NE RECOUVRE PAS DEJA LE COIN
     if (getCase(i, j) == nullptr) {
         throw PlateauException("ON AJOUTE UNE CARTE DANS UN COIN NULL PTR -> SEGMENTATION FAULT"); //Ajouter une class PlateauException
+    }
+    if (getCase(i+1, j+1) != nullptr) { //Il y a deja une carte a cet endroit (le milieu de la nouvelle carte est occupe)
+        return false;
     }
     if (getCase(i+2, j) == nullptr && getCase(i+2, j+2) == nullptr && getCase(i, j+2) == nullptr) { //Verif importante pour eviter les segmentation fault
         return true;
@@ -198,7 +218,7 @@ bool Plateau::peutAjouterCarte(const Codex::CartePlacement& cd, const Face f, co
     const Codex::Coin* c = matrice[i][j];
     if (c != nullptr) {
         const RessourceType r = c->getRessource();
-        if (r == RessourceType::Vide) {
+        if (r != RessourceType::NaN) { //Coin visible (vide ou avec une ressource/objet) : on peut le recouvrir. NaN = coin cache
             if (dynamic_cast<const Codex::CoinHG*>(c)) { //pointeur nul (nullptr) → false
                 //pointeur non nul (n'importe quelle adresse valide) → true
                 return verifInsereHG(cd, f, i, j);
@@ -234,6 +254,11 @@ void Plateau::insererHG(const Codex::CartePlacement& c, Face f, const size_t& i,
     matrice[i][j-2] = &(c.getCoin(Position::BG, f));
     matrice[i-2][j] = &(c.getCoin(Position::HD, f));
     matrice[i-2][j-2] = &(c.getCoin(Position::HG, f));
+    //Milieu de la carte : on compte ses ressources (jusqu'a 3) puis on le pose au centre
+    for (const auto& m : c.getMilieux(f)) {
+        mettreAjourRessourceDispo(m.getRessource(), i-1, j-1);
+    }
+    matrice[i-1][j-1] = &(c.getCoin(Position::M, f));
 
 }
 
@@ -246,6 +271,11 @@ void Plateau::insererHD(const Codex::CartePlacement& c, Face f, const size_t& i,
     matrice[i][j+2] = &(c.getCoin(Position::BD, f));
     matrice[i-2][j+2] = &(c.getCoin(Position::HD, f));
     matrice[i-2][j] = &(c.getCoin(Position::HG, f));
+    //Milieu de la carte : on compte ses ressources (jusqu'a 3) puis on le pose au centre
+    for (const auto& m : c.getMilieux(f)) {
+        mettreAjourRessourceDispo(m.getRessource(), i-1, j+1);
+    }
+    matrice[i-1][j+1] = &(c.getCoin(Position::M, f));
 }
 
 void Plateau::insererBG(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
@@ -258,6 +288,12 @@ void Plateau::insererBG(const Codex::CartePlacement& c, Face f, const size_t& i,
     matrice[i][j-2] = &(c.getCoin(Position::HG, f));
     matrice[i+2][j] = &(c.getCoin(Position::BD, f));
     matrice[i+2][j-2] = &(c.getCoin(Position::BG, f));
+    
+    //Milieu de la carte : on compte ses ressources (jusqu'a 3) puis on le pose au centre
+    for (const auto& m : c.getMilieux(f)) {
+        mettreAjourRessourceDispo(m.getRessource(), i+1, j-1);
+    }
+    matrice[i+1][j-1] = &(c.getCoin(Position::M, f));
 }
 
 void Plateau::insererBD(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j) {
@@ -270,6 +306,12 @@ void Plateau::insererBD(const Codex::CartePlacement& c, Face f, const size_t& i,
     matrice[i][j+2] = &(c.getCoin(Position::HD, f));
     matrice[i+2][j] = &(c.getCoin(Position::BG, f));
     matrice[i+2][j+2] = &(c.getCoin(Position::BD, f));
+    
+    //Milieu de la carte : on compte ses ressources (jusqu'a 3) puis on le pose au centre
+    for (const auto& m : c.getMilieux(f)) {
+        mettreAjourRessourceDispo(m.getRessource(), i+1, j+1);
+    }
+    matrice[i+1][j+1] = &(c.getCoin(Position::M, f));
 }
 
 
