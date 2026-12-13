@@ -4,6 +4,7 @@
 
 #ifndef CODEX_NATURALIS_PLATEAU_H
 #define CODEX_NATURALIS_PLATEAU_H
+#include <utility>
 #include "carte/Carte.h"
 
 class PlateauException {
@@ -50,6 +51,8 @@ size_t ressourceDisponible[7]; //Indice allant de 0 a 6
     void ajouterCarte(const Codex::CartePlacement& c, Face f, const size_t& i, const size_t& j);
     size_t getNbLignes() const { return matrice.size(); }
     size_t getNbColonnes() const { return matrice[0].size(); }
+    //Toutes les positions (i, j) ou la carte c peut etre posee sur la face f
+    vector<pair<size_t, size_t>> emplacementsDisponibles(const Codex::CartePlacement& c, Face f) const;
     void afficher(std::ostream& f) const ;
 
 };
