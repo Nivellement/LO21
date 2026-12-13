@@ -18,10 +18,25 @@ namespace Codex {
 		if (noms.size() < 1 || noms.size() > 4)
 			throw ManagerException("Il faut entre 1 et 4 joueurs");
 
-		piocheRessource = new PiocheRessource(jeu);
-		piocheObjectif = new PiocheObjectif(jeu);
-		piocheDorure = new PiocheDorure(jeu);
-		piocheDepart = new PiocheDepart(jeu);
+		std::vector<CarteRessource*> ressources;
+		for (size_t k = 0; k < jeu.getNbCartesRessource(); k++)
+			ressources.push_back(const_cast<CarteRessource*>(jeu.getCarteRessource(k)));
+		piocheRessource = new PiocheRessource(ressources.data(), ressources.size());
+
+		std::vector<CarteObjectif*> objectifs;
+		for (size_t k = 0; k < jeu.getNbCartesObjectif(); k++)
+			objectifs.push_back(const_cast<CarteObjectif*>(jeu.getCarteObjectif(k)));
+		piocheObjectif = new PiocheObjectif(objectifs.data(), objectifs.size());
+
+		std::vector<CarteDorure*> dorures;
+		for (size_t k = 0; k < jeu.getNbCartesDorure(); k++)
+			dorures.push_back(const_cast<CarteDorure*>(jeu.getCarteDorure(k)));
+		piocheDorure = new PiocheDorure(dorures.data(), dorures.size());
+
+		std::vector<CarteDepart*> departs;
+		for (size_t k = 0; k < jeu.getNbCartesDepart(); k++)
+			departs.push_back(const_cast<CarteDepart*>(jeu.getCarteDepart(k)));
+		piocheDepart = new PiocheDepart(departs.data(), departs.size());
 	}
 
 	Manager::~Manager() {
@@ -155,17 +170,11 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		objectifsCommuns.push_back(&piocheObjectif->piocher());
 		objectifsCommuns.push_back(&piocheObjectif->piocher());
 
-		// Chaque joueur en pioche 2, en garde 1, l'autre retourne au fond de la pioche
+		// Chaque joueur en pioche 2 et en garde 1
 		for (size_t k = 0; k < joueurs.size(); k++) {
 			const CarteObjectif& a = piocheObjectif->piocher();
 			const CarteObjectif& b = piocheObjectif->piocher();
-			const CarteObjectif& choisi = choisirObjectifSecret(joueurs[k]->getNom(), a, b);
-
-			joueurs[k]->setObjectifSecret(choisi);
-			if (&choisi == &a)
-				piocheObjectif->remettreAuFond(b);
-			else
-				piocheObjectif->remettreAuFond(a);
+			joueurs[k]->setObjectifSecret(choisirObjectifSecret(joueurs[k]->getNom(), a, b));
 		}
 	}
 
@@ -260,21 +269,12 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 
 		const CartePlacement& carte = j.getCarteMain(c.indiceMain);
 
-		// Emplacement sur le plateau
 		try {
-			if (!j.getPlateau().peutAjouterCarte(carte, c.face, c.i, c.j))
-				return false;
+			return j.getPlateau().peutAjouterCarte(carte, c.face, c.i, c.j);
 		}
 		catch (CarteException&) {
 			return false;// position hors du plateau
 		}
-
-		// Cout de pose est seulement pour une carte dorure posee sur son recto
-		const CarteDorure* dorure = dynamic_cast<const CarteDorure*>(&carte);
-		if (dorure != nullptr && c.face == Face::Recto && !dorure->coutRespecte(j.getPlateau()))
-			return false;
-
-		return true;
 	}
 
 	void Manager::appliquerCoup(Joueur& j, const Coup& c) {
@@ -454,10 +454,34 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 	void ManagerSolo::distribuer() {
 		Manager::distribuer();
 
-		// Mise en place de Tybor : meme main de depart qu'un joueur
-		ia->ajouterCarteMain(piocheRessource->piocher());
-		ia->ajouterCarteMain(piocheRessource->piocher());
-		ia->ajouterCarteMain(piocheDorure->piocher());
+		ia->initialiser(std::vector<Couleur>{ Couleur::Rouge, Couleur::Vert, Couleur::Bleu, Couleur::Violet });
+	}
+
+	static ColonneTybor creerColonne(const std::vector<const CarteRessource*>& ressources,
+	                                 const std::vector<const CarteDorure*>& dorures, size_t k) {
+		Couleur couleurRessource = Couleur::NaN;
+		if (k < ressources.size())
+			couleurRessource = ressources[k]->getCouleur();
+
+		if (k >= dorures.size())
+			return ColonneTybor(couleurRessource);
+
+		const CarteDorure& d = *dorures[k];
+		return ColonneTybor(d.getCouleur(), d.getPoints(), d.getCondition().getRessources(), false, couleurRessource);
+	}
+
+	void ManagerSolo::appliquerMouvementTybor(MouvementTybor m, size_t colonne) {
+		switch (m) {
+		case MouvementTybor::ValiderDorure:
+		case MouvementTybor::PrendreDorure:
+			piocherCarte({ SourcePioche::VisibleDorure, colonne });
+			break;
+		case MouvementTybor::PrendreRessource:
+			piocherCarte({ SourcePioche::VisibleRessource, colonne });
+			break;
+		case MouvementTybor::Aucun:
+			break;
+		}
 	}
 
 	void ManagerSolo::jouerTour() {
@@ -466,9 +490,10 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		majFinDePartie();
 
 		// Tour de Tybor
-		ia->jouerTour();
-		if (!piocheRessource->estVide())// a adapter selon la logique de pioche de Tybor
-			ia->ajouterCarteMain(piocheRessource->piocher());
+		TourTybor t = ia->jouerTour(creerColonne(cartesRessourceVisibles, cartesDorureVisibles, 0),
+		                            creerColonne(cartesRessourceVisibles, cartesDorureVisibles, 1));
+		appliquerMouvementTybor(t.droite, 1);
+		appliquerMouvementTybor(t.gauche, 0);
 
 		if (!finDeclenchee && ia->getScore() >= SEUIL_FIN) {
 			finDeclenchee = true;

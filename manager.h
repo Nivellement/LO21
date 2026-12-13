@@ -103,7 +103,7 @@ namespace Codex {
 
 		//Tour d'un joueur : poser 1 carte puis piocher 1 carte
 		void jouerTourJoueur(Joueur& j);
-		bool coupValide(const Joueur& j, const Coup& c) const;// emplacement (Plateau) + cout de pose si carte dorure
+		bool coupValide(const Joueur& j, const Coup& c) const;// emplacement et cout de pose verifies par Plateau
 		void appliquerCoup(Joueur& j, const Coup& c);// pose la carte et ajoute ses points au score
 		bool sourceDisponible(const ChoixPioche& choix) const;// pioche non vide / carte visible presente
 		const CartePlacement& piocherCarte(const ChoixPioche& choix);// si visible: remplacee par une cachee du meme type
@@ -131,6 +131,7 @@ namespace Codex {
 	class ManagerSolo : public Manager {
 	private:
 		IA* ia;// Tybor : cree et detruit par ManagerSolo (composition)
+		void appliquerMouvementTybor(MouvementTybor m, size_t colonne);// retire la carte visible prise par Tybor
 	public:
 		explicit ManagerSolo(const std::string& nom);
 		~ManagerSolo();

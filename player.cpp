@@ -41,9 +41,8 @@ void Joueur::afficher(std::ostream& f) const {
     f << "Main : " << mainCartes.size() << " carte(s)\n";
     for (std::size_t i = 0; i < mainCartes.size(); ++i) {
         f << "  " << i << " : carte " << mainCartes[i]->getId() << '\n';
-        f << "Recto : "; mainCartes[0]->afficherRecto(f);
-        f << "\t";
-        f << "Verso : "; mainCartes[0]->afficherRecto(f);
+        f << "Recto :\n"; mainCartes[i]->afficherRecto(f);        
+        f << "\nVerso :\n"; mainCartes[i]->afficherVerso(f);
         f << "\n\n";
         //Voir si l'affichage est Ok
     }
