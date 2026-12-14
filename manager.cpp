@@ -3,10 +3,6 @@
 
 namespace Codex {
 
-	// Points rapportes par un objectif sur un plateau
-	static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
-		return static_cast<size_t>(o.getPoints()) * o.getConditionScore()->calculer(p);//Oui j'invente les méthodes, c'estt à vous de les rendres fonctionnel
-	}
 
 
 	Manager::Manager(const std::vector<std::string>& noms)
@@ -187,6 +183,10 @@ namespace Codex {
 		return static_cast<size_t>(o.getPoints()) * nbFois;
 	}
 
+	//Permet de calculer le score obtenu avec les cartesObjectifs communs et secrets
+	//A quoi sert @Ulysse avecObjectifSecret car le seul cas d'utilisation de calculerScoreFin c'est avec true a la place
+	//(un seule utilisation de calculerScore dans calculerScoreFinaux : calculerScoreFin(...., true)
+	//Je pense qu'on peut enlever cet attribut et donc modifier legerement la methode mais rien d'important
 	size_t Manager::calculerScoreFin(const Joueur& j, bool avecObjectifSecret) const {
 		const Plateau& p = j.getPlateau();
 		size_t total = j.getScore();
