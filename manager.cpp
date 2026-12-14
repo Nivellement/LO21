@@ -18,25 +18,10 @@ namespace Codex {
 		if (noms.size() < 1 || noms.size() > 4)
 			throw ManagerException("Il faut entre 1 et 4 joueurs");
 
-		std::vector<CarteRessource*> ressources;
-		for (size_t k = 0; k < jeu.getNbCartesRessource(); k++)
-			ressources.push_back(const_cast<CarteRessource*>(jeu.getCarteRessource(k)));
-		piocheRessource = new PiocheRessource(ressources.data(), ressources.size());
-
-		std::vector<CarteObjectif*> objectifs;
-		for (size_t k = 0; k < jeu.getNbCartesObjectif(); k++)
-			objectifs.push_back(const_cast<CarteObjectif*>(jeu.getCarteObjectif(k)));
-		piocheObjectif = new PiocheObjectif(objectifs.data(), objectifs.size());
-
-		std::vector<CarteDorure*> dorures;
-		for (size_t k = 0; k < jeu.getNbCartesDorure(); k++)
-			dorures.push_back(const_cast<CarteDorure*>(jeu.getCarteDorure(k)));
-		piocheDorure = new PiocheDorure(dorures.data(), dorures.size());
-
-		std::vector<CarteDepart*> departs;
-		for (size_t k = 0; k < jeu.getNbCartesDepart(); k++)
-			departs.push_back(const_cast<CarteDepart*>(jeu.getCarteDepart(k)));
-		piocheDepart = new PiocheDepart(departs.data(), departs.size());
+		piocheRessource = new PiocheRessource(jeu);
+		piocheObjectif = new PiocheObjectif(jeu);
+		piocheDorure = new PiocheDorure(jeu);
+		piocheDepart = new PiocheDepart(jeu);
 	}
 
 	Manager::~Manager() {
@@ -48,12 +33,27 @@ namespace Codex {
 		delete piocheDepart;//Chacun de ces éléments utilisent des pointeurs je crois
 	}
 
+	int Manager::lireEntier(int min, int max) const {
+		int valeur;
+		while (true) {
+			if (std::cin >> valeur) {
+				std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');  // jette le reste de la ligne
+				if (valeur >= min && valeur <= max)
+					return valeur;
+				std::cout << "Le choix doit etre entre " << min << " et " << max << " : ";
+			} else {
+				std::cin.clear();
+				std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+				std::cout << "Entre un nombre : ";
+			}
+		}
+	}
 
 	//Mise en place
 	void Manager::distribuer() {
+		initialiserCartesVisibles();
 		creerJoueurs();
 		distribuerMains();
-		//initialiserCartesVisibles();
 		distribuerObjectifs();
 
 		joueurCourant = 0;
@@ -66,6 +66,9 @@ namespace Codex {
 		cout <<  "┌─────────────────────────────────────────────┐ \n";
 		cout <<  "│  Phase d'assignation de la carte de départ  │ \n";
 		cout <<  "└─────────────────────────────────────────────┘ \n";
+
+		afficherPioches();
+
 		for (size_t k = 0; k < nomsJoueurs.size(); k++) {
 			const CarteDepart& depart = piocheDepart->piocher();
 			Face f = choisirFaceDepart(nomsJoueurs[k], depart);
@@ -140,8 +143,9 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 	void Manager::distribuerMains() {
 		cout <<  "┌─────────────────────────────────────────────┐ \n";
 		cout <<  "│           Constitution des mains            │ \n";
-		cout <<  "└─────────────────────────────────────────────┘ \n";
+		cout <<  "└─────────────────────────────────────────────┘ \n\n";
 		for (size_t k = 0; k < joueurs.size(); k++) {
+
 			cout << "### Initialisation de la main du joueur " << joueurs[k]->getNom() << "###\n";
 			cout << "Choix de la premiere carte ressource : ";
 			ChoixPioche sourcePioche1 = choixSourcePioche(*piocheRessource); //sourcePioche contient le choix du joueur (quel carte exactement il veut piocher dans la piocheRessource)
@@ -164,17 +168,34 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		}
 	}
 
+	void Manager::affichageObjectifsCommuns(ostream& os) const {
+		cout << "\n### Voici les objectifs communs : ###\n";
+		objectifsCommuns[0]->afficherRecto(os);
+		cout << "\t";
+		objectifsCommuns[1]->afficherRecto(os);
+		cout << "\n";
+	}
 
 	void Manager::distribuerObjectifs() {
 		// 2 objectifs communs
+		cout <<  "┌─────────────────────────────────────────────┐ \n";
+		cout <<  "│           Distribution des objectifs        │ \n";
+		cout <<  "└─────────────────────────────────────────────┘ \n";
 		objectifsCommuns.push_back(&piocheObjectif->piocher());
 		objectifsCommuns.push_back(&piocheObjectif->piocher());
+		affichageObjectifsCommuns(cout);
 
-		// Chaque joueur en pioche 2 et en garde 1
+		// Chaque joueur en pioche 2, en garde 1, l'autre retourne au fond de la pioche
 		for (size_t k = 0; k < joueurs.size(); k++) {
 			const CarteObjectif& a = piocheObjectif->piocher();
 			const CarteObjectif& b = piocheObjectif->piocher();
-			joueurs[k]->setObjectifSecret(choisirObjectifSecret(joueurs[k]->getNom(), a, b));
+			const CarteObjectif& choisi = choisirObjectifSecret(joueurs[k]->getNom(), a, b);
+
+			joueurs[k]->setObjectifSecret(choisi);
+			if (&choisi == &a)
+				piocheObjectif->remettreAuFond(&b);
+			else
+				piocheObjectif->remettreAuFond(&a);
 		}
 	}
 
@@ -184,7 +205,7 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		cout << "\t";
 		cartesRessourceVisibles[0]->afficherRecto(cout);
 		cout << "\t";
-		cartesRessourceVisibles[1]->afficherVerso(cout);
+		cartesRessourceVisibles[1]->afficherRecto(cout);
 	}
 
 	void Manager::afficherPiocheDorureEtCartesVisibles() const {
@@ -196,7 +217,7 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		cartesDorureVisibles[1]->afficherVerso(cout);
 	}
 
-	void Manager::afficherPioches() {
+	void Manager::afficherPioches() const {
 		afficherPiocheRessourceEtCartesVisibles();
 		afficherPiocheDorureEtCartesVisibles();
 	}
@@ -204,7 +225,6 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 	//Deroulement
 	void Manager::jouerPartie() {
 		//On affiche d'abord les pioches pour donner l'info au joueur
-		afficherPioches();
 		distribuer();
 		while (!verifierFinPartie())
 			jouerTour();
@@ -269,12 +289,21 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 
 		const CartePlacement& carte = j.getCarteMain(c.indiceMain);
 
+		// Emplacement sur le plateau
 		try {
-			return j.getPlateau().peutAjouterCarte(carte, c.face, c.i, c.j);
+			if (!j.getPlateau().peutAjouterCarte(carte, c.face, c.i, c.j))
+				return false;
 		}
 		catch (CarteException&) {
 			return false;// position hors du plateau
 		}
+
+		// Cout de pose est seulement pour une carte dorure posee sur son recto
+		const CarteDorure* dorure = dynamic_cast<const CarteDorure*>(&carte);
+		if (dorure != nullptr && c.face == Face::Recto && !dorure->coutRespecte(j.getPlateau()))
+			return false;
+
+		return true;
 	}
 
 	void Manager::appliquerCoup(Joueur& j, const Coup& c) {
@@ -350,8 +379,7 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		std::cout << nom << ", choisis ton objectif secret :\n";
 		std::cout << "0 :\n" << a << "\n1 :\n" << b << "\n";
 		std::cout << "Choix : ";
-		int r;
-		std::cin >> r;
+		int r = lireEntier(0, 1);
 		if (r == 1)
 			return b;
 		return a;
@@ -364,12 +392,12 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 
 		Coup c;
 		std::cout << "Indice de la carte a poser : ";
-		std::cin >> c.indiceMain;
+		//std::cin >> c.indiceMain;
+		c.indiceMain = lireEntier(0, 2);
 		std::cout << "Position sur le plateau (i j) : ";
 		std::cin >> c.i >> c.j;
 		std::cout << "Face (0 = recto, 1 = verso) : ";
-		int f;
-		std::cin >> f;
+		int f = lireEntier(0, 1);
 		if (f == 1)
 			c.face = Face::Verso;
 		else
@@ -378,6 +406,22 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 	}
 
 	ChoixPioche Manager::choisirPioche(const Joueur& j) const {
+		//Pour proposer au joueur les bonnes informations on verifie si les pioches et les cartesVisibles sont vides
+		const bool ressourceOk = !piocheRessource->estVide() || !cartesRessourceVisibles.empty();
+		const bool dorureOk    = !piocheDorure->estVide()    || !cartesDorureVisibles.empty();
+
+		if (ressourceOk && dorureOk) {
+			std::cout << j.getNom() << ", quelle pioche ? (0 = ressource, 1 = dorure) : ";
+
+			int r = lireEntier(0, 1);
+			if (r == 0) return choixSourcePioche(*piocheDorure);
+			else return choixSourcePioche(*piocheRessource);
+		}
+		//Dans ce cas l'une des deux pioches est bonne ou aucune des deux
+		//Si aucune des 2 est bonne alors c'est pas grave d'appeler choixSourcePioche sur l'une des deux car la methode s'occupe du cas vide
+		if (dorureOk) return choixSourcePioche(*piocheDorure);
+		return choixSourcePioche(*piocheRessource);
+
 		std::cout << j.getNom() << ", ou veux-tu piocher ?\n";
 		std::cout << "0 = ressource cachee, 1 = dorure cachee, 2 = ressource visible, 3 = dorure visible : ";
 		int s;
@@ -425,7 +469,55 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		return piocheRessource->estVide() && piocheDorure->estVide();
 	}
 
+	void Manager::afficherResultats() const {
+		cout <<  "┌─────────────────────────────────────────────┐ \n";
+		cout <<  "│                Fin de Partie                │ \n";
+		cout <<  "└─────────────────────────────────────────────┘ \n";
+		for (size_t i = 0; i < joueurs.size(); i++) {
+			cout << joueurs[i]->getNom() << " : " << joueurs[i]->getScore() << " points\n";
+		}
+		for (const auto& joueur : getGagnants()) {
+			cout << "Gagnant : " << joueur->getNom() << " : " << joueur->getScore() << endl;
+		}
+	}
 
+	void Manager::menuInformations(const Joueur& j) const {
+		while (true) {
+			std::cout << "\n--- Informations ---\n"
+					  << " 0 : continuer mon tour\n"
+					  << " 1 : mon plateau\n"
+					  << " 2 : le plateau d'un autre joueur\n"
+					  << " 3 : les pioches et cartes visibles\n"
+					  << " 4 : les objectifs\n"
+					  << " 5 : les scores\n"
+					  << "Choix : ";
+			switch (lireEntier(0, 5)) {
+				case 0: return;
+				case 1:
+					j.getPlateau().afficher(std::cout);
+					j.getPlateau().afficherRessources(std::cout);
+					break;
+				case 2: {
+					for (size_t k = 0; k < joueurs.size(); k++)
+						std::cout << " " << k << " : " << joueurs[k]->getNom() << "\n";
+					std::cout << "Quel joueur : ";
+					size_t k = static_cast<size_t>(lireEntier(0, static_cast<int>(joueurs.size()) - 1));
+					joueurs[k]->getPlateau().afficher(std::cout);
+					break;
+				}
+				case 3: afficherPioches(); break;
+				case 4:
+					affichageObjectifsCommuns(std::cout);
+					std::cout << "Ton objectif secret :\n";
+					j.getObjectifSecret().afficherRecto(std::cout);
+					break;
+				case 5:
+					for (size_t k = 0; k < joueurs.size(); k++)
+						std::cout << joueurs[k]->getNom() << " : " << joueurs[k]->getScore() << " points\n";
+					break;
+			}
+		}
+	}
 	//ManagerMulti 
 	ManagerMulti::ManagerMulti(const std::vector<std::string>& noms) : Manager(noms) {
 		if (noms.size() < 2)
@@ -454,34 +546,10 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 	void ManagerSolo::distribuer() {
 		Manager::distribuer();
 
-		ia->initialiser(std::vector<Couleur>{ Couleur::Rouge, Couleur::Vert, Couleur::Bleu, Couleur::Violet });
-	}
-
-	static ColonneTybor creerColonne(const std::vector<const CarteRessource*>& ressources,
-	                                 const std::vector<const CarteDorure*>& dorures, size_t k) {
-		Couleur couleurRessource = Couleur::NaN;
-		if (k < ressources.size())
-			couleurRessource = ressources[k]->getCouleur();
-
-		if (k >= dorures.size())
-			return ColonneTybor(couleurRessource);
-
-		const CarteDorure& d = *dorures[k];
-		return ColonneTybor(d.getCouleur(), d.getPoints(), d.getCondition().getRessources(), false, couleurRessource);
-	}
-
-	void ManagerSolo::appliquerMouvementTybor(MouvementTybor m, size_t colonne) {
-		switch (m) {
-		case MouvementTybor::ValiderDorure:
-		case MouvementTybor::PrendreDorure:
-			piocherCarte({ SourcePioche::VisibleDorure, colonne });
-			break;
-		case MouvementTybor::PrendreRessource:
-			piocherCarte({ SourcePioche::VisibleRessource, colonne });
-			break;
-		case MouvementTybor::Aucun:
-			break;
-		}
+		// Mise en place de Tybor : meme main de depart qu'un joueur
+		ia->ajouterCarteMain(piocheRessource->piocher());
+		ia->ajouterCarteMain(piocheRessource->piocher());
+		ia->ajouterCarteMain(piocheDorure->piocher());
 	}
 
 	void ManagerSolo::jouerTour() {
@@ -490,10 +558,9 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		majFinDePartie();
 
 		// Tour de Tybor
-		TourTybor t = ia->jouerTour(creerColonne(cartesRessourceVisibles, cartesDorureVisibles, 0),
-		                            creerColonne(cartesRessourceVisibles, cartesDorureVisibles, 1));
-		appliquerMouvementTybor(t.droite, 1);
-		appliquerMouvementTybor(t.gauche, 0);
+		ia->jouerTour();
+		if (!piocheRessource->estVide())// a adapter selon la logique de pioche de Tybor
+			ia->ajouterCarteMain(piocheRessource->piocher());
 
 		if (!finDeclenchee && ia->getScore() >= SEUIL_FIN) {
 			finDeclenchee = true;
