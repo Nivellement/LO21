@@ -1,7 +1,6 @@
 #include <iostream>
 #include "manager.h"
 
-
 namespace Codex {
 
 	// Points rapportes par un objectif sur un plateau
@@ -53,7 +52,7 @@ namespace Codex {
 	void Manager::distribuer() {
 		creerJoueurs();
 		distribuerMains();
-		//initialiserCartesVisibles();
+		initialiserCartesVisibles();
 		distribuerObjectifs();
 
 		joueurCourant = 0;
@@ -63,9 +62,6 @@ namespace Codex {
 	}
 
 	void Manager::creerJoueurs() {
-		cout <<  "┌─────────────────────────────────────────────┐ \n";
-		cout <<  "│  Phase d'assignation de la carte de départ  │ \n";
-		cout <<  "└─────────────────────────────────────────────┘ \n";
 		for (size_t k = 0; k < nomsJoueurs.size(); k++) {
 			const CarteDepart& depart = piocheDepart->piocher();
 			Face f = choisirFaceDepart(nomsJoueurs[k], depart);
@@ -73,87 +69,11 @@ namespace Codex {
 		}
 	}
 
-template <typename T> //On utilise un template pour adapter le comportement de la methode au type de cartes visibles donnees en param (voir choixSourcePioche)
-ChoixPioche demanderSource(bool piocheVide,
-                           const std::vector<const T*>& visibles,
-                           SourcePioche sourceCachee,
-                           SourcePioche sourceVisible) {
-    // dispo[0] : dessus de la pioche, dispo[1] et dispo[2] : cartes visibles 0 et 1
-		//On verifie pour chaque carte si elles sont bien disponibles
-		//Permet d'adapter l'affichage aux circonstances
-    const bool dispo[3] = {
-        !piocheVide,
-        visibles.size() > 0 && visibles[0] != nullptr,
-        visibles.size() > 1 && visibles[1] != nullptr
-    };
-
-    if (!dispo[0] && !dispo[1] && !dispo[2])
-        throw ManagerException("Aucune carte disponible dans cette pioche");
-
-    std::cout << "Ou veux-tu piocher ?\n";
-    std::cout << "  0 : carte du dessus de la pioche" << (dispo[0] ? "" : " (indisponible)") << "\n";
-    std::cout << "  1 : premiere carte visible"       << (dispo[1] ? "" : " (indisponible)") << "\n";
-    std::cout << "  2 : seconde carte visible"        << (dispo[2] ? "" : " (indisponible)") << "\n";
-
-    int choix = -1;
-    while (true) {
-        std::cout << "Votre choix : ";
-        if (!(std::cin >> choix)) {                       // l'utilisateur a tape autre chose qu'un nombre
-            std::cin.clear(); //met le cin a la normal mais ne vide pas le tampon
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); //permet de vider le tampon
-            std::cout << "Entre un nombre.\n";
-            continue;
-        }
-        if (choix >= 0 && choix <= 2 && dispo[choix])
-            break;
-        std::cout << "Choix non disponible, recommence.\n";
-    }
-
-    ChoixPioche resultat;
-    if (choix == 0) {
-        resultat.source = sourceCachee;
-        resultat.indice = 0;
-    } else {
-        resultat.source = sourceVisible;
-        resultat.indice = static_cast<size_t>(choix - 1);   // 0 ou 1
-    }
-    return resultat;
-}
-
-
-ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
-	//Selon le type de pioche on va pas faire le meme affichage
-    if (dynamic_cast<const PiocheRessource*>(&pioche) != nullptr) {
-        afficherPiocheRessourceEtCartesVisibles();
-        return demanderSource(pioche.estVide(), cartesRessourceVisibles,
-                              SourcePioche::CacheeRessource, SourcePioche::VisibleRessource);
-    }
-    if (dynamic_cast<const PiocheDorure*>(&pioche) != nullptr) {
-        afficherPiocheDorureEtCartesVisibles();
-        return demanderSource(pioche.estVide(), cartesDorureVisibles,
-                              SourcePioche::CacheeDorure, SourcePioche::VisibleDorure);
-    }
-    throw ManagerException("choixSourcePioche : type de pioche inconnu");
-}
-
-	/* Revoir distribuer main car depend de la sourcePioche*/
 	void Manager::distribuerMains() {
-		cout <<  "┌─────────────────────────────────────────────┐ \n";
-		cout <<  "│           Constitution des mains            │ \n";
-		cout <<  "└─────────────────────────────────────────────┘ \n";
 		for (size_t k = 0; k < joueurs.size(); k++) {
-			cout << "### Initialisation de la main du joueur " << joueurs[k]->getNom() << "###\n";
-			cout << "Choix de la premiere carte ressource : ";
-			ChoixPioche sourcePioche1 = choixSourcePioche(*piocheRessource); //sourcePioche contient le choix du joueur (quel carte exactement il veut piocher dans la piocheRessource)
-			joueurs[k]->ajouterCarteMain(piocherCarte(sourcePioche1));
-
-			cout << "\nChoix de la seconde carte ressource : ";
-			ChoixPioche sourcePioche2 = choixSourcePioche(*piocheRessource); //sourcePioche contient le choix du joueur (quel carte exactement il veut piocher dans la piocheRessource)
-			joueurs[k]->ajouterCarteMain(piocherCarte(sourcePioche2));
-
-			cout << "\nChoix de la carte dorure : ";
-			ChoixPioche sourcePioche3 = choixSourcePioche(*piocheDorure); //sourcePioche contient le choix du joueur (quel carte exactement il veut piocher dans la piocheRessource)
-			joueurs[k]->ajouterCarteMain(piocherCarte(sourcePioche3));
+			joueurs[k]->ajouterCarteMain(piocheRessource->piocher());
+			joueurs[k]->ajouterCarteMain(piocheRessource->piocher());
+			joueurs[k]->ajouterCarteMain(piocheDorure->piocher());
 		}
 	}
 
@@ -163,7 +83,6 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 			cartesDorureVisibles.push_back(&piocheDorure->piocher());
 		}
 	}
-
 
 	void Manager::distribuerObjectifs() {
 		// 2 objectifs communs
@@ -178,33 +97,9 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		}
 	}
 
-	void Manager::afficherPiocheRessourceEtCartesVisibles() const {
-		cout << "# ===================================== Pioche Ressource =====================================\n" ;
-		piocheRessource->afficher(cout);
-		cout << "\t";
-		cartesRessourceVisibles[0]->afficherRecto(cout);
-		cout << "\t";
-		cartesRessourceVisibles[1]->afficherVerso(cout);
-	}
-
-	void Manager::afficherPiocheDorureEtCartesVisibles() const {
-		cout << "# ===================================== Pioche Dorure =====================================\n" ;
-		piocheDorure->afficher(cout);
-		cout << "\t";
-		cartesDorureVisibles[0]->afficherRecto(cout);
-		cout << "\t";
-		cartesDorureVisibles[1]->afficherVerso(cout);
-	}
-
-	void Manager::afficherPioches() {
-		afficherPiocheRessourceEtCartesVisibles();
-		afficherPiocheDorureEtCartesVisibles();
-	}
 
 	//Deroulement
 	void Manager::jouerPartie() {
-		//On affiche d'abord les pioches pour donner l'info au joueur
-		afficherPioches();
 		distribuer();
 		while (!verifierFinPartie())
 			jouerTour();
@@ -216,14 +111,45 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		return finDeclenchee && tour > dernierTour;
 	}
 
+	// Points rapportes par un objectif sur un plateau :
+	// points de la carte x nombre de fois ou l'ensemble de ressources de la condition est present
+	static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
+		const ConditionScore* cond = o.getConditionScore();
+		if (cond == nullptr || cond->getRessources().empty())
+			return 0;
+
+		const std::vector<RessourceType>& base = cond->getRessources();
+		std::vector<RessourceType> requis = base;
+		size_t nbFois = 0;
+		while (p.verifConditionRessource(requis)) {// on exige 1 ensemble de plus a chaque tour
+			nbFois++;
+			requis.insert(requis.end(), base.begin(), base.end());
+		}
+		return static_cast<size_t>(o.getPoints()) * nbFois;
+	}
+
+	size_t Manager::calculerScoreFin(const Joueur& j, bool avecObjectifSecret) const {
+		const Plateau& p = j.getPlateau();
+		size_t total = j.getScore();
+
+		for (size_t o = 0; o < objectifsCommuns.size(); o++)
+			total += pointsObjectif(*objectifsCommuns[o], p);
+
+		if (avecObjectifSecret) {
+			try {
+				total += pointsObjectif(j.getObjectifSecret(), p);
+			}
+			catch (JoueurException&) {
+				// le joueur n'a pas d'objectif secret : on ne compte que les objectifs communs
+			}
+		}
+		return total;
+	}
+
 	void Manager::calculerScoresFinaux() {
 		for (size_t k = 0; k < joueurs.size(); k++) {
-			const Plateau& p = joueurs[k]->getPlateau();
-
-			for (size_t o = 0; o < objectifsCommuns.size(); o++)
-				joueurs[k]->ajouterPoints(pointsObjectif(*objectifsCommuns[o], p));
-
-			joueurs[k]->ajouterPoints(pointsObjectif(joueurs[k]->getObjectifSecret(), p));
+			const size_t scoreFinal = calculerScoreFin(*joueurs[k], true);
+			joueurs[k]->ajouterPoints(scoreFinal - joueurs[k]->getScore());
 		}
 	}
 
@@ -334,14 +260,9 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 	Face Manager::choisirFaceDepart(const std::string& nom, const CarteDepart& carte) const {
 		std::cout << nom << ", voici ta carte de depart :\n" << carte << "\n";
 		std::cout << "Face (0 = recto, 1 = verso) : ";
-		size_t choix = 3;
-		while (choix != 1 && choix != 2 ) {
-			cout << "\nEntrer votre choix (0 = recto, 1 = verso) : "; cin >> choix;
-			if (choix != 1 && choix != 2) {
-				cout << "\nVous avez tapé un numero non-valide\n";
-			}
-		}
-		if (choix == 1)
+		int r;
+		std::cin >> r;
+		if (r == 1)
 			return Face::Verso;
 		return Face::Recto;
 	}
@@ -508,5 +429,4 @@ ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 		return Manager::verifierFinPartie();
 	}
 
-} // namespace anonyme
-
+}
