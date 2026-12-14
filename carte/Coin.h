@@ -43,9 +43,9 @@ namespace Codex {
         virtual ~Coin() = default; //Savoir qui est responsable de la destruction de Objet*
 
         // Truc qui sera sûrement utile
-        bool estVide() const { return ressource == RessourceType::NaN ; }
-        bool aRessource() const { return (ressource != RessourceType::NaN); }
-
+        bool estVide() const { return ressource == RessourceType::Vide; } //Coin visible mais sans ressource
+        bool estCache() const { return ressource == RessourceType::NaN; } //Coin cache : on ne peut pas poser dessus
+        bool aRessource() const { return ressource != RessourceType::Vide && ressource != RessourceType::NaN; }
         // Accesseurs **en lecture uniquement**: renvoient nullptr si le coin ne contient pas ce type d'élément
         const RessourceType& getRessource() const {return ressource;}
         virtual void print(std::ostream& f) const = 0;   // pure => Coin abstraite

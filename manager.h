@@ -100,7 +100,7 @@ namespace Codex {
 		int lireEntier(int min, int max) const;
 
 		void distribuerObjectifs();// 2 objectifs communs ; par joueur : 2 piochees, 1 gardee (secret), l'autre au fond de la pioche
-
+		void affichageCoupsPossibles(const CartePlacement& c, const Face& f, const Joueur& j) const;
 		//Tour d'un joueur : poser 1 carte puis piocher 1 carte
 		void jouerTourJoueur(Joueur& j);
 		bool coupValide(const Joueur& j, const Coup& c) const;// emplacement (Plateau) + cout de pose si carte dorure

@@ -57,8 +57,8 @@ public:
 
 class PiocheRessource : public Pioche {
 public:
-    PiocheRessource(Codex::CarteRessource** c, const size_t nb)
-        : Pioche(vector<const Codex::Carte*>(c, c + nb)) {}
+    explicit PiocheRessource(const std::vector<const Codex::CarteRessource*>& c)
+        : Pioche(std::vector<const Codex::Carte*>(c.begin(), c.end())) {}
 
     const Codex::CarteRessource& piocher() override{
         return static_cast<const Codex::CarteRessource&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteRessource dans cette pioche
@@ -69,8 +69,8 @@ public:
 
 class PiocheDorure : public Pioche {
 public:
-    PiocheDorure(Codex::CarteDorure** c, const size_t nb)
-        : Pioche(vector<const Codex::Carte*>(c, c + nb)) {}
+    explicit PiocheDorure(const std::vector<const Codex::CarteDorure*>& c)
+    : Pioche(std::vector<const Codex::Carte*>(c.begin(), c.end())) {}
 
     const Codex::CarteDorure& piocher() override{
         return static_cast<const Codex::CarteDorure&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteDorure dans cette pioche
@@ -82,8 +82,8 @@ public:
 class PiocheDepart : public Pioche {
 
 public:
-    PiocheDepart(Codex::CarteDepart** c, const size_t nb)
-        : Pioche(vector<const Codex::Carte*>(c, c + nb)) {}
+    explicit PiocheDepart(const std::vector<const Codex::CarteDepart*>& c)
+    : Pioche(std::vector<const Codex::Carte*>(c.begin(), c.end())) {}
 
     const Codex::CarteDepart& piocher() override{
         return static_cast<const Codex::CarteDepart&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteDepart dans cette pioche
@@ -96,13 +96,14 @@ public:
 class PiocheObjectif : public Pioche {
 
 public:
-    PiocheObjectif(CarteObjectif** c, size_t nb)
-        : Pioche(vector<const Codex::Carte*>(c, c + nb)) {}
+    explicit PiocheObjectif(const std::vector<const CarteObjectif*>& c)
+        : Pioche(std::vector<const Codex::Carte*>(c.begin(), c.end())) {}
 
 
     const CarteObjectif& piocher() override{
         return static_cast<const CarteObjectif&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteObjectif dans cette pioche
     }
+
 
     ~PiocheObjectif() override = default;
 

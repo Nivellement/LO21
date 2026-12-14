@@ -13,10 +13,11 @@ namespace Codex {
 		if (noms.size() < 1 || noms.size() > 4)
 			throw ManagerException("Il faut entre 1 et 4 joueurs");
 
-		piocheRessource = new PiocheRessource(jeu);
-		piocheObjectif = new PiocheObjectif(jeu);
-		piocheDorure = new PiocheDorure(jeu);
-		piocheDepart = new PiocheDepart(jeu);
+
+		piocheRessource = new PiocheRessource(jeu.getCartesRessource());
+		piocheObjectif = new PiocheObjectif(jeu.getCartesObjectif());
+		piocheDorure = new PiocheDorure(jeu.getCartesDorure());
+		piocheDepart = new PiocheDepart(jeu.getCartesDepart());
 	}
 
 	Manager::~Manager() {
@@ -230,10 +231,14 @@ namespace Codex {
 	void Manager::jouerTourJoueur(Joueur& j) {
 		// 1) Poser une carte
 		Coup c = choisirCoup(j);
-		while (!coupValide(j, c)) {
+		/* PAS NECESSAIRE : VERIFS DANS choisirCoup
+		 *
+		 *while (!coupValide(j, c)) {
 			std::cout << "Coup invalide, recommence.\n";
 			c = choisirCoup(j);
 		}
+		*/
+
 		appliquerCoup(j, c);
 
 		// 2) Piocher une carte (s'il reste quelque chose a piocher)
@@ -265,7 +270,11 @@ namespace Codex {
 
 		// Cout de pose est seulement pour une carte dorure posee sur son recto
 		const CarteDorure* dorure = dynamic_cast<const CarteDorure*>(&carte);
-		if (dorure != nullptr && c.face == Face::Recto && !dorure->coutRespecte(j.getPlateau()))
+		//if (dorure != nullptr && c.face == Face::Recto && !dorure->coutPossible(j.getPlateau()))
+		////CETTE VERIF DOIT ETRE FAIT EN INTERNE (coutPossible)
+		///NORMALEMENT CHOIXCOUP() DOIT PERMETTRE DE FAIRE QUE DES COUPS CORRECTES
+		//IL FAUT DONC QUE LES VERIFS POUR LA PROPOSITION DES <I, J> SOIENT CORRECTES ET VERIFIES LES CONDITIONS DE LA CARTE DORURE
+		if (dorure != nullptr && c.face == Face::Recto)
 			return false;
 
 		return true;
@@ -347,22 +356,39 @@ namespace Codex {
 
 	Coup Manager::choisirCoup(const Joueur& j) const {
 		std::cout << "\n--- Tour de " << j.getNom() << " (score : " << j.getScore() << ") ---\n";
+		menuInformations(j); //On propose d'abord au joueur les infos qu'il aurait besoin pour son cout
+
+		cout << "\nVoici votre main et veuillez choisir une carte : \n";
 		for (size_t k = 0; k < j.getNbCartesMain(); k++)
 			std::cout << k << " :\n" << j.getCarteMain(k) << "\n";
 
 		Coup c;
-		std::cout << "Indice de la carte a poser : ";
-		//std::cin >> c.indiceMain;
-		c.indiceMain = lireEntier(0, 2);
-		std::cout << "Position sur le plateau (i j) : ";
-		std::cin >> c.i >> c.j;
-		std::cout << "Face (0 = recto, 1 = verso) : ";
-		int f = lireEntier(0, 1);
-		if (f == 1)
-			c.face = Face::Verso;
-		else
-			c.face = Face::Recto;
-		return c;
+		int choix;
+		bool validerCoup = 0;
+		while (validerCoup == 0) {
+			std::cout << "\nChoisissez une carte a poser pour voir les coups possibles : ";
+			c.indiceMain = lireEntier(0, 2);
+			std::cout << "Face (0 = recto, 1 = verso) : ";
+			choix = lireEntier(0, 1);
+			c.face = choix == 0 ? Face::Recto : Face::Verso;
+			affichageCoupsPossibles(j.getCarteMain(c.indiceMain), c.face, j);
+
+			cout << "\nSouhaitez-vous confirmer le choix de votre carte (0 = NON , 1 = OUI) ? ";
+			choix = lireEntier(0, 1);
+			validerCoup = choix == 0 ? 1 : 0;
+		}
+
+		//Choisir la position
+		int i = 0;
+		vector<pair<size_t, size_t>> coupsPossibles = j.getPlateau().emplacementsDisponibles(j.getCarteMain(c.indiceMain), c.face);
+		for (const auto& k : coupsPossibles) {
+			cout << i << " : <" << k.first << ", " << k.second << ">\n";
+			i++;
+		}
+			std::cout << "Position sur le plateau (i j) : ";
+			choix = lireEntier(0, i);
+
+			return c;
 	}
 
 	ChoixPioche Manager::choisirPioche(const Joueur& j) const {
@@ -442,7 +468,9 @@ namespace Codex {
 	}
 
 	void Manager::menuInformations(const Joueur& j) const {
-		while (true) {
+		cout << "Souhaitez-vous avoir des informations sur l'état actuel de la partie (0 = NON, 1 = OUI) : ";
+		size_t choix = lireEntier(0, 1);
+		while (choix) {
 			std::cout << "\n--- Informations ---\n"
 					  << " 0 : continuer mon tour\n"
 					  << " 1 : mon plateau\n"
@@ -478,7 +506,20 @@ namespace Codex {
 			}
 		}
 	}
-	//ManagerMulti 
+
+	void Manager::affichageCoupsPossibles(const CartePlacement& c, const Face& f, const Joueur& j) const {
+		cout << "\n" <<j.getNom() << ", voici les coups que vous pouvez jouer : \n";
+		vector<pair<size_t, size_t>> coupsPossibles = j.getPlateau().emplacementsDisponibles(c, f);
+		size_t i = 0;
+		for (const auto& k : coupsPossibles) {
+			cout << i << " : <" << k.first << ", " << k.second << ">\n";
+			i++;
+		}
+	}
+
+
+	//ManagerMulti
+
 	ManagerMulti::ManagerMulti(const std::vector<std::string>& noms) : Manager(noms) {
 		if (noms.size() < 2)
 			throw ManagerException("Le mode multijoueur demande entre 2 et 4 joueurs");
@@ -502,7 +543,7 @@ namespace Codex {
 	ManagerSolo::~ManagerSolo() {
 		delete ia;
 	}
-
+/* Je met en commentaire pour le moment le ManagerSolo pour pouvoir compiler
 	void ManagerSolo::distribuer() {
 		Manager::distribuer();
 
@@ -529,10 +570,11 @@ namespace Codex {
 
 		passerAuJoueurSuivant();// 1 seul joueur : on passe directement au tour suivant
 	}
-
+*/
 	bool ManagerSolo::verifierFinPartie() const {
 		// Le score de Tybor est deja pris en compte dans jouerTour() (finDeclenchee / dernierTour)
 		return Manager::verifierFinPartie();
 	}
+
 
 }
