@@ -9,7 +9,7 @@
 #include "pioche.h"
 #include "iA.h"
 #include "tybor.h"
-
+#include <limits>
 namespace Codex {
 
 	class ManagerException {
@@ -113,7 +113,7 @@ namespace Codex {
 		virtual const CarteObjectif& choisirObjectifSecret(const std::string& nom, const CarteObjectif& a, const CarteObjectif& b) const;
 		virtual Coup choisirCoup(const Joueur& j) const;
 		virtual ChoixPioche choisirPioche(const Joueur& j) const;
-
+		void calculerScoresFinaux();
 		//Truc pour avancer la partie
 		void passerAuJoueurSuivant();// joueurCourant + 1 ; tour + 1 apres le dernier joueur
 		void majFinDePartie();// a appeler apres chaque tour de joueur ! : declenche la fin
