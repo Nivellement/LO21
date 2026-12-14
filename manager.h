@@ -9,7 +9,6 @@
 #include "pioche.h"
 #include "iA.h"
 #include "tybor.h"
-#include "limits"
 
 namespace Codex {
 
@@ -75,7 +74,7 @@ namespace Codex {
 		virtual bool verifierFinPartie() const;// true quand le dernier tour est termine
 
 		void jouerPartie();// distribuer(), boucle de jouerTour(), calculerScoresFinaux()
-		void calculerScoresFinaux();// ajoute aux scores les points des objectifs communs et secrets
+		size_t calculerScoreFin(const Joueur& j, bool avecObjectifSecret) const;
 		std::vector<const Joueur*> getGagnants() const;// plusieurs joueurs en cas d'egalite
 
 		// LECTURE:
@@ -89,7 +88,6 @@ namespace Codex {
 		const std::vector<const CarteRessource*>& getCartesRessourceVisibles() const { return cartesRessourceVisibles; }
 		const std::vector<const CarteDorure*>& getCartesDorureVisibles() const { return cartesDorureVisibles; }
 		const std::vector<const CarteObjectif*>& getObjectifsCommuns() const { return objectifsCommuns; }
-
 
 	protected:
 
