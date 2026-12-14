@@ -203,21 +203,21 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
 
 //Affichage cout << pour les cartes :
 
-ostream& operator<<(ostream& f, const CarteDepart& cd) {
+ostream& Codex::operator<<(ostream& f, const CarteDepart& cd) {
     f << "Recto : "; cd.afficherRecto(f);
     f << "\t" <<"Verso : "; cd.afficherVerso(f);
 
     return f;
 }
 
-ostream& operator<<(ostream& f, const CarteRessource& cd) {
+ostream& Codex::operator<<(ostream& f, const CarteRessource& cd) {
     f << "Recto : "; cd.afficherRecto(f);
     f << "\t" <<"Verso : "; cd.afficherVerso(f);
 
     return f;
 }
 
-ostream& operator<<(ostream& f, const CarteDorure& cd) {
+ostream& Codex::operator<<(ostream& f, const CarteDorure& cd) {
     f << "Recto : "; cd.afficherRecto(f);
     f << "\t" <<"Verso : "; cd.afficherVerso(f);
 
