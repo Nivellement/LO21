@@ -363,3 +363,9 @@ void Plateau::afficher(std::ostream& f) const {
 }
 
 
+void Plateau::afficherRessources(std::ostream& os) const {
+    static const char* noms[7] = {"Champignon", "Insecte", "Loup", "Feuille",
+                                  "Manuscrit", "Encrier", "Plume"};
+    for (size_t k = 0; k < 7; k++) os << noms[k] << " : " << ressourceDisponible[k] << "   ";
+    os << '\n';
+}
