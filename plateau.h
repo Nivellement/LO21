@@ -54,6 +54,7 @@ size_t ressourceDisponible[7]; //Indice allant de 0 a 6
     //Toutes les positions (i, j) ou la carte c peut etre posee sur la face f
     vector<pair<size_t, size_t>> emplacementsDisponibles(const Codex::CartePlacement& c, Face f) const;
     void afficher(std::ostream& f) const ;
+    void afficherRessources(std::ostream& os) const;
 
 };
 

@@ -66,6 +66,9 @@ namespace Codex {
 		Manager(const Manager&) = delete;
 		Manager& operator=(const Manager&) = delete;
 
+		void afficherPiocheDorureEtCartesVisibles() const;
+		void afficherPiocheRessourceEtCartesVisibles() const;
+		virtual void afficherPioches() const;
 		virtual void distribuer();// mise en place complete (voir README)
 		virtual void jouerTour() = 0;
 		virtual bool verifierFinPartie() const;// true quand le dernier tour est termine
@@ -92,11 +95,15 @@ namespace Codex {
 		void creerJoueurs();// par joueur : carte depart piochee, face choisie, Joueur cree
 		void distribuerMains();// 2 cartes ressource + 1 carte dorure par joueur
 		void initialiserCartesVisibles();// 2 ressource + 2 dorure face visible
-		void distribuerObjectifs();// 2 objectifs communs ; par joueur : 2 piochees, 1 gardee (secret)
+		ChoixPioche choixSourcePioche(const Pioche& pioche) const;
+		void affichageObjectifsCommuns(ostream& os) const;
+		int lireEntier(int min, int max) const;
+
+		void distribuerObjectifs();// 2 objectifs communs ; par joueur : 2 piochees, 1 gardee (secret), l'autre au fond de la pioche
 
 		//Tour d'un joueur : poser 1 carte puis piocher 1 carte
 		void jouerTourJoueur(Joueur& j);
-		bool coupValide(const Joueur& j, const Coup& c) const;// emplacement et cout de pose verifies par Plateau
+		bool coupValide(const Joueur& j, const Coup& c) const;// emplacement (Plateau) + cout de pose si carte dorure
 		void appliquerCoup(Joueur& j, const Coup& c);// pose la carte et ajoute ses points au score
 		bool sourceDisponible(const ChoixPioche& choix) const;// pioche non vide / carte visible presente
 		const CartePlacement& piocherCarte(const ChoixPioche& choix);// si visible: remplacee par une cachee du meme type
@@ -111,6 +118,11 @@ namespace Codex {
 		void passerAuJoueurSuivant();// joueurCourant + 1 ; tour + 1 apres le dernier joueur
 		void majFinDePartie();// a appeler apres chaque tour de joueur ! : declenche la fin
 		bool piochesEpuisees() const;// pioches ressource ET dorure vides
+		void afficherResultats() const;
+
+		void menuInformations(const Joueur& j) const;
+
+
 	};
 
 
@@ -124,7 +136,6 @@ namespace Codex {
 	class ManagerSolo : public Manager {
 	private:
 		IA* ia;// Tybor : cree et detruit par ManagerSolo (composition)
-		void appliquerMouvementTybor(MouvementTybor m, size_t colonne);// retire la carte visible prise par Tybor
 	public:
 		explicit ManagerSolo(const std::string& nom);
 		~ManagerSolo();

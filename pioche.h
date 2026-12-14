@@ -40,10 +40,10 @@ class PiocheException{
 
 class Pioche {
 protected:
-    vector<Codex::Carte*> cartes;
+    vector< const Codex::Carte*> cartes;
 
     //Constructeur dans protected pour ne pas permettre d'etre instancie par n'importe qui
-    explicit Pioche(const vector<Codex::Carte*>& c) : cartes(c) {} //J'utilise vector car il  nous permet de convertir CarteFille vers Carte
+    explicit Pioche(const vector<const Codex::Carte*>& c) : cartes(c) {} //J'utilise vector car il  nous permet de convertir CarteFille vers Carte
     //mais puisque ce sont des pointeurs on garde bien les informations propres a la classe fille
 public:
     
@@ -51,14 +51,14 @@ public:
     virtual ~Pioche() = default;
     bool estVide() const { return cartes.empty(); } //non virtual car identique pour chaque class fille
     virtual const Codex::Carte& piocher();
-
+    void remettreAuFond(const Carte* c); //On ne souhaite pas que le pointeur de carte change d'adresse
     void afficher(ostream& f) const;
 };
 
 class PiocheRessource : public Pioche {
 public:
     PiocheRessource(Codex::CarteRessource** c, const size_t nb)
-        : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
+        : Pioche(vector<const Codex::Carte*>(c, c + nb)) {}
 
     const Codex::CarteRessource& piocher() override{
         return static_cast<const Codex::CarteRessource&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteRessource dans cette pioche
@@ -70,7 +70,7 @@ public:
 class PiocheDorure : public Pioche {
 public:
     PiocheDorure(Codex::CarteDorure** c, const size_t nb)
-        : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
+        : Pioche(vector<const Codex::Carte*>(c, c + nb)) {}
 
     const Codex::CarteDorure& piocher() override{
         return static_cast<const Codex::CarteDorure&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteDorure dans cette pioche
@@ -83,7 +83,7 @@ class PiocheDepart : public Pioche {
 
 public:
     PiocheDepart(Codex::CarteDepart** c, const size_t nb)
-        : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
+        : Pioche(vector<const Codex::Carte*>(c, c + nb)) {}
 
     const Codex::CarteDepart& piocher() override{
         return static_cast<const Codex::CarteDepart&>(Pioche::piocher()); //On peut utiliser un down_cast car ons ait que l'on des CarteDepart dans cette pioche
@@ -97,7 +97,7 @@ class PiocheObjectif : public Pioche {
 
 public:
     PiocheObjectif(CarteObjectif** c, size_t nb)
-        : Pioche(vector<Codex::Carte*>(c, c + nb)) {}
+        : Pioche(vector<const Codex::Carte*>(c, c + nb)) {}
 
 
     const CarteObjectif& piocher() override{
