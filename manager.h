@@ -9,7 +9,6 @@
 #include "pioche.h"
 #include "iA.h"
 #include "tybor.h"
-#include "limits"
 
 namespace Codex {
 
@@ -67,15 +66,12 @@ namespace Codex {
 		Manager(const Manager&) = delete;
 		Manager& operator=(const Manager&) = delete;
 
-		void afficherPiocheDorureEtCartesVisibles() const;
-		void afficherPiocheRessourceEtCartesVisibles() const;
-		virtual void afficherPioches();
 		virtual void distribuer();// mise en place complete (voir README)
 		virtual void jouerTour() = 0;
 		virtual bool verifierFinPartie() const;// true quand le dernier tour est termine
 
 		void jouerPartie();// distribuer(), boucle de jouerTour(), calculerScoresFinaux()
-		void calculerScoresFinaux();// ajoute aux scores les points des objectifs communs et secrets
+		size_t calculerScoreFin(const Joueur& j, bool avecObjectifSecret) const;
 		std::vector<const Joueur*> getGagnants() const;// plusieurs joueurs en cas d'egalite
 
 		// LECTURE:
@@ -90,16 +86,13 @@ namespace Codex {
 		const std::vector<const CarteDorure*>& getCartesDorureVisibles() const { return cartesDorureVisibles; }
 		const std::vector<const CarteObjectif*>& getObjectifsCommuns() const { return objectifsCommuns; }
 
-
 	protected:
 
 		//Mise en place (appelees par distribuer(), dans cet ordre)
 		void creerJoueurs();// par joueur : carte depart piochee, face choisie, Joueur cree
 		void distribuerMains();// 2 cartes ressource + 1 carte dorure par joueur
 		void initialiserCartesVisibles();// 2 ressource + 2 dorure face visible
-		ChoixPioche choixSourcePioche(const Pioche& pioche) const;
-
-		void distribuerObjectifs();// 2 objectifs communs ; par joueur : 2 piochees, 1 gardee (secret), l'autre au fond de la pioche
+		void distribuerObjectifs();// 2 objectifs communs ; par joueur : 2 piochees, 1 gardee (secret)
 
 		//Tour d'un joueur : poser 1 carte puis piocher 1 carte
 		void jouerTourJoueur(Joueur& j);
