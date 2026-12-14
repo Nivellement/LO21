@@ -91,10 +91,11 @@ namespace Codex {
         Couleur getCouleur() const {return couleur;}
         const Coin& getCoin(Position p, Face f) const; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
         Milieu& getMilieu(size_t i, Face f);
-
+        //Tous les milieux d'une face (au moins 1, eventuellement vide) : sert a compter les ressources du centre
+        const vector<Milieu>& getMilieux(Face f) const { return (f == Face::Verso) ? milieuVerso : milieuRecto; }
         void afficherVerso(std::ostream& f) const override;
         void afficherRecto(std::ostream &f) const override;
-        const size_t& getPoints() const {return point;}
+        const size_t& getPoints() const {return points;}
 
     };
 
