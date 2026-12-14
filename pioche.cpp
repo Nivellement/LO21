@@ -31,3 +31,4 @@ void Pioche::afficher(ostream& f) const {
 void Pioche::remettreAuFond(const Carte* c) {
     cartes.insert(cartes.begin(), c);
 }
+

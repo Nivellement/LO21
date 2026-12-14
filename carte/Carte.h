@@ -81,6 +81,7 @@ namespace Codex {
         vector<Coin*> recto;
         vector<Milieu> milieuVerso; //On va utiliser un vecteur pour le milieu car il est possible d'avoir jusqu'a 3 ressources/objets au mileiu d'une carte
         vector<Milieu> milieuRecto;
+        size_t points = 0;
 
 
     public :
@@ -93,6 +94,7 @@ namespace Codex {
 
         void afficherVerso(std::ostream& f) const override;
         void afficherRecto(std::ostream &f) const override;
+        const size_t& getPoints() const {return point;}
 
     };
 

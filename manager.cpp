@@ -13,10 +13,11 @@ namespace Codex {
 		if (noms.size() < 1 || noms.size() > 4)
 			throw ManagerException("Il faut entre 1 et 4 joueurs");
 
-		piocheRessource = new PiocheRessource(jeu);
-		piocheObjectif = new PiocheObjectif(jeu);
-		piocheDorure = new PiocheDorure(jeu);
-		piocheDepart = new PiocheDepart(jeu);
+
+		piocheRessource = new PiocheRessource(jeu.getCartesRessource());
+		piocheObjectif = new PiocheObjectif(jeu.getCartesObjectif());
+		piocheDorure = new PiocheDorure(jeu.getCartesDorure());
+		piocheDepart = new PiocheDepart(jeu.getCartesDepart());
 	}
 
 	Manager::~Manager() {
@@ -265,7 +266,7 @@ namespace Codex {
 
 		// Cout de pose est seulement pour une carte dorure posee sur son recto
 		const CarteDorure* dorure = dynamic_cast<const CarteDorure*>(&carte);
-		if (dorure != nullptr && c.face == Face::Recto && !dorure->coutRespecte(j.getPlateau()))
+		if (dorure != nullptr && c.face == Face::Recto && !dorure->coutPossible(j.getPlateau()))
 			return false;
 
 		return true;
@@ -478,7 +479,7 @@ namespace Codex {
 			}
 		}
 	}
-	//ManagerMulti 
+
 	ManagerMulti::ManagerMulti(const std::vector<std::string>& noms) : Manager(noms) {
 		if (noms.size() < 2)
 			throw ManagerException("Le mode multijoueur demande entre 2 et 4 joueurs");
@@ -490,6 +491,11 @@ namespace Codex {
 		passerAuJoueurSuivant();
 	}
 
+	void ManagerMulti::affichageCoupPossible(ostream& os, const CartePlacement*) const {
+
+	}
+
+	//ManagerMulti
 
 	//ManagerSolo
 
@@ -502,7 +508,7 @@ namespace Codex {
 	ManagerSolo::~ManagerSolo() {
 		delete ia;
 	}
-
+/* Je met en commentaire pour le moment le ManagerSolo pour pouvoir compiler
 	void ManagerSolo::distribuer() {
 		Manager::distribuer();
 
@@ -529,10 +535,11 @@ namespace Codex {
 
 		passerAuJoueurSuivant();// 1 seul joueur : on passe directement au tour suivant
 	}
-
+*/
 	bool ManagerSolo::verifierFinPartie() const {
 		// Le score de Tybor est deja pris en compte dans jouerTour() (finDeclenchee / dernierTour)
 		return Manager::verifierFinPartie();
 	}
+
 
 }
