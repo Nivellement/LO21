@@ -1,1 +1,16 @@
 .vs/
+# Répertoires de compilation
+build/
+cmake-build-*/
+
+# Fichiers générés par CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+build.ninja
+
+# Fichiers générés par Qt
+*_autogen/
+.qtcreator/
+*.user
