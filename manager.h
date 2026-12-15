@@ -9,7 +9,7 @@
 #include "pioche.h"
 #include "iA.h"
 #include "tybor.h"
-
+#include <limits>
 namespace Codex {
 
 	class ManagerException {
@@ -66,12 +66,15 @@ namespace Codex {
 		Manager(const Manager&) = delete;
 		Manager& operator=(const Manager&) = delete;
 
+		void afficherPiocheDorureEtCartesVisibles() const;
+		void afficherPiocheRessourceEtCartesVisibles() const;
+		virtual void afficherPioches() const;
 		virtual void distribuer();// mise en place complete (voir README)
 		virtual void jouerTour() = 0;
 		virtual bool verifierFinPartie() const;// true quand le dernier tour est termine
 
 		void jouerPartie();// distribuer(), boucle de jouerTour(), calculerScoresFinaux()
-		void calculerScoresFinaux();// ajoute aux scores les points des objectifs communs et secrets
+		size_t calculerScoreFin(const Joueur& j, bool avecObjectifSecret) const;
 		std::vector<const Joueur*> getGagnants() const;// plusieurs joueurs en cas d'egalite
 
 		// LECTURE:
@@ -92,8 +95,12 @@ namespace Codex {
 		void creerJoueurs();// par joueur : carte depart piochee, face choisie, Joueur cree
 		void distribuerMains();// 2 cartes ressource + 1 carte dorure par joueur
 		void initialiserCartesVisibles();// 2 ressource + 2 dorure face visible
-		void distribuerObjectifs();// 2 objectifs communs ; par joueur : 2 piochees, 1 gardee (secret), l'autre au fond de la pioche
+		ChoixPioche choixSourcePioche(const Pioche& pioche) const;
+		void affichageObjectifsCommuns(ostream& os) const;
+		int lireEntier(int min, int max) const;
 
+		void distribuerObjectifs();// 2 objectifs communs ; par joueur : 2 piochees, 1 gardee (secret), l'autre au fond de la pioche
+		void affichageCoupsPossibles(const CartePlacement& c, const Face& f, const Joueur& j) const;
 		//Tour d'un joueur : poser 1 carte puis piocher 1 carte
 		void jouerTourJoueur(Joueur& j);
 		bool coupValide(const Joueur& j, const Coup& c) const;// emplacement (Plateau) + cout de pose si carte dorure
@@ -106,11 +113,16 @@ namespace Codex {
 		virtual const CarteObjectif& choisirObjectifSecret(const std::string& nom, const CarteObjectif& a, const CarteObjectif& b) const;
 		virtual Coup choisirCoup(const Joueur& j) const;
 		virtual ChoixPioche choisirPioche(const Joueur& j) const;
-
+		void calculerScoresFinaux();
 		//Truc pour avancer la partie
 		void passerAuJoueurSuivant();// joueurCourant + 1 ; tour + 1 apres le dernier joueur
 		void majFinDePartie();// a appeler apres chaque tour de joueur ! : declenche la fin
 		bool piochesEpuisees() const;// pioches ressource ET dorure vides
+		void afficherResultats() const;
+
+		void menuInformations(const Joueur& j) const;
+
+
 	};
 
 

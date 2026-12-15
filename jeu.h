@@ -2,7 +2,6 @@
 #include  "CarteObjectif.h"
 
 
-
 namespace Codex {
 
 
@@ -29,6 +28,10 @@ namespace Codex {
 		const CarteDorure* getCarteDorure(size_t i) const;
 		const CarteDepart* getCarteDepart(size_t i) const;
 		const CarteObjectif* getCarteObjectif(size_t i) const;
+		vector<const CarteRessource*> getCartesRessource() const;
+		vector<const CarteDorure*> getCartesDorure() const;
+		vector<const CarteDepart*> getCartesDepart() const;
+		vector<const CarteObjectif*> getCartesObjectif() const;
 	};
 
 

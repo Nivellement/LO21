@@ -3,10 +3,6 @@
 
 namespace Codex {
 
-	// Points rapportes par un objectif sur un plateau
-	static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
-		return static_cast<size_t>(o.getPoints()) * o.getConditionScore()->calculer(p);//Oui j'invente les méthodes, c'estt à vous de les rendres fonctionnel
-	}
 
 
 	Manager::Manager(const std::vector<std::string>& noms)
@@ -17,10 +13,11 @@ namespace Codex {
 		if (noms.size() < 1 || noms.size() > 4)
 			throw ManagerException("Il faut entre 1 et 4 joueurs");
 
-		piocheRessource = new PiocheRessource(jeu);
-		piocheObjectif = new PiocheObjectif(jeu);
-		piocheDorure = new PiocheDorure(jeu);
-		piocheDepart = new PiocheDepart(jeu);
+
+		piocheRessource = new PiocheRessource(jeu.getCartesRessource());
+		piocheObjectif = new PiocheObjectif(jeu.getCartesObjectif());
+		piocheDorure = new PiocheDorure(jeu.getCartesDorure());
+		piocheDepart = new PiocheDepart(jeu.getCartesDepart());
 	}
 
 	Manager::~Manager() {
@@ -32,12 +29,27 @@ namespace Codex {
 		delete piocheDepart;//Chacun de ces éléments utilisent des pointeurs je crois
 	}
 
+	int Manager::lireEntier(int min, int max) const {
+		int valeur;
+		while (true) {
+			if (std::cin >> valeur) {
+				std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');  // jette le reste de la ligne
+				if (valeur >= min && valeur <= max)
+					return valeur;
+				std::cout << "Le choix doit etre entre " << min << " et " << max << " : ";
+			} else {
+				std::cin.clear();
+				std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+				std::cout << "Entre un nombre : ";
+			}
+		}
+	}
 
 	//Mise en place
 	void Manager::distribuer() {
+		initialiserCartesVisibles();
 		creerJoueurs();
 		distribuerMains();
-		initialiserCartesVisibles();
 		distribuerObjectifs();
 
 		joueurCourant = 0;
@@ -47,6 +59,12 @@ namespace Codex {
 	}
 
 	void Manager::creerJoueurs() {
+		cout <<  "┌─────────────────────────────────────────────┐ \n";
+		cout <<  "│  Phase d'assignation de la carte de départ  │ \n";
+		cout <<  "└─────────────────────────────────────────────┘ \n";
+
+		afficherPioches();
+
 		for (size_t k = 0; k < nomsJoueurs.size(); k++) {
 			const CarteDepart& depart = piocheDepart->piocher();
 			Face f = choisirFaceDepart(nomsJoueurs[k], depart);
@@ -55,10 +73,23 @@ namespace Codex {
 	}
 
 	void Manager::distribuerMains() {
+		cout <<  "┌─────────────────────────────────────────────┐ \n";
+		cout <<  "│           Constitution des mains            │ \n";
+		cout <<  "└─────────────────────────────────────────────┘ \n\n";
 		for (size_t k = 0; k < joueurs.size(); k++) {
-			joueurs[k]->ajouterCarteMain(piocheRessource->piocher());
-			joueurs[k]->ajouterCarteMain(piocheRessource->piocher());
-			joueurs[k]->ajouterCarteMain(piocheDorure->piocher());
+
+			cout << "### Initialisation de la main du joueur " << joueurs[k]->getNom() << "###\n";
+			cout << "Choix de la premiere carte ressource : ";
+			ChoixPioche sourcePioche1 = choixSourcePioche(*piocheRessource); //sourcePioche contient le choix du joueur (quel carte exactement il veut piocher dans la piocheRessource)
+			joueurs[k]->ajouterCarteMain(piocherCarte(sourcePioche1));
+
+			cout << "\nChoix de la seconde carte ressource : ";
+			ChoixPioche sourcePioche2 = choixSourcePioche(*piocheRessource); //sourcePioche contient le choix du joueur (quel carte exactement il veut piocher dans la piocheRessource)
+			joueurs[k]->ajouterCarteMain(piocherCarte(sourcePioche2));
+
+			cout << "\nChoix de la carte dorure : ";
+			ChoixPioche sourcePioche3 = choixSourcePioche(*piocheDorure); //sourcePioche contient le choix du joueur (quel carte exactement il veut piocher dans la piocheRessource)
+			joueurs[k]->ajouterCarteMain(piocherCarte(sourcePioche3));
 		}
 	}
 
@@ -69,10 +100,22 @@ namespace Codex {
 		}
 	}
 
+	void Manager::affichageObjectifsCommuns(ostream& os) const {
+		cout << "\n### Voici les objectifs communs : ###\n";
+		objectifsCommuns[0]->afficherRecto(os);
+		cout << "\t";
+		objectifsCommuns[1]->afficherRecto(os);
+		cout << "\n";
+	}
+
 	void Manager::distribuerObjectifs() {
 		// 2 objectifs communs
+		cout <<  "┌─────────────────────────────────────────────┐ \n";
+		cout <<  "│           Distribution des objectifs        │ \n";
+		cout <<  "└─────────────────────────────────────────────┘ \n";
 		objectifsCommuns.push_back(&piocheObjectif->piocher());
 		objectifsCommuns.push_back(&piocheObjectif->piocher());
+		affichageObjectifsCommuns(cout);
 
 		// Chaque joueur en pioche 2, en garde 1, l'autre retourne au fond de la pioche
 		for (size_t k = 0; k < joueurs.size(); k++) {
@@ -82,12 +125,34 @@ namespace Codex {
 
 			joueurs[k]->setObjectifSecret(choisi);
 			if (&choisi == &a)
-				piocheObjectif->remettreAuFond(b);
+				piocheObjectif->remettreAuFond(&b);
 			else
-				piocheObjectif->remettreAuFond(a);
+				piocheObjectif->remettreAuFond(&a);
 		}
 	}
 
+	void Manager::afficherPiocheRessourceEtCartesVisibles() const {
+		cout << "# ===================================== Pioche Ressource =====================================\n" ;
+		piocheRessource->afficher(cout);
+		cout << "\t";
+		cartesRessourceVisibles[0]->afficherRecto(cout);
+		cout << "\t";
+		cartesRessourceVisibles[1]->afficherRecto(cout);
+	}
+
+	void Manager::afficherPiocheDorureEtCartesVisibles() const {
+		cout << "# ===================================== Pioche Dorure =====================================\n" ;
+		piocheDorure->afficher(cout);
+		cout << "\t";
+		cartesDorureVisibles[0]->afficherRecto(cout);
+		cout << "\t";
+		cartesDorureVisibles[1]->afficherVerso(cout);
+	}
+
+	void Manager::afficherPioches() const {
+		afficherPiocheRessourceEtCartesVisibles();
+		afficherPiocheDorureEtCartesVisibles();
+	}
 
 	//Deroulement
 	void Manager::jouerPartie() {
@@ -102,14 +167,49 @@ namespace Codex {
 		return finDeclenchee && tour > dernierTour;
 	}
 
+	// Points rapportes par un objectif sur un plateau :
+	// points de la carte x nombre de fois ou l'ensemble de ressources de la condition est present
+	static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
+		const ConditionScore* cond = o.getConditionScore();
+		if (cond == nullptr || cond->getRessources().empty())
+			return 0;
+
+		const std::vector<RessourceType>& base = cond->getRessources();
+		std::vector<RessourceType> requis = base;
+		size_t nbFois = 0;
+		while (p.verifConditionRessource(requis)) {// on exige 1 ensemble de plus a chaque tour
+			nbFois++;
+			requis.insert(requis.end(), base.begin(), base.end());
+		}
+		return static_cast<size_t>(o.getPoints()) * nbFois;
+	}
+
+	//Permet de calculer le score obtenu avec les cartesObjectifs communs et secrets
+	//A quoi sert @Ulysse avecObjectifSecret car le seul cas d'utilisation de calculerScoreFin c'est avec true a la place
+	//(un seule utilisation de calculerScore dans calculerScoreFinaux : calculerScoreFin(...., true)
+	//Je pense qu'on peut enlever cet attribut et donc modifier legerement la methode mais rien d'important
+	size_t Manager::calculerScoreFin(const Joueur& j, bool avecObjectifSecret) const {
+		const Plateau& p = j.getPlateau();
+		size_t total = j.getScore();
+
+		for (size_t o = 0; o < objectifsCommuns.size(); o++)
+			total += pointsObjectif(*objectifsCommuns[o], p);
+
+		if (avecObjectifSecret) {
+			try {
+				total += pointsObjectif(j.getObjectifSecret(), p);
+			}
+			catch (JoueurException&) {
+				// le joueur n'a pas d'objectif secret : on ne compte que les objectifs communs
+			}
+		}
+		return total;
+	}
+
 	void Manager::calculerScoresFinaux() {
 		for (size_t k = 0; k < joueurs.size(); k++) {
-			const Plateau& p = joueurs[k]->getPlateau();
-
-			for (size_t o = 0; o < objectifsCommuns.size(); o++)
-				joueurs[k]->ajouterPoints(pointsObjectif(*objectifsCommuns[o], p));
-
-			joueurs[k]->ajouterPoints(pointsObjectif(joueurs[k]->getObjectifSecret(), p));
+			const size_t scoreFinal = calculerScoreFin(*joueurs[k], true);
+			joueurs[k]->ajouterPoints(scoreFinal - joueurs[k]->getScore());
 		}
 	}
 
@@ -131,10 +231,14 @@ namespace Codex {
 	void Manager::jouerTourJoueur(Joueur& j) {
 		// 1) Poser une carte
 		Coup c = choisirCoup(j);
-		while (!coupValide(j, c)) {
+		/* PAS NECESSAIRE : VERIFS DANS choisirCoup
+		 *
+		 *while (!coupValide(j, c)) {
 			std::cout << "Coup invalide, recommence.\n";
 			c = choisirCoup(j);
 		}
+		*/
+
 		appliquerCoup(j, c);
 
 		// 2) Piocher une carte (s'il reste quelque chose a piocher)
@@ -166,7 +270,11 @@ namespace Codex {
 
 		// Cout de pose est seulement pour une carte dorure posee sur son recto
 		const CarteDorure* dorure = dynamic_cast<const CarteDorure*>(&carte);
-		if (dorure != nullptr && c.face == Face::Recto && !dorure->coutRespecte(j.getPlateau()))
+		//if (dorure != nullptr && c.face == Face::Recto && !dorure->coutPossible(j.getPlateau()))
+		////CETTE VERIF DOIT ETRE FAIT EN INTERNE (coutPossible)
+		///NORMALEMENT CHOIXCOUP() DOIT PERMETTRE DE FAIRE QUE DES COUPS CORRECTES
+		//IL FAUT DONC QUE LES VERIFS POUR LA PROPOSITION DES <I, J> SOIENT CORRECTES ET VERIFIES LES CONDITIONS DE LA CARTE DORURE
+		if (dorure != nullptr && c.face == Face::Recto)
 			return false;
 
 		return true;
@@ -240,8 +348,7 @@ namespace Codex {
 		std::cout << nom << ", choisis ton objectif secret :\n";
 		std::cout << "0 :\n" << a << "\n1 :\n" << b << "\n";
 		std::cout << "Choix : ";
-		int r;
-		std::cin >> r;
+		int r = lireEntier(0, 1);
 		if (r == 1)
 			return b;
 		return a;
@@ -249,25 +356,58 @@ namespace Codex {
 
 	Coup Manager::choisirCoup(const Joueur& j) const {
 		std::cout << "\n--- Tour de " << j.getNom() << " (score : " << j.getScore() << ") ---\n";
+		menuInformations(j); //On propose d'abord au joueur les infos qu'il aurait besoin pour son cout
+
+		cout << "\nVoici votre main et veuillez choisir une carte : \n";
 		for (size_t k = 0; k < j.getNbCartesMain(); k++)
 			std::cout << k << " :\n" << j.getCarteMain(k) << "\n";
 
 		Coup c;
-		std::cout << "Indice de la carte a poser : ";
-		std::cin >> c.indiceMain;
-		std::cout << "Position sur le plateau (i j) : ";
-		std::cin >> c.i >> c.j;
-		std::cout << "Face (0 = recto, 1 = verso) : ";
-		int f;
-		std::cin >> f;
-		if (f == 1)
-			c.face = Face::Verso;
-		else
-			c.face = Face::Recto;
-		return c;
+		int choix;
+		bool validerCoup = 0;
+		while (validerCoup == 0) {
+			std::cout << "\nChoisissez une carte a poser pour voir les coups possibles : ";
+			c.indiceMain = lireEntier(0, 2);
+			std::cout << "Face (0 = recto, 1 = verso) : ";
+			choix = lireEntier(0, 1);
+			c.face = choix == 0 ? Face::Recto : Face::Verso;
+			affichageCoupsPossibles(j.getCarteMain(c.indiceMain), c.face, j);
+
+			cout << "\nSouhaitez-vous confirmer le choix de votre carte (0 = NON , 1 = OUI) ? ";
+			choix = lireEntier(0, 1);
+			validerCoup = choix == 0 ? 1 : 0;
+		}
+
+		//Choisir la position
+		int i = 0;
+		vector<pair<size_t, size_t>> coupsPossibles = j.getPlateau().emplacementsDisponibles(j.getCarteMain(c.indiceMain), c.face);
+		for (const auto& k : coupsPossibles) {
+			cout << i << " : <" << k.first << ", " << k.second << ">\n";
+			i++;
+		}
+			std::cout << "Position sur le plateau (i j) : ";
+			choix = lireEntier(0, i);
+
+			return c;
 	}
 
 	ChoixPioche Manager::choisirPioche(const Joueur& j) const {
+		//Pour proposer au joueur les bonnes informations on verifie si les pioches et les cartesVisibles sont vides
+		const bool ressourceOk = !piocheRessource->estVide() || !cartesRessourceVisibles.empty();
+		const bool dorureOk    = !piocheDorure->estVide()    || !cartesDorureVisibles.empty();
+
+		if (ressourceOk && dorureOk) {
+			std::cout << j.getNom() << ", quelle pioche ? (0 = ressource, 1 = dorure) : ";
+
+			int r = lireEntier(0, 1);
+			if (r == 0) return choixSourcePioche(*piocheDorure);
+			else return choixSourcePioche(*piocheRessource);
+		}
+		//Dans ce cas l'une des deux pioches est bonne ou aucune des deux
+		//Si aucune des 2 est bonne alors c'est pas grave d'appeler choixSourcePioche sur l'une des deux car la methode s'occupe du cas vide
+		if (dorureOk) return choixSourcePioche(*piocheDorure);
+		return choixSourcePioche(*piocheRessource);
+
 		std::cout << j.getNom() << ", ou veux-tu piocher ?\n";
 		std::cout << "0 = ressource cachee, 1 = dorure cachee, 2 = ressource visible, 3 = dorure visible : ";
 		int s;
@@ -315,8 +455,71 @@ namespace Codex {
 		return piocheRessource->estVide() && piocheDorure->estVide();
 	}
 
+	void Manager::afficherResultats() const {
+		cout <<  "┌─────────────────────────────────────────────┐ \n";
+		cout <<  "│                Fin de Partie                │ \n";
+		cout <<  "└─────────────────────────────────────────────┘ \n";
+		for (size_t i = 0; i < joueurs.size(); i++) {
+			cout << joueurs[i]->getNom() << " : " << joueurs[i]->getScore() << " points\n";
+		}
+		for (const auto& joueur : getGagnants()) {
+			cout << "Gagnant : " << joueur->getNom() << " : " << joueur->getScore() << endl;
+		}
+	}
 
-	//ManagerMulti 
+	void Manager::menuInformations(const Joueur& j) const {
+		cout << "Souhaitez-vous avoir des informations sur l'état actuel de la partie (0 = NON, 1 = OUI) : ";
+		size_t choix = lireEntier(0, 1);
+		while (choix) {
+			std::cout << "\n--- Informations ---\n"
+					  << " 0 : continuer mon tour\n"
+					  << " 1 : mon plateau\n"
+					  << " 2 : le plateau d'un autre joueur\n"
+					  << " 3 : les pioches et cartes visibles\n"
+					  << " 4 : les objectifs\n"
+					  << " 5 : les scores\n"
+					  << "Choix : ";
+			switch (lireEntier(0, 5)) {
+				case 0: return;
+				case 1:
+					j.getPlateau().afficher(std::cout);
+					j.getPlateau().afficherRessources(std::cout);
+					break;
+				case 2: {
+					for (size_t k = 0; k < joueurs.size(); k++)
+						std::cout << " " << k << " : " << joueurs[k]->getNom() << "\n";
+					std::cout << "Quel joueur : ";
+					size_t k = static_cast<size_t>(lireEntier(0, static_cast<int>(joueurs.size()) - 1));
+					joueurs[k]->getPlateau().afficher(std::cout);
+					break;
+				}
+				case 3: afficherPioches(); break;
+				case 4:
+					affichageObjectifsCommuns(std::cout);
+					std::cout << "Ton objectif secret :\n";
+					j.getObjectifSecret().afficherRecto(std::cout);
+					break;
+				case 5:
+					for (size_t k = 0; k < joueurs.size(); k++)
+						std::cout << joueurs[k]->getNom() << " : " << joueurs[k]->getScore() << " points\n";
+					break;
+			}
+		}
+	}
+
+	void Manager::affichageCoupsPossibles(const CartePlacement& c, const Face& f, const Joueur& j) const {
+		cout << "\n" <<j.getNom() << ", voici les coups que vous pouvez jouer : \n";
+		vector<pair<size_t, size_t>> coupsPossibles = j.getPlateau().emplacementsDisponibles(c, f);
+		size_t i = 0;
+		for (const auto& k : coupsPossibles) {
+			cout << i << " : <" << k.first << ", " << k.second << ">\n";
+			i++;
+		}
+	}
+
+
+	//ManagerMulti
+
 	ManagerMulti::ManagerMulti(const std::vector<std::string>& noms) : Manager(noms) {
 		if (noms.size() < 2)
 			throw ManagerException("Le mode multijoueur demande entre 2 et 4 joueurs");
@@ -340,7 +543,7 @@ namespace Codex {
 	ManagerSolo::~ManagerSolo() {
 		delete ia;
 	}
-
+/* Je met en commentaire pour le moment le ManagerSolo pour pouvoir compiler
 	void ManagerSolo::distribuer() {
 		Manager::distribuer();
 
@@ -367,10 +570,11 @@ namespace Codex {
 
 		passerAuJoueurSuivant();// 1 seul joueur : on passe directement au tour suivant
 	}
-
+*/
 	bool ManagerSolo::verifierFinPartie() const {
 		// Le score de Tybor est deja pris en compte dans jouerTour() (finDeclenchee / dernierTour)
 		return Manager::verifierFinPartie();
 	}
+
 
 }

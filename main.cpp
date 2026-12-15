@@ -42,9 +42,11 @@ int main()
 
         // HYPOTHESE : (i, j) = case du plateau visée par la carte.
         // A adapter selon ce que fait vraiment peutAjouterCarte / ajouterCarte.
-        const size_t i1 = 49, j1 = 49;
-        const size_t i2 = 51, j2 = 51;
-
+        //Matrice dynamique : la carte de depart commence en (0,0)-(2,2).
+        //c1 sur son coin HG (0,0) -> la matrice grandit de 2 en haut et a gauche, donc son coin BD passe de (2,2) a (4,4)
+        const size_t i1 = 0, j1 = 0;
+        const size_t i2 = 4, j2 = 4;
+        
         // 3. Ajout valide
         if (p.peutAjouterCarte(*c1, Face::Verso, i1, j1)) {
             p.ajouterCarte(*c1, Face::Verso, i1, j1);
@@ -65,7 +67,7 @@ int main()
 
         // 5. Cas qui doit être refusé : case déjà occupée par la carte de départ
         cout << "\nAjout sur la case de depart (doit etre refuse) : "
-             << (p.peutAjouterCarte(*c1, Face::Verso, 50, 50) ? "ACCEPTE (bug ?)" : "refuse (ok)")
+             << (p.peutAjouterCarte(*c1, Face::Verso, 3, 3) ? "ACCEPTE (bug ?)" : "refuse (ok)")
              << '\n';
 
         c1 -> afficherVerso(cout);
