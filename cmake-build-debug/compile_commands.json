@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/Users/vics/Downloads/LO21-main_last_version/cmake-build-debug",
+  "command": "/usr/bin/c++ -g -std=gnu++20 -arch arm64 -fcolor-diagnostics -o CMakeFiles/LO21_main_last_version.dir/main.cpp.o -c /Users/vics/Downloads/LO21-main_last_version/main.cpp",
+  "file": "/Users/vics/Downloads/LO21-main_last_version/main.cpp",
+  "output": "/Users/vics/Downloads/LO21-main_last_version/cmake-build-debug/CMakeFiles/LO21_main_last_version.dir/main.cpp.o"
+}
+]

@@ -2,6 +2,8 @@
 #define CARTEOBJECTIF_H
 
 #include "Carte.h"
+#include "CarteObjectif.h"
+#include "ConditionScore.h"
 
 using namespace Codex;
 
@@ -32,8 +34,10 @@ public:
         return type;
     }
 
-    void afficher(std::ostream& f) const override;
+    void afficherRecto(std::ostream& f) const override;
+    void afficherVerso(std::ostream &f) const override {}
 };
 
+ostream& operator<<(ostream& f, const CarteObjectif& cd);
 
 #endif

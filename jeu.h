@@ -1,5 +1,5 @@
-#include "carte/carte.h"
-#include "carte/CarteObjectif.h"
+#include "carte/Carte.h"
+#include  "CarteObjectif.h"
 
 
 namespace Codex {
@@ -19,15 +19,19 @@ namespace Codex {
 		~Jeu();
 		Jeu& operator=(const Jeu&);
 
-		//const size_t getNbCartesRessource() const { return 40 };
-		//const size_t getNbCartesDorure() const { return 40 };
-		//const size_t getNbCartesDepart() const { return 6 };
-		//const size_t getNbCartesObjectif() const { return 16 };
+		const size_t getNbCartesRessource() const { return 40; }
+		const size_t getNbCartesDorure() const { return 40; }
+		const size_t getNbCartesDepart() const { return 6; }
+		const size_t getNbCartesObjectif() const { return 16; }
 
-		//const CarteRessource* getCarteRessource(size_t i) const;
-		//const CarteDorure* getCarteDorure(size_t i) const;
-		//const CarteDepart* getCarteDepart(size_t i) const;
-		//const CarteObjectif* getCarteObjectif(size_t i) const;
+		const CarteRessource* getCarteRessource(size_t i) const;
+		const CarteDorure* getCarteDorure(size_t i) const;
+		const CarteDepart* getCarteDepart(size_t i) const;
+		const CarteObjectif* getCarteObjectif(size_t i) const;
+		vector<const CarteRessource*> getCartesRessource() const;
+		vector<const CarteDorure*> getCartesDorure() const;
+		vector<const CarteDepart*> getCartesDepart() const;
+		vector<const CarteObjectif*> getCartesObjectif() const;
 	};
 
 

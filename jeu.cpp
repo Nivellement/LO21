@@ -39,7 +39,7 @@ Jeu::Jeu() {
 
     // Raccourcis pour noms de ressources (contenu des coins)
     const RessourceType CHAMPI = RessourceType::Ch;
-    const RessourceType INSECTE = RessourceType::Pap;
+    const RessourceType INSECTE = RessourceType::Insecte;
     const RessourceType VEGETAL = RessourceType::Feuille;
     const RessourceType ANIMAL = RessourceType::Loup;
     const RessourceType VIDE = RessourceType::Vide;
