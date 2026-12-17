@@ -7,6 +7,7 @@
 #include "Coin.h"
 #include "ConditionScore.h"
 
+
 using namespace std;
 
 /*
@@ -81,12 +82,12 @@ namespace Codex {
         vector<Coin*> recto;
         vector<Milieu> milieuVerso; //On va utiliser un vecteur pour le milieu car il est possible d'avoir jusqu'a 3 ressources/objets au mileiu d'une carte
         vector<Milieu> milieuRecto;
-        size_t points = 0;
+        size_t pointsCarte = 0;
 
 
     public :
-        CartePlacement( int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
-        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm); // v = verso, r = recto
+        CartePlacement( int i, const Couleur& c, const CoinHG& vhg, const CoinHD& vhd, const CoinBG& vbg, const CoinBD& vbd
+        , const CoinHG& rhg, const CoinHD& rhd, const CoinBG& rbg, const CoinBD& rbd, const vector<Milieu>& vm, const vector<Milieu>& rm, size_t pts = 0); // v = verso, r = recto
 
         Couleur getCouleur() const {return couleur;}
         const Coin& getCoin(Position p, Face f) const; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
@@ -95,7 +96,7 @@ namespace Codex {
         const vector<Milieu>& getMilieux(Face f) const { return (f == Face::Verso) ? milieuVerso : milieuRecto; }
         void afficherVerso(std::ostream& f) const override;
         void afficherRecto(std::ostream &f) const override;
-        const size_t& getPoints() const {return points;}
+        const size_t& getPoints() const {return pointsCarte;}
 
     };
 
@@ -112,28 +113,30 @@ ostream& operator<<(ostream& f, const CartePlacement& cp);
 
     ostream& operator<<(ostream& f, const CarteDepart& cd);
 
-    class CarteRessource : public CartePlacement {
 
+    class CarteRessource : public CartePlacement {
     public :
         CarteRessource(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
         , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm){}
 
+        CarteRessource(int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd,
+        const size_t& pts=0);
     };
 
     ostream& operator<<(ostream& f, const CarteRessource& cp);
 
+
     class CarteDorure : public CartePlacement {
     private:
-        Condition condition;
-        size_t score;
+        // Les conditions de score sont polymorphiques
+        const ConditionScore& condition;
+        const vector<RessourceType> ressourcesRequises;
     public :
-        CarteDorure(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
-        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm, const Condition& co, const size_t& s = 0) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm),
-                                                                                                                                                condition(co), score(s){};
-
+        CarteDorure(const int i, const Couleur& c, const CoinHG& vhg, const CoinHD& vhd, const CoinBG& vbg, const CoinBD& vbd, const ConditionScore& cs, const vector<RessourceType>& res) : CartePlacement(i, c, vhg, vhd, vbg, vbd, CoinHG(), CoinHD(),CoinBG(), CoinBD(),{} ,{}), condition(cs), ressourcesRequises(res){}
+        bool verifierRessourcesDispo(const vector<RessourceType>& res) const;
         void afficherRecto(std::ostream &f) const override;
         void afficherVerso(std::ostream &f) const override;
-        const Condition& getCondition() const {return condition;}
+         //size_t getPointsCarte(const Plateau& p) const {return condition.calculerPoints(p);}
     };
 
     ostream& operator<<(ostream& f, const CarteDorure& cp);

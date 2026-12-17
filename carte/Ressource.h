@@ -17,6 +17,13 @@ enum class RessourceType {Ch, Insecte, Loup, Feuille, Manuscrit, Plume, Encrier,
 
 char symbole(const RessourceType& ressource);
 
+// Obtenir l'indice d'une ressource dans la liste d'occurrences
+size_t getIndiceRessource(RessourceType res);
+
+// Renvoyer une liste d'occurrences à partir d'une liste de ressources
+std::vector<size_t> transformeListeOccurences(const std::vector<RessourceType>& res);
+
+
 //NaN permet d'avoir une valeur par defaut pour les class utilisant cet enum
 //Vide est different de NaN !!! NaN <=> NULL et Vide correspond a un coin vide comme on peut en rencontrer dans le jeu
 /*

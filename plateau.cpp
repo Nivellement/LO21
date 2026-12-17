@@ -11,7 +11,9 @@
  */
 
 Plateau::Plateau(const Codex::CarteDepart& cd, const Face f)
-    : matrice(3, vector<const Codex::Coin*>(3, nullptr)), ressourceDisponible{} { //On commence avec une matrice 3x3 remplie de nullptr
+: matrice(3, vector<const Codex::Coin*>(3, nullptr)), ressourceDisponible{0, 0, 0, 0, 0, 0, 0},
+nbCoinsRecouvertsLastMove(0) { //On commence avec une matrice 3x3 remplie de nullptr
+
     //Les ressources de la carte de depart comptent aussi (on les compte AVANT de remplir les cases, comme dans les inserer)
     mettreAjourRessourceDispo(cd.getCoin(Position::HG, f).getRessource(), 0, 0);
     mettreAjourRessourceDispo(cd.getCoin(Position::HD, f).getRessource(), 0, 2);
@@ -204,8 +206,7 @@ bool Plateau::peutAjouterCarte(const Codex::CartePlacement& cd, const Face f, co
 
     if (f == Face::Recto && dynamic_cast<const Codex::CarteDorure*>(&cd) != nullptr ) { //Le cout ne compte que sur le recto
         const Codex::CarteDorure* carte_dorure = dynamic_cast<const Codex::CarteDorure*>(&cd);
-        Codex::Condition cond = carte_dorure->getCondition();
-        if (!(verifConditionRessource(cond.getRessources()))) { //Si on ne verifie pas les conditions de la carteDorure
+        if (!(carte_dorure->verifierRessourcesDispo(ressourceDisponible))) { //Si on ne verifie pas les conditions de la carteDorure
             return false;
         }
         //Si on a une CarteDorure on doit verifier la condition de la CarteDorure
@@ -368,4 +369,10 @@ void Plateau::afficherRessources(std::ostream& os) const {
                                   "Manuscrit", "Encrier", "Plume"};
     for (size_t k = 0; k < 7; k++) os << noms[k] << " : " << ressourceDisponible[k] << "   ";
     os << '\n';
+}
+
+
+// Ajout
+size_t Plateau::getQuantiteRessource(RessourceType targetRessource) const {
+    return ressourcesDispo[getIndiceRessource(targetRessource)];
 }

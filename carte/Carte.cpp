@@ -11,8 +11,8 @@ using namespace Codex;
 
 //***CartePlacement***///
 CartePlacement::CartePlacement(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
-        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : Carte(i),
-    couleur(c),verso{&vhg, &vhd, &vbg, &vbd},recto{&rhg, &rhd, &rbg, &rbd}, milieuVerso(vm), milieuRecto(rm)  {
+        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm, size_t pts) : Carte(i),
+    couleur(c),verso{&vhg, &vhd, &vbg, &vbd},recto{&rhg, &rhd, &rbg, &rbd}, milieuVerso(vm), milieuRecto(rm), pointsCarte(pts)  {
         vhg.setCouleur(c); vhd.setCouleur(c); vbd.setCouleur(c); vbg.setCouleur(c);
 
     //Une face sans rien au centre a quand meme un milieu (vide) : comme ca getCoin(Position::M, f) marche toujours
@@ -150,6 +150,19 @@ void CartePlacement::afficherVerso(std::ostream& f) const {
 
 //***CartePlacement***///
 
+
+CarteRessource::CarteRessource(const int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd,
+        const size_t& pts) : CartePlacement(i, c, vhg, vhd, vbg, vbd,  CoinHG(), CoinHD(),CoinBG(), CoinBD(),{} ,{}, pts) {
+
+    // Ici on construit automatiquemet le milieu du verso en fonction de la couleur de la carte
+    if (couleur == Couleur::Bleu) {milieuRecto.push_back(Milieu(RessourceType::Loup));}
+    else if (couleur == Couleur::Rouge) {milieuRecto.push_back(Milieu(RessourceType::Ch));}
+    else if (couleur == Couleur::Vert) {milieuRecto.push_back(Milieu(RessourceType::Feuille));}
+    else {milieuRecto.push_back(Milieu(RessourceType::Insecte));}
+
+}
+
+
 void CarteDorure::afficherRecto(std::ostream &f) const {
     recto[0]->print(f);
     recto[1]->print(f);
@@ -198,6 +211,19 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
     //Couleur defaut "\033[0m"
     verso[2]->print(f);
     verso[3]->print(f);
+}
+
+
+ bool CarteDorure::verifierRessourcesDispo(const vector<RessourceType>& res) const {
+    vector<size_t> coutCarte = transformeListeOccurences(ressourcesRequises);
+    vector<size_t> resDispo = transformeListeOccurences(res);
+
+    for (size_t i = 0; i < coutCarte.size(); i++) {
+        if (coutCarte[i] > resDispo[i]) {
+            return false;
+        }
+    }
+    return true;
 }
 
 
