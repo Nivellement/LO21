@@ -2,28 +2,57 @@
 #define CONDITIONSCORE_H
 
 #include <cstddef>
-//#include "plateau.h"
-#include <vector>
+#include "plateau.h"
 
 namespace Codex {
 
-class Condition {
-private:
-    std::vector<RessourceType> ressources;
-public:
-    Condition(const std::vector<RessourceType>& r) : ressources(r) {};
-    const std::vector<RessourceType>& getRessources() const { return ressources; }
-};
 
-class ConditionScore : public Condition {
-private:
-    size_t score;
-public:
-    ConditionScore(const std::vector<RessourceType>& r, const size_t& s) : Condition(r), score(s) {};
-    virtual ~ConditionScore() = default;
+    class ConditionScore {
+    protected:
+        size_t coeff_points;
+    public:
+        virtual ~ConditionScore() = default;
+        ConditionScore(size_t pts) : coeff_points(pts) {}
+        virtual std::size_t calculerPoints(const Plateau& plateau) const = 0;
+    };
 
-    //virtual std::size_t calculer(const Plateau& p) const;
-};
+
+    // Points direct
+    class ConditionScoreDirect : public ConditionScore {
+    public:
+        ConditionScoreDirect(size_t pts) : ConditionScore(pts) {}
+        std::size_t calculerPoints(const Plateau& plateau) const override {return coeff_points;};
+    };
+
+
+    // Points par combinaisons de ressources
+    class ConditionScoreRessource : public ConditionScore {
+    private:
+        vector<RessourceType> ressources;
+    public:
+        ConditionScoreRessource(size_t pts, const vector<RessourceType>& res) : ConditionScore(pts), ressources(res) {}
+        std::size_t calculerPoints(const Plateau& plateau) const override;
+    };
+
+    // Points par nombre de cartes recouvertes
+    class ConditionScoreRecouvrement : public ConditionScore {
+    public:
+        ConditionScoreRecouvrement(size_t pts=2) : ConditionScore(pts) {}
+        std::size_t calculerPoints(const Plateau& plateau) const override;
+    };
+
+
+    // Points pour chaque motif de couleur construit sur le plateau
+    class ConditionScoreDispositionCouleurs : public ConditionScore {
+    private:
+        // Principe : on cherche à identifier une sous-matrice respectant les mêmes couleurs
+        // On cherchera les cartes formant les extremités de ces motifs, elles seront marquées par un compteur = 1
+        vector<vector<Couleur>> matriceCouleurs;
+
+    public:
+        ConditionScoreDispositionCouleurs(size_t pts, const vector<vector<Couleur>>& motif_couleurs) : ConditionScore(pts), matriceCouleurs(motif_couleurs) {}
+        std::size_t calculerPoints(const Plateau& plateau) const override;
+    };
 
 }
 

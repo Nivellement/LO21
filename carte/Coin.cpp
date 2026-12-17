@@ -4,19 +4,16 @@ using namespace Codex;
 
 static const char* RESET = "\033[0m";
 
-const char* ansi(const Couleur c) {
+const char* Coin::ansi(const Couleur c) {
     switch (c) {
         case Couleur::Vert:  return "\033[32m";
         case Couleur::Rouge: return "\033[31m";
         case Couleur::Bleu:  return "\033[34m";
-        case Couleur::Violet: return "\033[35m";
         default:             return "\033[90m";   // gris pour NaN
     }
 }
 
-/* A enlever si le code marche
-
-*char symbole() {
+char Coin::symbole() const {
     if (aObjet()) {
         return objet->getNom();
     }
@@ -30,25 +27,24 @@ const char* ansi(const Couleur c) {
     }
 }
 
-*/
 
 // Toutes les cellules font 5 caractères visibles
 void CoinHG::print(std::ostream& f) const {
-    f << "┌ " << ansi(couleur) << symbole(ressource) << RESET << "  ";
+    f << "┌ " << ansi(couleur) << symbole() << RESET << "  ";
 }
 void CoinHD::print(std::ostream& f) const {
-    f << "  " << ansi(couleur) << symbole(ressource) << RESET << " ┐";
+    f << "  " << ansi(couleur) << symbole() << RESET << " ┐";
 }
 void CoinBG::print(std::ostream& f) const {
-    f << "└ " << ansi(couleur) << symbole(ressource) << RESET << "  ";
+    f << "└ " << ansi(couleur) << symbole() << RESET << "  ";
 }
 void CoinBD::print(std::ostream& f) const {
-    f << "  " << ansi(couleur) << symbole(ressource) << RESET << " ┘";
+    f << "  " << ansi(couleur) << symbole() << RESET << " ┘";
 }
 void Milieu::print(std::ostream& f) const {
     f << "│ " << ansi(couleur);
     if (estVide()) f << "█";        // bloc coloré pour montrer la couleur
-    else           f << symbole(ressource);
+    else           f << symbole();
     f << RESET << " │";
 }
 
