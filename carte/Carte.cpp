@@ -10,10 +10,17 @@ using namespace Codex;
 //***Carte***///
 
 //***CartePlacement***///
-CartePlacement::CartePlacement(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
-        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : Carte(i),
-    couleur(c),verso{&vhg, &vhd, &vbg, &vbd},recto{&rhg, &rhd, &rbg, &rbd}, milieuVerso(vm), milieuRecto(rm)  {
-        vhg.setCouleur(c); vhd.setCouleur(c); vbd.setCouleur(c); vbg.setCouleur(c);
+CartePlacement::CartePlacement(int i, const Couleur& c, RessourceType vhg, RessourceType vhd, RessourceType vbg, RessourceType vbd
+        , RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd, const vector<RessourceType>& vm, const vector<RessourceType>& rm, size_t pts) : Carte(i),
+    couleur(c),verso {new CoinHG(vhg), new CoinHD(vhd), new CoinBG(vbg), new CoinBD(vbd)}, recto{new CoinHG(rhg), new CoinHD(rhd), new CoinBG(rbg), new CoinBD(rbd)}, pointsCarte(pts)  {
+
+        for (auto& m : vm) {
+            milieuVerso.push_back(Milieu(m));
+        }
+        for (auto& m : rm) {
+            milieuRecto.push_back(Milieu(m));
+        }
+        verso[0]->setCouleur(c); verso[1]->setCouleur(c); verso[2]->setCouleur(c); verso[2]->setCouleur(c);
 
     //Une face sans rien au centre a quand meme un milieu (vide) : comme ca getCoin(Position::M, f) marche toujours
     //et le Plateau peut marquer le centre de chaque carte posee
@@ -37,28 +44,10 @@ CartePlacement::CartePlacement(const int i, const Couleur& c, CoinHG& vhg, CoinH
 
 ostream& Codex::operator<<(ostream& f, const CartePlacement& cp){
 
-    f <<"Id = " << cp.getId() << endl;
-    f <<"Verso : " << endl;
-    cp.getCoin(Position::HD, Face::Verso).print(f);
-    f <<"\t";
-    cp.getCoin(Position::M, Face::Verso).print(f);
-    f <<"----------"<<endl;
-    cp.getCoin(Position::BG, Face::Verso).print(f);
-    f <<"\t";
-    cp.getCoin(Position::BG, Face::Verso).print(f);
-    f<<endl;
-    f <<"Recto : " << endl;
-    cp.getCoin(Position::HG, Face::Recto).print(f);
-    f <<"\t";
-    cp.getCoin(Position::HD, Face::Recto).print(f);
-    f <<endl;
-    f <<"\t";
-    cp.getCoin(Position::M, Face::Recto).print(f);
-    f<<"----------"<<endl;
-    cp.getCoin(Position::BG, Face::Recto).print(f);
-    f<<"\t";
-    cp.getCoin(Position::BG, Face::Recto).print(f);
-    f<<endl;
+    f << "Recto : "; cp.afficherRecto(f);
+    f << "\t" <<"Verso : "; cp.afficherVerso(f);
+
+    return f;
 
     return f;
 }
@@ -150,6 +139,19 @@ void CartePlacement::afficherVerso(std::ostream& f) const {
 
 //***CartePlacement***///
 
+
+CarteRessource::CarteRessource(int i, const Couleur& c, RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd,
+         size_t pts) : CartePlacement(i, c, RessourceType::Vide, RessourceType::Vide,RessourceType::Vide, RessourceType::Vide, rhg, rhd, rbg, rbd,{} ,{}, pts) {
+
+    // Ici on construit automatiquemet le milieu du verso en fonction de la couleur de la carte
+    if (couleur == Couleur::Bleu) {milieuRecto.push_back(Milieu(RessourceType::Loup));}
+    else if (couleur == Couleur::Rouge) {milieuRecto.push_back(Milieu(RessourceType::Ch));}
+    else if (couleur == Couleur::Vert) {milieuRecto.push_back(Milieu(RessourceType::Feuille));}
+    else {milieuRecto.push_back(Milieu(RessourceType::Insecte));}
+
+}
+
+
 void CarteDorure::afficherRecto(std::ostream &f) const {
     recto[0]->print(f);
     recto[1]->print(f);
@@ -165,8 +167,8 @@ void CarteDorure::afficherRecto(std::ostream &f) const {
         i++;
     }
     f << "| " << "\033[33m" ;
-    for (auto& co : condition.getRessources()) {
-        f << symbole(co);
+    for (auto& ressReq : ressourcesRequises) {
+        f << symbole(ressReq);
     }
     f << " |" << "\033[0m" ;
     //Couleur Jaune : "\033[33m"
@@ -190,8 +192,8 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
         i++;
     }
     f << "| " << "\033[33m" ;
-    for (auto& co : condition.getRessources()) {
-        f << symbole(co);
+    for (auto& ressReq : ressourcesRequises) {
+        f << symbole(ressReq);
     }
     f << " |" << "\033[0m" ;
     //Couleur Jaune : "\033[33m"
@@ -200,24 +202,37 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
     verso[3]->print(f);
 }
 
+//REVOIR verifierRessourcesDispo
+ bool CarteDorure::verifierRessourcesDispo(const vector<size_t>& resDispo) const {
+    vector<size_t> coutCarte = transformeListeOccurences(ressourcesRequises);
+
+
+    for (size_t i = 0; i < coutCarte.size(); i++) {
+        if (coutCarte[i] > resDispo[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
 
 //Affichage cout << pour les cartes :
 
-ostream& operator<<(ostream& f, const CarteDepart& cd) {
+ostream& Codex::operator<<(ostream& f, const CarteDepart& cd) {
     f << "Recto : "; cd.afficherRecto(f);
     f << "\t" <<"Verso : "; cd.afficherVerso(f);
 
     return f;
 }
 
-ostream& operator<<(ostream& f, const CarteRessource& cd) {
+ostream& Codex::operator<<(ostream& f, const CarteRessource& cd) {
     f << "Recto : "; cd.afficherRecto(f);
     f << "\t" <<"Verso : "; cd.afficherVerso(f);
 
     return f;
 }
 
-ostream& operator<<(ostream& f, const CarteDorure& cd) {
+ostream& Codex::operator<<(ostream& f, const CarteDorure& cd) {
     f << "Recto : "; cd.afficherRecto(f);
     f << "\t" <<"Verso : "; cd.afficherVerso(f);
 
