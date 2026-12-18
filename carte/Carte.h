@@ -83,16 +83,16 @@ namespace Codex {
     class CartePlacement : public Carte {
     protected :
         Couleur couleur;
-        vector<const Coin*> verso;
-        vector<const Coin*> recto;
+        vector<Coin*> verso;
+        vector<Coin*> recto;
         vector<Milieu> milieuVerso; //On va utiliser un vecteur pour le milieu car il est possible d'avoir jusqu'a 3 ressources/objets au mileiu d'une carte
         vector<Milieu> milieuRecto;
         size_t pointsCarte = 0;
 
 
     public :
-        CartePlacement( int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd
-        , CoinHG rhg, CoinHD rhd, CoinBG rbg, CoinBD rbd, const vector<Milieu>& vm, const vector<Milieu>& rm, size_t pts = 0); // v = verso, r = recto
+        CartePlacement( int i, const Couleur& c, RessourceType vhg, RessourceType vhd, RessourceType vbg, RessourceType vbd
+        , RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd, const vector<RessourceType>& vm, const vector<RessourceType>& rm, size_t pts = 0); // v = verso, r = recto
 
         Couleur getCouleur() const {return couleur;}
         const Coin& getCoin(Position p, Face f) const; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
@@ -111,8 +111,8 @@ ostream& operator<<(ostream& f, const CartePlacement& cp);
     class CarteDepart : public CartePlacement {
 
     public :
-        CarteDepart( int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd
-        , CoinHG rhg, CoinHD rhd, CoinBG rbg, CoinBD rbd, const vector<Milieu>& vm, const vector<Milieu>& rm, size_t pts = 0) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm, pts){}
+        CarteDepart( int i, const Couleur& c, RessourceType vhg, RessourceType vhd, RessourceType vbg, RessourceType vbd
+        , RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd, const vector<RessourceType>& vm, const vector<RessourceType>& rm, size_t pts = 0) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm, pts){}
 
     };
 
@@ -121,10 +121,10 @@ ostream& operator<<(ostream& f, const CartePlacement& cp);
 
     class CarteRessource : public CartePlacement {
     public :
-        CarteRessource(int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd
-        , CoinHG rhg, CoinHD rhd, CoinBG rbg, CoinBD rbd, const vector<Milieu>& vm, const vector<Milieu>& rm, size_t pts = 0) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm, pts){}
+        CarteRessource(int i, const Couleur& c, RessourceType vhg, RessourceType vhd, RessourceType vbg, RessourceType vbd
+        , RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd, const vector<RessourceType>& vm, const vector<RessourceType>& rm, size_t pts = 0) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm, pts){}
 
-        CarteRessource( int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd,
+        CarteRessource( int i, const Couleur& c, RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd,
         size_t pts = 0);
     };
 
@@ -137,7 +137,7 @@ ostream& operator<<(ostream& f, const CartePlacement& cp);
         const ConditionScore& condition;
         const vector<RessourceType> ressourcesRequises;
     public :
-        CarteDorure(int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd, const ConditionScore& cs, const vector<RessourceType>& res, size_t pts = 0) : CartePlacement(i, c, vhg, vhd, vbg, vbd, CoinHG(), CoinHD(),CoinBG(), CoinBD(),{} ,{}, pts), condition(cs), ressourcesRequises(res){}
+        CarteDorure(int i, const Couleur& c, RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd, const ConditionScore& cs, const vector<RessourceType>& res, size_t pts = 0) : CartePlacement(i, c, RessourceType::Vide, RessourceType::Vide,RessourceType::Vide, RessourceType::Vide ,rhg, rhd, rbg, rbd,{} ,{}, pts), condition(cs), ressourcesRequises(res){}
         bool verifierRessourcesDispo(const vector<size_t>& resDispo) const;
         void afficherRecto(std::ostream &f) const override;
         void afficherVerso(std::ostream &f) const override;

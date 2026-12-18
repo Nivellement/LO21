@@ -10,10 +10,17 @@ using namespace Codex;
 //***Carte***///
 
 //***CartePlacement***///
-CartePlacement::CartePlacement(int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd
-        , CoinHG rhg, CoinHD rhd, CoinBG rbg, CoinBD rbd, const vector<Milieu>& vm, const vector<Milieu>& rm, size_t pts) : Carte(i),
-    couleur(c),verso{&vhg, &vhd, &vbg, &vbd}, recto{&rhg, &rhd, &rbg, &rbd}, milieuVerso(vm), milieuRecto(rm), pointsCarte(pts)  {
-        vhg.setCouleur(c); vhd.setCouleur(c); vbd.setCouleur(c); vbg.setCouleur(c);
+CartePlacement::CartePlacement(int i, const Couleur& c, RessourceType vhg, RessourceType vhd, RessourceType vbg, RessourceType vbd
+        , RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd, const vector<RessourceType>& vm, const vector<RessourceType>& rm, size_t pts) : Carte(i),
+    couleur(c),verso {new CoinHG(vhg), new CoinHD(vhd), new CoinBG(vbg), new CoinBD(vbd)}, recto{new CoinHG(rhg), new CoinHD(rhd), new CoinBG(rbg), new CoinBD(rbd)}, pointsCarte(pts)  {
+
+        for (auto& m : vm) {
+            milieuVerso.push_back(Milieu(m));
+        }
+        for (auto& m : rm) {
+            milieuRecto.push_back(Milieu(m));
+        }
+        verso[0]->setCouleur(c); verso[1]->setCouleur(c); verso[2]->setCouleur(c); verso[2]->setCouleur(c);
 
     //Une face sans rien au centre a quand meme un milieu (vide) : comme ca getCoin(Position::M, f) marche toujours
     //et le Plateau peut marquer le centre de chaque carte posee
@@ -37,28 +44,10 @@ CartePlacement::CartePlacement(int i, const Couleur& c, CoinHG vhg, CoinHD vhd, 
 
 ostream& Codex::operator<<(ostream& f, const CartePlacement& cp){
 
-    f <<"Id = " << cp.getId() << endl;
-    f <<"Verso : " << endl;
-    cp.getCoin(Position::HD, Face::Verso).print(f);
-    f <<"\t";
-    cp.getCoin(Position::M, Face::Verso).print(f);
-    f <<"----------"<<endl;
-    cp.getCoin(Position::BG, Face::Verso).print(f);
-    f <<"\t";
-    cp.getCoin(Position::BG, Face::Verso).print(f);
-    f<<endl;
-    f <<"Recto : " << endl;
-    cp.getCoin(Position::HG, Face::Recto).print(f);
-    f <<"\t";
-    cp.getCoin(Position::HD, Face::Recto).print(f);
-    f <<endl;
-    f <<"\t";
-    cp.getCoin(Position::M, Face::Recto).print(f);
-    f<<"----------"<<endl;
-    cp.getCoin(Position::BG, Face::Recto).print(f);
-    f<<"\t";
-    cp.getCoin(Position::BG, Face::Recto).print(f);
-    f<<endl;
+    f << "Recto : "; cp.afficherRecto(f);
+    f << "\t" <<"Verso : "; cp.afficherVerso(f);
+
+    return f;
 
     return f;
 }
@@ -151,8 +140,8 @@ void CartePlacement::afficherVerso(std::ostream& f) const {
 //***CartePlacement***///
 
 
-CarteRessource::CarteRessource(int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd,
-         size_t pts) : CartePlacement(i, c, vhg, vhd, vbg, vbd,  CoinHG(), CoinHD(),CoinBG(), CoinBD(),{} ,{}, pts) {
+CarteRessource::CarteRessource(int i, const Couleur& c, RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd,
+         size_t pts) : CartePlacement(i, c, RessourceType::Vide, RessourceType::Vide,RessourceType::Vide, RessourceType::Vide, rhg, rhd, rbg, rbd,{} ,{}, pts) {
 
     // Ici on construit automatiquemet le milieu du verso en fonction de la couleur de la carte
     if (couleur == Couleur::Bleu) {milieuRecto.push_back(Milieu(RessourceType::Loup));}

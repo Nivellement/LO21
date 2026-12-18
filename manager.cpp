@@ -132,7 +132,7 @@ namespace Codex {
 	}
 
 	void Manager::afficherPiocheRessourceEtCartesVisibles() const {
-		cout << "# ===================================== Pioche Ressource =====================================\n" ;
+		cout << "\n# ===================================== Pioche Ressource =====================================\n" ;
 		piocheRessource->afficher(cout);
 		cout << "\t";
 		cartesRessourceVisibles[0]->afficherRecto(cout);
@@ -141,7 +141,7 @@ namespace Codex {
 	}
 
 	void Manager::afficherPiocheDorureEtCartesVisibles() const {
-		cout << "# ===================================== Pioche Dorure =====================================\n" ;
+		cout << "\n# ===================================== Pioche Dorure =====================================\n" ;
 		piocheDorure->afficher(cout);
 		cout << "\t";
 		cartesDorureVisibles[0]->afficherRecto(cout);
