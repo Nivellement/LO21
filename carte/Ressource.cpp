@@ -12,3 +12,36 @@ char symbole(const RessourceType& ressource) {
         default: return 'X';
     }
 }
+
+// Obtenir l'indice d'une ressource dans la liste d'occurrences
+size_t getIndiceRessource(const RessourceType res) {
+    switch (res) {
+        case RessourceType::Feuille:
+            return 0;
+        case RessourceType::Ch:
+            return 1;
+        case RessourceType::Insecte:
+            return 2;
+        case RessourceType::Loup:
+            return 3;
+        case RessourceType::Encrier:
+            return 4;
+        case RessourceType::Plume:
+            return 5;
+        case RessourceType::Manuscrit:
+            return 6;
+        default:
+            return 7;
+    }
+}
+
+// Renvoyer une liste d'occurrences à partir d'une liste de ressources
+std::vector<size_t> transformeListeOccurences(const std::vector<RessourceType>& res) {
+    std::vector<size_t> liste_occurences = {0, 0, 0, 0, 0, 0, 0};
+
+    for (auto it = res.begin(); it != res.end(); it++) {
+        liste_occurences.at(getIndiceRessource(*it))++;
+    }
+
+    return liste_occurences;
+}

@@ -171,10 +171,11 @@ namespace Codex {
 	// points de la carte x nombre de fois ou l'ensemble de ressources de la condition est present
 	static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
 		const ConditionScore* cond = o.getConditionScore();
-		if (cond == nullptr || cond->getRessources().empty())
+		const ConditionScoreRessource* condScoreRes = dynamic_cast<const ConditionScoreRessource*>(&o);
+		if (condScoreRes == nullptr || condScoreRes->getConditionRessource().empty())
 			return 0;
 
-		const std::vector<RessourceType>& base = cond->getRessources();
+		const std::vector<RessourceType>& base = condScoreRes->getConditionRessource();
 		std::vector<RessourceType> requis = base;
 		size_t nbFois = 0;
 		while (p.verifConditionRessource(requis)) {// on exige 1 ensemble de plus a chaque tour
@@ -390,6 +391,55 @@ namespace Codex {
 
 			return c;
 	}
+
+
+	ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
+
+		const PiocheDorure* pd = dynamic_cast<const PiocheDorure*>(&pioche);
+		const PiocheRessource* pr = dynamic_cast<const PiocheRessource*>(&pioche);
+		ChoixPioche choix;
+
+		if (pd != nullptr) {
+			afficherPiocheDorureEtCartesVisibles();
+			cout << "Choisissez une carte : \n";
+			std::cout << "0 = dorure cachee, 1 = 1ere dorure visible, 2 : 2eme dorure visible : ";
+			int i = lireEntier(0, 2);
+			if (i == 0) {
+				choix.source = SourcePioche::CacheeDorure;
+			}
+			else if (i == 1) {
+				choix.source = SourcePioche::VisibleDorure;
+				choix.indice = 0;
+			}
+			else if (i == 2) {
+				choix.source = SourcePioche::VisibleDorure;
+				choix.indice = 1;
+			}
+
+		}
+
+		if (pr != nullptr) {
+			afficherPiocheRessourceEtCartesVisibles();
+			cout << "Choisissez une carte : \n";
+			std::cout << "0 = ressource cachee, 1 = 1ere ressource visible, 2 : 2eme ressource visible : ";
+			int i = lireEntier(0, 2);
+			if (i == 0) {
+				choix.source = SourcePioche::CacheeRessource;
+			}
+			else if (i == 1) {
+				choix.source = SourcePioche::VisibleRessource;
+				choix.indice = 0;
+			}
+			else if (i == 2) {
+				choix.source = SourcePioche::VisibleRessource;
+				choix.indice = 1;
+			}
+
+		}
+
+		return choix; //Normalement il sera forcement initialise car la pioche est forcement l'un des 2 types de Pioche
+	}
+
 
 	ChoixPioche Manager::choisirPioche(const Joueur& j) const {
 		//Pour proposer au joueur les bonnes informations on verifie si les pioches et les cartesVisibles sont vides

@@ -9,7 +9,7 @@ namespace Codex {
 
     bool ressourceValide(RessourceType r) {
         return r == RessourceType::Ch || r == RessourceType::Feuille
-            || r == RessourceType::Loup || r == RessourceType::Pap;
+            || r == RessourceType::Loup || r == RessourceType::Insecte;
     }
 
     // Ressource presente au verso de chaque couleur
@@ -18,7 +18,7 @@ namespace Codex {
             case Couleur::Rouge:  return RessourceType::Ch;
             case Couleur::Vert:   return RessourceType::Feuille;
             case Couleur::Bleu:   return RessourceType::Loup;
-            case Couleur::Violet: return RessourceType::Pap;
+            case Couleur::Violet: return RessourceType::Insecte;
             default: throw TyborException("Couleur sans ressource");
         }
     }

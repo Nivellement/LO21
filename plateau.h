@@ -4,8 +4,21 @@
 
 #ifndef CODEX_NATURALIS_PLATEAU_H
 #define CODEX_NATURALIS_PLATEAU_H
+#include <string>
 #include <utility>
-#include "carte/Carte.h"
+#include <vector>
+
+enum class Face;
+enum class RessourceType;
+
+namespace Codex {
+    class CartePlacement;
+    class CarteDepart;
+    class Coin;
+}
+
+using namespace std;
+
 
 class PlateauException {
     string info;
@@ -18,8 +31,12 @@ public:
 class Plateau {
     //Matrice dynamique : elle commence en 3x3 (la carte de depart) et grandit quand on pose des cartes sur les bords.
     //On garde des pointeurs : Coin est abstraite et on a besoin du vrai type (CoinHG, CoinHD...) pour les dynamic_cast
-    vector<vector<const Codex::Coin*>> matrice;
-size_t ressourceDisponible[7]; //Indice allant de 0 a 6
+    vector<std::vector<const Codex::Coin*>> matrice;
+
+    size_t nbCoinsRecouvertsLastMove;
+
+
+    vector<size_t> ressourceDisponible; //Indice allant de 0 a 6
     /* Index
      * 0  : Champignon
      * 1  : Insecte
@@ -55,6 +72,11 @@ size_t ressourceDisponible[7]; //Indice allant de 0 a 6
     vector<pair<size_t, size_t>> emplacementsDisponibles(const Codex::CartePlacement& c, Face f) const;
     void afficher(std::ostream& f) const ;
     void afficherRessources(std::ostream& os) const;
+
+    vector<size_t> getRessourcesDispo() const {return ressourceDisponible;}
+    size_t getQuantiteRessource(RessourceType targetRessource) const;
+
+    size_t getNbCoinsRecouverts() const {return nbCoinsRecouvertsLastMove;}
 };
 
 

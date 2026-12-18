@@ -138,9 +138,9 @@ namespace Codex {
 		IA* ia;// Tybor : cree et detruit par ManagerSolo (composition)
 	public:
 		explicit ManagerSolo(const std::string& nom);
-		~ManagerSolo();
-		void distribuer() override;// Manager::distribuer() + mise en place de Tybor
-		void jouerTour() override;
+		~ManagerSolo() override;
+		//void distribuer() override;// Manager::distribuer() + mise en place de Tybor
+		//void jouerTour() override;
 		bool verifierFinPartie() const override;// le score de Tybor compte aussi
 	};
 
