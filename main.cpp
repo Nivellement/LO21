@@ -1,10 +1,22 @@
 #include <iostream>
-#include "carte/Carte.h"
-#include "plateau.h"
+
+#include "manager.h"
 using namespace Codex;
+
+void afficherTitre() {
+    std::cout << R"(
+ _________            .___                 _______          __                      .__  .__
+\_   ___ \  ____   __| _/____ ___  ___     \      \ _____ _/  |_ __ ______________  |  | |__| ______
+/    \  \/ /  _ \ / __ |/ __ \\  \/  /     /   |   \\__  \\   __\  |  \_  __ \__  \ |  | |  |/  ___/
+\     \___(  <_> ) /_/ \  ___/ >    <     /    |    \/ __ \|  | |  |  /|  | \// __ \|  |_|  |\___ \
+ \______  /\____/\____ |\___  >__/\_ \    \____|__  (____  /__| |____/ |__|  (____  /____/__/____  >
+        \/            \/    \/      \/            \/     \/                       \/             \/
+)" << std::endl;
+}
 
 int main()
 {
+    /*
     cout << "Hello world!" << endl;
 
     try {
@@ -79,5 +91,34 @@ int main()
         cerr << "Erreur carte : " << e.getInfo() << '\n';
         return 1;
     }
+
+    */
+
+
+    afficherTitre();
+    size_t i = 0;
+    bool fin = false;
+    vector<string> noms;
+    int choix;
+    string nom;
+
+    while (i < 4 && fin == false) {
+        cout << "Entrer the nom : ";
+        cin >> nom;
+        std::cout << std::endl;
+        noms.push_back(nom);
+        if (i >= 1) {
+            cout << "Souhaitez-vous encore ajouter des joueurs ( 0 = NON, 1 = OUI) : ";
+            cin >> choix;
+            if (choix == 0) {
+                fin = true;
+            }
+        }
+        i++;
+    }
+
+    ManagerMulti manager_multi(noms);
+    manager_multi.jouerPartie();
+
     return 0;
 }

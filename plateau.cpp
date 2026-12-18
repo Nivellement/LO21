@@ -5,6 +5,8 @@
 #include "plateau.h"
 #include <iomanip>
 
+#include "Carte.h"
+
 /*
  *Pour eviter de refaire les memes verifs dans ajouterCarte() la mise a jour des ressources se fera dans
  *verifInsereHG/HD/....
@@ -374,5 +376,5 @@ void Plateau::afficherRessources(std::ostream& os) const {
 
 // Ajout
 size_t Plateau::getQuantiteRessource(RessourceType targetRessource) const {
-    return ressourcesDispo[getIndiceRessource(targetRessource)];
+    return ressourceDisponible[getIndiceRessource(targetRessource)];
 }

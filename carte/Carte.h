@@ -26,6 +26,11 @@ using namespace std;
  * Chaque carte est unique : on interdit donc de la dupliquer.
  */
 
+/*
+ * Autre remarque : pour les coins verso je ne peux pas les mettre const en parametre de constructeur car je leur applique setCouleur(c)
+ * qui est une methode non-const
+ */
+
 enum class Face {Recto, Verso}; //A discuter mais permet de savoir dans Plateau si la carte place est sur sa face recto ou verso
 enum class Position {HG, HD, M, BG, BD};//Pour donner la position d'un coin sur une carte
 
@@ -78,16 +83,16 @@ namespace Codex {
     class CartePlacement : public Carte {
     protected :
         Couleur couleur;
-        vector<Coin*> verso;
-        vector<Coin*> recto;
+        vector<const Coin*> verso;
+        vector<const Coin*> recto;
         vector<Milieu> milieuVerso; //On va utiliser un vecteur pour le milieu car il est possible d'avoir jusqu'a 3 ressources/objets au mileiu d'une carte
         vector<Milieu> milieuRecto;
         size_t pointsCarte = 0;
 
 
     public :
-        CartePlacement( int i, const Couleur& c, const CoinHG& vhg, const CoinHD& vhd, const CoinBG& vbg, const CoinBD& vbd
-        , const CoinHG& rhg, const CoinHD& rhd, const CoinBG& rbg, const CoinBD& rbd, const vector<Milieu>& vm, const vector<Milieu>& rm, size_t pts = 0); // v = verso, r = recto
+        CartePlacement( int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd
+        , CoinHG rhg, CoinHD rhd, CoinBG rbg, CoinBD rbd, const vector<Milieu>& vm, const vector<Milieu>& rm, size_t pts = 0); // v = verso, r = recto
 
         Couleur getCouleur() const {return couleur;}
         const Coin& getCoin(Position p, Face f) const; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
@@ -106,8 +111,8 @@ ostream& operator<<(ostream& f, const CartePlacement& cp);
     class CarteDepart : public CartePlacement {
 
     public :
-        CarteDepart(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
-        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm){}
+        CarteDepart( int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd
+        , CoinHG rhg, CoinHD rhd, CoinBG rbg, CoinBD rbd, const vector<Milieu>& vm, const vector<Milieu>& rm, size_t pts = 0) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm, pts){}
 
     };
 
@@ -116,11 +121,11 @@ ostream& operator<<(ostream& f, const CartePlacement& cp);
 
     class CarteRessource : public CartePlacement {
     public :
-        CarteRessource(const int i, const Couleur& c, CoinHG& vhg, CoinHD& vhd, CoinBG& vbg, CoinBD& vbd
-        , CoinHG& rhg, CoinHD& rhd, CoinBG& rbg, CoinBD& rbd, vector<Milieu>& vm, vector<Milieu>& rm) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm){}
+        CarteRessource(int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd
+        , CoinHG rhg, CoinHD rhd, CoinBG rbg, CoinBD rbd, const vector<Milieu>& vm, const vector<Milieu>& rm, size_t pts = 0) : CartePlacement(i, c, vhg, vhd, vbg, vbd, rhg, rhd, rbg, rbd, vm, rm, pts){}
 
-        CarteRessource(int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd,
-        const size_t& pts=0);
+        CarteRessource( int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd,
+        size_t pts = 0);
     };
 
     ostream& operator<<(ostream& f, const CarteRessource& cp);
@@ -132,11 +137,11 @@ ostream& operator<<(ostream& f, const CartePlacement& cp);
         const ConditionScore& condition;
         const vector<RessourceType> ressourcesRequises;
     public :
-        CarteDorure(const int i, const Couleur& c, const CoinHG& vhg, const CoinHD& vhd, const CoinBG& vbg, const CoinBD& vbd, const ConditionScore& cs, const vector<RessourceType>& res) : CartePlacement(i, c, vhg, vhd, vbg, vbd, CoinHG(), CoinHD(),CoinBG(), CoinBD(),{} ,{}), condition(cs), ressourcesRequises(res){}
-        bool verifierRessourcesDispo(const vector<RessourceType>& res) const;
+        CarteDorure(int i, const Couleur& c, CoinHG vhg, CoinHD vhd, CoinBG vbg, CoinBD vbd, const ConditionScore& cs, const vector<RessourceType>& res, size_t pts = 0) : CartePlacement(i, c, vhg, vhd, vbg, vbd, CoinHG(), CoinHD(),CoinBG(), CoinBD(),{} ,{}, pts), condition(cs), ressourcesRequises(res){}
+        bool verifierRessourcesDispo(const vector<size_t>& resDispo) const;
         void afficherRecto(std::ostream &f) const override;
         void afficherVerso(std::ostream &f) const override;
-         //size_t getPointsCarte(const Plateau& p) const {return condition.calculerPoints(p);}
+        size_t getPointsCarte(const Plateau& p) const {return condition.calculerPoints(p);}
     };
 
     ostream& operator<<(ostream& f, const CarteDorure& cp);

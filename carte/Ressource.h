@@ -1,5 +1,7 @@
 #if !defined(RESSOURCE_H)
 #define RESSOURCE_H
+#include <cstddef>
+#include <vector>
 
 /*
  * Ressource («Stereotype» dans l'UML) : une ressource du jeu, identifiée par son
@@ -18,7 +20,7 @@ enum class RessourceType {Ch, Insecte, Loup, Feuille, Manuscrit, Plume, Encrier,
 char symbole(const RessourceType& ressource);
 
 // Obtenir l'indice d'une ressource dans la liste d'occurrences
-size_t getIndiceRessource(RessourceType res);
+std::size_t getIndiceRessource(RessourceType res);
 
 // Renvoyer une liste d'occurrences à partir d'une liste de ressources
 std::vector<size_t> transformeListeOccurences(const std::vector<RessourceType>& res);

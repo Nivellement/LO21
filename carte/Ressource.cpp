@@ -20,7 +20,7 @@ size_t getIndiceRessource(const RessourceType res) {
             return 0;
         case RessourceType::Ch:
             return 1;
-        case RessourceType::Pap:
+        case RessourceType::Insecte:
             return 2;
         case RessourceType::Loup:
             return 3;

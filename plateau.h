@@ -4,8 +4,21 @@
 
 #ifndef CODEX_NATURALIS_PLATEAU_H
 #define CODEX_NATURALIS_PLATEAU_H
+#include <string>
 #include <utility>
-#include "carte/Carte.h"
+#include <vector>
+
+enum class Face;
+enum class RessourceType;
+
+namespace Codex {
+    class CartePlacement;
+    class CarteDepart;
+    class Coin;
+}
+
+using namespace std;
+
 
 using namespace std;
 
@@ -21,7 +34,7 @@ public:
 class Plateau {
     //Matrice dynamique : elle commence en 3x3 (la carte de depart) et grandit quand on pose des cartes sur les bords.
     //On garde des pointeurs : Coin est abstraite et on a besoin du vrai type (CoinHG, CoinHD...) pour les dynamic_cast
-    std::vector<std::vector<const Codex::Coin*>> matrice;
+    vector<std::vector<const Codex::Coin*>> matrice;
 
     size_t nbCoinsRecouvertsLastMove;
 

@@ -3,7 +3,7 @@
 
 #include <cstddef>
 #include "plateau.h"
-
+#include "Coin.h"
 namespace Codex {
 
 
@@ -28,10 +28,11 @@ namespace Codex {
     // Points par combinaisons de ressources
     class ConditionScoreRessource : public ConditionScore {
     private:
-        vector<RessourceType> ressources;
+        std::vector<RessourceType> ressources;
     public:
-        ConditionScoreRessource(size_t pts, const vector<RessourceType>& res) : ConditionScore(pts), ressources(res) {}
+        ConditionScoreRessource(size_t pts, const std::vector<RessourceType>& res) : ConditionScore(pts), ressources(res) {}
         std::size_t calculerPoints(const Plateau& plateau) const override;
+        std::vector<RessourceType> getConditionRessource() const {return ressources;};
     };
 
     // Points par nombre de cartes recouvertes
