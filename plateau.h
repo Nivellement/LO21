@@ -20,6 +20,9 @@ namespace Codex {
 using namespace std;
 
 
+using namespace std;
+
+
 class PlateauException {
     string info;
 

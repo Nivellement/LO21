@@ -1,0 +1,3 @@
+/Users/vics/Downloads/LO21-main_last_version/cmake-build-debug/CMakeFiles/LO21_main_last_version.dir
+/Users/vics/Downloads/LO21-main_last_version/cmake-build-debug/CMakeFiles/edit_cache.dir
+/Users/vics/Downloads/LO21-main_last_version/cmake-build-debug/CMakeFiles/rebuild_cache.dir
