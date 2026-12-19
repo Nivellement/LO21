@@ -134,18 +134,18 @@ namespace Codex {
 	void Manager::afficherPiocheRessourceEtCartesVisibles() const {
 		cout << "\n# ===================================== Pioche Ressource =====================================\n" ;
 		piocheRessource->afficher(cout);
-		cout << "\t";
+		cout << "\n";
 		cartesRessourceVisibles[0]->afficherRecto(cout);
-		cout << "\t";
+		cout << "\n";
 		cartesRessourceVisibles[1]->afficherRecto(cout);
 	}
 
 	void Manager::afficherPiocheDorureEtCartesVisibles() const {
 		cout << "\n# ===================================== Pioche Dorure =====================================\n" ;
 		piocheDorure->afficher(cout);
-		cout << "\t";
+		cout << "\n";
 		cartesDorureVisibles[0]->afficherRecto(cout);
-		cout << "\t";
+		cout << "\n";
 		cartesDorureVisibles[1]->afficherVerso(cout);
 	}
 
@@ -336,10 +336,9 @@ namespace Codex {
 	//Decisions du joueur (version console)
 
 	Face Manager::choisirFaceDepart(const std::string& nom, const CarteDepart& carte) const {
-		std::cout << nom << ", voici ta carte de depart :\n" << carte << "\n";
+		std::cout << "\n" << nom << ", voici ta carte de depart :\n" << carte << "\n";
 		std::cout << "Face (0 = recto, 1 = verso) : ";
-		int r;
-		std::cin >> r;
+		int r = lireEntier(0, 1);
 		if (r == 1)
 			return Face::Verso;
 		return Face::Recto;

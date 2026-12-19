@@ -21,7 +21,7 @@ CartePlacement::CartePlacement(int i, const Couleur& c, RessourceType vhg, Resso
             milieuRecto.push_back(Milieu(m));
         }
         verso[0]->setCouleur(c); verso[1]->setCouleur(c); verso[2]->setCouleur(c); verso[2]->setCouleur(c);
-
+        recto[0]->setCouleur(c); recto[1]->setCouleur(c); recto[2]->setCouleur(c); recto[2]->setCouleur(c);
     //Une face sans rien au centre a quand meme un milieu (vide) : comme ca getCoin(Position::M, f) marche toujours
     //et le Plateau peut marquer le centre de chaque carte posee
     if (milieuVerso.empty()) {
@@ -106,7 +106,7 @@ void CartePlacement::afficherRecto(std::ostream& f) const {
     f << "\n";
     size_t i = 0;
     for (auto& m : milieuRecto) {
-        f << "|"; m.print(f); f << "|";
+        f << "|"; m.print(f); f << "  |";
         f << "\n";
         i++; //J'aimerais que toutes les cartes ont la me dimension d'affichage malgre le fait que leur vecteur milieu n'est pas de la meme taille
     }
@@ -124,7 +124,7 @@ void CartePlacement::afficherVerso(std::ostream& f) const {
     f << "\n";
     size_t i = 0;
     for (auto& m : milieuVerso) {
-        f << "|"; m.print(f); f << "|";
+        f << "|"; m.print(f); f << "  |";
         f << "\n";
         i++; //J'aimerais que toutes les cartes ont la me dimension d'affichage malgre le fait que leur vecteur milieu n'est pas de la meme taille
     }
@@ -158,7 +158,7 @@ void CarteDorure::afficherRecto(std::ostream &f) const {
     f << "\n";
     size_t i = 0;
     for (auto& m : milieuRecto) {
-        f << "|"; m.print(f); f << "|";
+        f << "|"; m.print(f); f << "  |";
         f << "\n";
         i++; //J'aimerais que toutes les cartes ont la me dimension d'affichage malgre le fait que leur vecteur milieu n'est pas de la meme taille
     }
@@ -170,7 +170,7 @@ void CarteDorure::afficherRecto(std::ostream &f) const {
     for (auto& ressReq : ressourcesRequises) {
         f << symbole(ressReq);
     }
-    f << " |" << "\033[0m" ;
+    f << " |" << "\033[0m" << "\n";
     //Couleur Jaune : "\033[33m"
     //Couleur defaut "\033[0m"
     recto[2]->print(f);
@@ -183,7 +183,7 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
     f << "\n";
     size_t i = 0;
     for (auto& m : milieuVerso) {
-        f << "|"; m.print(f); f << "|";
+        f << "|"; m.print(f); f << "  |";
         f << "\n";
         i++; //J'aimerais que toutes les cartes ont la me dimension d'affichage malgre le fait que leur vecteur milieu n'est pas de la meme taille
     }
@@ -192,12 +192,16 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
         i++;
     }
     f << "| " << "\033[33m" ;
+    size_t nb = 2;
     for (auto& ressReq : ressourcesRequises) {
         f << symbole(ressReq);
+        nb++;
     }
-    f << " |" << "\033[0m" ;
+    while (nb < 8) {f << " "; nb++ ; }
+    f << "\033[0m" << " |" ;
     //Couleur Jaune : "\033[33m"
     //Couleur defaut "\033[0m"
+    f << "\n";
     verso[2]->print(f);
     verso[3]->print(f);
 }
@@ -219,22 +223,22 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
 //Affichage cout << pour les cartes :
 
 ostream& Codex::operator<<(ostream& f, const CarteDepart& cd) {
-    f << "Recto : "; cd.afficherRecto(f);
-    f << "\t" <<"Verso : "; cd.afficherVerso(f);
+    f << "\nRecto : \n"; cd.afficherRecto(f);
+    f << "\n" <<"Verso : \n"; cd.afficherVerso(f);
 
     return f;
 }
 
 ostream& Codex::operator<<(ostream& f, const CarteRessource& cd) {
-    f << "Recto : "; cd.afficherRecto(f);
-    f << "\t" <<"Verso : "; cd.afficherVerso(f);
+    f << "\nRecto : \n"; cd.afficherRecto(f);
+    f << "\n" <<"Verso : \n"; cd.afficherVerso(f);
 
     return f;
 }
 
 ostream& Codex::operator<<(ostream& f, const CarteDorure& cd) {
-    f << "Recto : "; cd.afficherRecto(f);
-    f << "\t" <<"Verso : "; cd.afficherVerso(f);
+    f << "\nRecto : \n"; cd.afficherRecto(f);
+    f << "\n" <<"Verso : \n"; cd.afficherVerso(f);
 
     return f;
 }
