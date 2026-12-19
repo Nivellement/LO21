@@ -80,6 +80,7 @@ class Plateau {
     size_t getQuantiteRessource(RessourceType targetRessource) const;
 
     size_t getNbCoinsRecouverts() const {return nbCoinsRecouvertsLastMove;}
+    vector<std::vector<const Codex::Coin*>> getMatrice() const {return matrice;}
 };
 
 

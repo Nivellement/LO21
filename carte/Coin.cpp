@@ -46,7 +46,7 @@ void CoinBD::print(std::ostream& f) const {
     f << "  " << ansi(couleur) << symbole(ressource) << RESET << " ┘";
 }
 void Milieu::print(std::ostream& f) const {
-    f << "│ " << ansi(couleur);
+    f << " │ " << ansi(couleur);
     if (estVide()) f << "█";        // bloc coloré pour montrer la couleur
     else           f << symbole(ressource);
     f << RESET << " │";

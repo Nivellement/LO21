@@ -33,6 +33,7 @@ namespace Codex {
 
         void setCouleur(const Couleur c) { couleur = c; }
 
+
     public:
         // Coin vide
         explicit Coin() : ressource(RessourceType::Vide), couleur(Couleur::NaN) {}
@@ -49,6 +50,8 @@ namespace Codex {
         // Accesseurs **en lecture uniquement**: renvoient nullptr si le coin ne contient pas ce type d'élément
         const RessourceType& getRessource() const {return ressource;}
         virtual void print(std::ostream& f) const = 0;   // pure => Coin abstraite
+        Couleur getCouleur() const { return couleur; }
+
     };
 
     class CoinHG : public Coin {
