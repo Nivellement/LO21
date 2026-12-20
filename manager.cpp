@@ -387,19 +387,6 @@ static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
     }
 }
 
-		//Choisir la position
-		int i = 0;
-		vector<pair<size_t, size_t>> coupsPossibles = j.getPlateau().emplacementsDisponibles(j.getCarteMain(c.indiceMain), c.face);
-		for (const auto& k : coupsPossibles) {
-			cout << i << " : <" << k.first << ", " << k.second << ">\n";
-			i++;
-		}
-			std::cout << "Position sur le plateau (i j) : ";
-			choix = lireEntier(0, i);
-
-			return c;
-	}
-
 
 	ChoixPioche Manager::choixSourcePioche(const Pioche& pioche) const {
 
@@ -784,6 +771,11 @@ void ManagerSolo::afficherResultats() const {
     else
         std::cout << "Egalite avec Tybor.\n";
 }
+bool ManagerSolo::verifierFinPartie() const {
+    // Le score de Tybor est deja pris en compte dans jouerTourTybor() (finDeclenchee / dernierTour)
+    return Manager::verifierFinPartie();
+}
+
 //Etapes d'un tour pour Qt
 
 bool Manager::poserCarte(const Coup& c) {
@@ -810,4 +802,6 @@ void ManagerSolo::finirTour() {
     majFinDePartie();
     jouerTourTybor();
     passerAuJoueurSuivant();
+}
+
 }
