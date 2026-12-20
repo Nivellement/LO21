@@ -123,7 +123,7 @@ namespace Codex {
 		void passerAuJoueurSuivant();// joueurCourant + 1 ; tour + 1 apres le dernier joueur
 		void majFinDePartie();// a appeler apres chaque tour de joueur ! : declenche la fin
 		bool piochesEpuisees() const;// pioches ressource ET dorure vides
-		virtual afficherResultats() const;
+		virtual void afficherResultats() const;
 
 		void menuInformations(const Joueur& j) const;
 
