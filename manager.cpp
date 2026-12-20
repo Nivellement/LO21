@@ -247,7 +247,7 @@ std::vector<const Joueur*> Manager::getGagnants() const {
 		appliquerCoup(j, c);
 
 		// 2) Piocher une carte (s'il reste quelque chose a piocher)
-		if (piochesEpuisees() && cartesRessourceVisibles.empty() && cartesDorureVisibles.empty())
+		if (plusDeCartesAPrendre()  && cartesRessourceVisibles.empty() && cartesDorureVisibles.empty())
 			return;
 
 		ChoixPioche choix = choisirPioche(j);
@@ -496,12 +496,16 @@ else return choixSourcePioche(*piocheDorure);		}
 		if (finDeclenchee)
 			return;
 
-		if (joueurs[joueurCourant]->getScore() >= SEUIL_FIN || piochesEpuisees()) {
+		if (joueurs[joueurCourant]->getScore() >= SEUIL_FIN || plusDeCartesAPrendre()) {
 			finDeclenchee = true;
 			dernierTour = tour + 1;// on finit le tour en cours, puis on joue encore 1 tour
 		}
 	}
-
+// Regle (livret francais) : la fin est declenchee "s'il n'y a plus de cartes a prendre sur la table",
+// donc pioches vides ET plus aucune carte visible
+bool Manager::plusDeCartesAPrendre() const {
+    return piochesEpuisees() && cartesRessourceVisibles.empty() && cartesDorureVisibles.empty();
+}
 	bool Manager::piochesEpuisees() const {
 		return piocheRessource->estVide() && piocheDorure->estVide();
 	}
@@ -758,7 +762,7 @@ void ManagerSolo::jouerTourTybor() {
               << *ia;
 
     // Tybor peut aussi declencher la fin de partie
-    if (!finDeclenchee && (ia->getScore() >= SEUIL_FIN || piochesEpuisees())) {
+    if (!finDeclenchee && (ia->getScore() >= SEUIL_FIN || plusDeCartesAPrendre())) {
         finDeclenchee = true;
         dernierTour = tour + 1;
     }
@@ -805,15 +809,39 @@ bool Manager::piocher(const ChoixPioche& choix) {
     return true;
 }
 
-void Manager::finirTour() {
-    majFinDePartie();
-    passerAuJoueurSuivant();
+bool Manager::peutPoser(const Joueur& j) const {
+    for (size_t k = 0; k < j.getNbCartesMain(); k++)
+        for (Face f : {Face::Recto, Face::Verso})
+            if (!j.getPlateau().emplacementsDisponibles(j.getCarteMain(k), f).empty())
+                return true;
+    return false;
 }
 
-void ManagerSolo::finirTour() {
+// Un tour est fini quand le joueur a pose une carte (sauf s'il ne peut rien poser)
+// et en a pioche une (sauf s'il n'y a plus rien a prendre)
+bool Manager::tourComplet() const {
+    if (!cartePoseeCeTour && peutPoser(*joueurs[joueurCourant]))
+        return false;
+    if (!cartePiocheeCeTour && !plusDeCartesAPrendre())
+        return false;
+    return true;
+}
+
+bool Manager::finirTour() {
+    if (!tourComplet())
+        return false;
+    majFinDePartie();
+    passerAuJoueurSuivant();
+    return true;
+}
+
+bool ManagerSolo::finirTour() {
+    if (!tourComplet())// Tybor ne joue pas tant que le joueur n'a pas fini son tour
+        return false;
     majFinDePartie();
     jouerTourTybor();
     passerAuJoueurSuivant();
+    return true;
 }
 
 }
