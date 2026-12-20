@@ -4,7 +4,8 @@
 
 #include "plateau.h"
 #include <iomanip>
-
+#include <algorithm>
+#include <random>
 #include "Carte.h"
 
 /*
@@ -377,4 +378,8 @@ void Plateau::afficherRessources(std::ostream& os) const {
 // Ajout
 size_t Plateau::getQuantiteRessource(RessourceType targetRessource) const {
     return ressourceDisponible[getIndiceRessource(targetRessource)];
+}
+void Pioche::melanger() {
+    static std::mt19937 generateur(std::random_device{}());
+    std::shuffle(cartes.begin(), cartes.end(), generateur);
 }
