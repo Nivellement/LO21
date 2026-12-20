@@ -128,7 +128,7 @@ bool scoresFinauxCalcules = false; // les objectifs ne sont ajoutes qu'une fois
 		bool piochesEpuisees() const;// pioches ressource ET dorure vides
 bool plusDeCartesAPrendre() const;// regle FR : pioches vides ET plus de carte visible -> declenche la fin
 bool peutPoser(const Joueur& j) const;// au moins une carte de la main a un emplacement
-bool tourComplet() const;// Qt : carte posee (si possible) et carte piochee (si possible)
+bool tourComplet() const;
 		virtual void afficherResultats() const;
 
 		void menuInformations(const Joueur& j) const;
