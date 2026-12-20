@@ -44,8 +44,8 @@ CartePlacement::CartePlacement(int i, const Couleur& c, RessourceType vhg, Resso
 
 ostream& Codex::operator<<(ostream& f, const CartePlacement& cp){
 
-    f << "Recto : "; cp.afficherRecto(f);
-    f << "\t" <<"Verso : "; cp.afficherVerso(f);
+    f << "Recto : \n"; cp.afficherRecto(f);
+    f << "\n" <<"Verso : \n"; cp.afficherVerso(f);
 
     return f;
 

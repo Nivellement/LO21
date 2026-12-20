@@ -42,7 +42,10 @@ std::size_t ConditionScoreRecouvrement::calculerPoints(const Plateau& plateau) c
 bool ConditionScoreMotif::verifConditionMotif(const Plateau& plateau, const size_t& i, const size_t& j) const
 {
     // On verifie d'abord que on va pas essayer d'acceder a des indices out of range :
-    size_t index = 0;
+
+    if ((plateau.getMatrice()[i][j])->getCouleur() != couleurs[0]) return false;
+
+    size_t index = 1;
     for (auto& coord : indicesMotif) {
         if (coord[0] > plateau.getNbLignes() || coord[1] > plateau.getNbColonnes()) {
             return false;

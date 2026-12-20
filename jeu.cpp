@@ -69,7 +69,77 @@ Jeu::Jeu() {
     // Cartes objectif à finaliser
     const ConditionScoreRessource paireManuscrits = ConditionScoreRessource(2, {MANUSCRIT});
 
+    const ConditionScoreMotif condition_score_motif0(2,                                   // pts
+    {{2, -2}, {4, -4}},            // indices du motif : vector<array<size_t,2>>
+    {Couleur::Rouge, Couleur::Rouge}      // couleurs : vector<Couleur>
+    );
 
+    const ConditionScoreMotif condition_score_motif1(2,                                   // pts
+    {{2, 2}, {4, 4}},            // indices du motif : vector<array<size_t,2>>
+    {Couleur::Rouge, Couleur::Rouge, Couleur::Rouge}      // couleurs : vector<Couleur>
+    );
+
+    const ConditionScoreMotif condition_score_motif2(2,                                   // pts
+    {{2, -2}, {4, -4}},            // indices du motif : vector<array<size_t,2>>
+    {Couleur::Bleu, Couleur::Bleu, Couleur::Bleu}      // couleurs : vector<Couleur>
+    );
+
+    const ConditionScoreMotif condition_score_motif3(2,                                   // pts
+    {{2, 2}, {4, 4}},            // indices du motif : vector<array<size_t,2>>
+    {Couleur::Violet, Couleur::Violet, Couleur::Violet}      // couleurs : vector<Couleur>
+    );
+
+    const ConditionScoreMotif condition_score_motif4(3,                                   // pts
+    {{3, 0}, {5, -2}},            // indices du motif : vector<array<size_t,2>>
+    {Couleur::Rouge, Couleur::Rouge, Couleur::Vert}      // couleurs : vector<Couleur>
+    );
+
+    const ConditionScoreMotif condition_score_motif5(3,                                   // pts
+    {{3, 0}, {5, 2}},            // indices du motif : vector<array<size_t,2>>
+    {Couleur::Rouge, Couleur::Rouge, Couleur::Vert}      // couleurs : vector<Couleur>
+    );
+
+    const ConditionScoreMotif condition_score_motif6(3,                                   // pts
+    {{2, -2}, {5, -2}},            // indices du motif : vector<array<size_t,2>>
+    {Couleur::Rouge, Couleur::Bleu, Couleur::Bleu}      // couleurs : vector<Couleur>
+    );
+
+    const ConditionScoreMotif condition_score_motif7(3,                                   // pts
+    {{2, 2}, {5, 2}},            // indices du motif : vector<array<size_t,2>>
+    {Couleur::Bleu, Couleur::Violet, Couleur::Violet}      // couleurs : vector<Couleur>
+    );
+
+    const ConditionScoreRessource condition_score_motif8(2,                                   // pts
+        {RessourceType::Ch, RessourceType::Ch, RessourceType::Ch}
+    );
+
+    const ConditionScoreRessource condition_score_motif9(2,                                   // pts
+        {RessourceType::Feuille, RessourceType::Feuille, RessourceType::Feuille}
+    );
+
+    const ConditionScoreRessource condition_score_motif10(2,                                   // pts
+        {RessourceType::Loup, RessourceType::Loup, RessourceType::Loup}
+    );
+
+    const ConditionScoreRessource condition_score_motif11(2,                                   // pts
+        {RessourceType::Insecte, RessourceType::Insecte, RessourceType::Insecte}
+    );
+
+    const ConditionScoreRessource condition_score_motif12(3,                                   // pts
+        {RessourceType::Plume, RessourceType::Encrier, RessourceType::Manuscrit}
+    );
+
+    const ConditionScoreRessource condition_score_motif13(2,                                   // pts
+        {RessourceType::Manuscrit, RessourceType::Manuscrit}
+    );
+
+    const ConditionScoreRessource condition_score_motif14(2,                                   // pts
+        {RessourceType::Encrier, RessourceType::Encrier}
+    );
+
+    const ConditionScoreRessource condition_score_motif15(2,                                   // pts
+        {RessourceType::Plume, RessourceType::Plume}
+    );
     // CARTES RESSOURCES
 
     // Cartes ressources VERTES
@@ -182,6 +252,23 @@ Jeu::Jeu() {
 
 
     // CARTES OBJECTIF : à finir
+    cartesObjectif[0] = new CarteObjectif( 86,  &condition_score_motif0);
+    cartesObjectif[1] = new CarteObjectif( 87,  &condition_score_motif1);
+    cartesObjectif[2] = new CarteObjectif( 88,  &condition_score_motif2);
+    cartesObjectif[3] = new CarteObjectif( 89,  &condition_score_motif3);
+    cartesObjectif[4] = new CarteObjectif( 90,  &condition_score_motif4);
+    cartesObjectif[5] = new CarteObjectif( 91,  &condition_score_motif5);
+    cartesObjectif[6] = new CarteObjectif( 92,  &condition_score_motif6);
+    cartesObjectif[7] = new CarteObjectif( 93,  &condition_score_motif7);
+    cartesObjectif[8] = new CarteObjectif( 94,  &condition_score_motif8);
+    cartesObjectif[9] = new CarteObjectif( 95,  &condition_score_motif9);
+    cartesObjectif[10] = new CarteObjectif( 96,  &condition_score_motif10);
+    cartesObjectif[11] = new CarteObjectif( 97,  &condition_score_motif11);
+    cartesObjectif[12] = new CarteObjectif( 98,  &condition_score_motif12);
+    cartesObjectif[13] = new CarteObjectif( 99,  &condition_score_motif13);
+    cartesObjectif[14] = new CarteObjectif( 100,  &condition_score_motif14);
+    cartesObjectif[15] = new CarteObjectif( 101,  &condition_score_motif15);
+
 
 }
 
