@@ -234,6 +234,11 @@ std::vector<const Joueur*> Manager::getGagnants() const {
 
 	//Tour d'un joueur
 	void Manager::jouerTourJoueur(Joueur& j) {
+		// Cas tres rare : aucune carte ne peut etre posee -> le joueur passe son tour (sinon choisirCoup boucle)
+if (!peutPoser(j)) {
+    std::cout << j.getNom() << " : aucune carte ne peut etre posee, tour passe.\n";
+    return;
+}
 		// 1) Poser une carte
 		Coup c = choisirCoup(j);
 		/* PAS NECESSAIRE : VERIFS DANS choisirCoup
@@ -820,9 +825,10 @@ bool Manager::peutPoser(const Joueur& j) const {
 // Un tour est fini quand le joueur a pose une carte (sauf s'il ne peut rien poser)
 // et en a pioche une (sauf s'il n'y a plus rien a prendre)
 bool Manager::tourComplet() const {
-    if (!cartePoseeCeTour && peutPoser(*joueurs[joueurCourant]))
-        return false;
-    if (!cartePiocheeCeTour && !plusDeCartesAPrendre())
+    // Cas tres rare : aucune carte de la main ne peut etre posee -> le joueur passe son tour sans piocher
+    if (!cartePoseeCeTour)
+        return !peutPoser(*joueurs[joueurCourant]);
+	if (!cartePiocheeCeTour && !plusDeCartesAPrendre())
         return false;
     return true;
 }
