@@ -70,17 +70,6 @@ void Plateau::agrandir(size_t& i, size_t& j) {
         }
     }
 }
-//Nombre de coins deja poses que la nouvelle carte recouvre (pour les Dorures "2 points par coin recouvert").
-//La carte occupe un carre de 3x3 cases et ses 4 coins sont aux 4 coins de ce carre : on cherche son coin haut-gauche
-size_t i0 = ligne, j0 = colonne;
-if (dynamic_cast<const Codex::CoinHG*>(coin)) { i0 = ligne - 2; j0 = colonne - 2; }
-if (dynamic_cast<const Codex::CoinHD*>(coin)) { i0 = ligne - 2; }
-if (dynamic_cast<const Codex::CoinBG*>(coin)) { j0 = colonne - 2; }
-nbCoinsRecouvertsLastMove = 0;
-for (size_t a = i0; a <= i0 + 2; a += 2)
-    for (size_t b = j0; b <= j0 + 2; b += 2)
-        if (matrice[a][b] != nullptr)
-            nbCoinsRecouvertsLastMove++;
 
 void Plateau::mettreAjourRessourceDispo(const RessourceType& rAjout, const size_t i,  const size_t j) {
     switch (rAjout) {
@@ -332,6 +321,17 @@ void Plateau::ajouterCarte(const Codex::CartePlacement& c, Face f, const size_t&
         size_t ligne = i;
         size_t colonne = j;
         agrandir(ligne, colonne);
+        //Nombre de coins deja poses que la nouvelle carte recouvre (pour les Dorures "2 points par coin recouvert").
+//La carte occupe un carre de 3x3 cases et ses 4 coins sont aux 4 coins de ce carre : on cherche son coin haut-gauche
+size_t i0 = ligne, j0 = colonne;
+if (dynamic_cast<const Codex::CoinHG*>(coin)) { i0 = ligne - 2; j0 = colonne - 2; }
+if (dynamic_cast<const Codex::CoinHD*>(coin)) { i0 = ligne - 2; }
+if (dynamic_cast<const Codex::CoinBG*>(coin)) { j0 = colonne - 2; }
+nbCoinsRecouvertsLastMove = 0;
+for (size_t a = i0; a <= i0 + 2; a += 2)
+    for (size_t b = j0; b <= j0 + 2; b += 2)
+        if (matrice[a][b] != nullptr)
+            nbCoinsRecouvertsLastMove++;
 
         if (dynamic_cast<const Codex::CoinHG*>(coin)) {
             insererHG(c, f, ligne, colonne);
