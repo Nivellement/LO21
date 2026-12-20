@@ -20,8 +20,8 @@ CartePlacement::CartePlacement(int i, const Couleur& c, RessourceType vhg, Resso
         for (auto& m : rm) {
             milieuRecto.push_back(Milieu(m));
         }
-        verso[0]->setCouleur(c); verso[1]->setCouleur(c); verso[2]->setCouleur(c); verso[2]->setCouleur(c);
-        recto[0]->setCouleur(c); recto[1]->setCouleur(c); recto[2]->setCouleur(c); recto[2]->setCouleur(c);
+verso[0]->setCouleur(c); verso[1]->setCouleur(c); verso[2]->setCouleur(c); verso[3]->setCouleur(c);
+recto[0]->setCouleur(c); recto[1]->setCouleur(c); recto[2]->setCouleur(c); recto[3]->setCouleur(c);
     //Une face sans rien au centre a quand meme un milieu (vide) : comme ca getCoin(Position::M, f) marche toujours
     //et le Plateau peut marquer le centre de chaque carte posee
     if (milieuVerso.empty()) {
@@ -40,14 +40,25 @@ CartePlacement::CartePlacement(int i, const Couleur& c, RessourceType vhg, Resso
     }
 }
 
+CartePlacement::~CartePlacement() {
+    for (Coin* c : verso) delete c;
+    for (Coin* c : recto) delete c;
+}
 
+RessourceType Codex::ressourceCentre(Couleur c) {
+    switch (c) {
+        case Couleur::Rouge:  return RessourceType::Ch;
+        case Couleur::Vert:   return RessourceType::Feuille;
+        case Couleur::Bleu:   return RessourceType::Loup;
+        case Couleur::Violet: return RessourceType::Insecte;
+        default:              return RessourceType::Vide;
+    }
+}
 
 ostream& Codex::operator<<(ostream& f, const CartePlacement& cp){
 
     f << "Recto : \n"; cp.afficherRecto(f);
     f << "\n" <<"Verso : \n"; cp.afficherVerso(f);
-
-    return f;
 
     return f;
 }
@@ -140,17 +151,9 @@ void CartePlacement::afficherVerso(std::ostream& f) const {
 //***CartePlacement***///
 
 
+// Recto : les coins imprimes ; verso : 4 coins vides et la ressource de la couleur au centre
 CarteRessource::CarteRessource(int i, const Couleur& c, RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd,
-         size_t pts) : CartePlacement(i, c, RessourceType::Vide, RessourceType::Vide,RessourceType::Vide, RessourceType::Vide, rhg, rhd, rbg, rbd,{} ,{}, pts) {
-
-    // Ici on construit automatiquemet le milieu du verso en fonction de la couleur de la carte
-    if (couleur == Couleur::Bleu) {milieuRecto.push_back(Milieu(RessourceType::Loup));}
-    else if (couleur == Couleur::Rouge) {milieuRecto.push_back(Milieu(RessourceType::Ch));}
-    else if (couleur == Couleur::Vert) {milieuRecto.push_back(Milieu(RessourceType::Feuille));}
-    else {milieuRecto.push_back(Milieu(RessourceType::Insecte));}
-
-}
-
+         size_t pts) : CartePlacement(i, c, RessourceType::Vide, RessourceType::Vide,RessourceType::Vide, RessourceType::Vide, rhg, rhd, rbg, rbd, {ressourceCentre(c)}, {}, pts) {}
 
 void CarteDorure::afficherRecto(std::ostream &f) const {
     recto[0]->print(f);
@@ -191,17 +194,7 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
         f << "|        |\n";
         i++;
     }
-    f << "| " << "\033[33m" ;
-    size_t nb = 2;
-    for (auto& ressReq : ressourcesRequises) {
-        f << symbole(ressReq);
-        nb++;
-    }
-    while (nb < 8) {f << " "; nb++ ; }
-    f << "\033[0m" << " |" ;
-    //Couleur Jaune : "\033[33m"
-    //Couleur defaut "\033[0m"
-    f << "\n";
+f << "|        |\n"; // pas de cout au dos d'une Dorure
     verso[2]->print(f);
     verso[3]->print(f);
 }
@@ -220,17 +213,6 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
 }
 
 
- bool CarteDorure::verifierRessourcesDispo(const vector<RessourceType>& res) const {
-    vector<size_t> coutCarte = transformeListeOccurences(ressourcesRequises);
-    vector<size_t> resDispo = transformeListeOccurences(res);
-
-    for (size_t i = 0; i < coutCarte.size(); i++) {
-        if (coutCarte[i] > resDispo[i]) {
-            return false;
-        }
-    }
-    return true;
-}
 
 
 //Affichage cout << pour les cartes :
