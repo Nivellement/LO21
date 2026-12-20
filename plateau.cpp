@@ -12,8 +12,8 @@
  */
 
 Plateau::Plateau(const Codex::CarteDepart& cd, const Face f)
-: matrice(3, vector<const Codex::Coin*>(3, nullptr)), ressourceDisponible{0, 0, 0, 0, 0, 0, 0},
-nbCoinsRecouvertsLastMove(0) { //On commence avec une matrice 3x3 remplie de nullptr
+: matrice(3, vector<const Codex::Coin*>(3, nullptr)),nbCoinsRecouvertsLastMove(0), ressourceDisponible{0, 0, 0, 0, 0, 0, 0}
+ { //On commence avec une matrice 3x3 remplie de nullptr
 
     //Les ressources de la carte de depart comptent aussi (on les compte AVANT de remplir les cases, comme dans les inserer)
     mettreAjourRessourceDispo(cd.getCoin(Position::HG, f).getRessource(), 0, 0);
@@ -322,16 +322,18 @@ void Plateau::ajouterCarte(const Codex::CartePlacement& c, Face f, const size_t&
         size_t colonne = j;
         agrandir(ligne, colonne);
         //Nombre de coins deja poses que la nouvelle carte recouvre (pour les Dorures "2 points par coin recouvert").
-//La carte occupe un carre de 3x3 cases et ses 4 coins sont aux 4 coins de ce carre : on cherche son coin haut-gauche
-size_t i0 = ligne, j0 = colonne;
-if (dynamic_cast<const Codex::CoinHG*>(coin)) { i0 = ligne - 2; j0 = colonne - 2; }
-if (dynamic_cast<const Codex::CoinHD*>(coin)) { i0 = ligne - 2; }
-if (dynamic_cast<const Codex::CoinBG*>(coin)) { j0 = colonne - 2; }
-nbCoinsRecouvertsLastMove = 0;
-for (size_t a = i0; a <= i0 + 2; a += 2)
-    for (size_t b = j0; b <= j0 + 2; b += 2)
-        if (matrice[a][b] != nullptr)
-            nbCoinsRecouvertsLastMove++;
+        //La carte occupe un carre de 3x3 cases et ses 4 coins sont aux 4 coins de ce carre : on cherche son coin haut-gauche
+        size_t i0 = ligne, j0 = colonne;
+        if (dynamic_cast<const Codex::CoinHG*>(coin)) { i0 = ligne - 2; j0 = colonne - 2; }
+        if (dynamic_cast<const Codex::CoinHD*>(coin)) { i0 = ligne - 2; }
+        if (dynamic_cast<const Codex::CoinBG*>(coin)) { j0 = colonne - 2; }
+        nbCoinsRecouvertsLastMove = 0;
+        for (size_t a = i0; a <= i0 + 2; a += 2) {
+            for (size_t b = j0; b <= j0 + 2; b += 2) {
+                if (matrice[a][b] != nullptr)
+                    nbCoinsRecouvertsLastMove++;
+            }
+        }
 
         if (dynamic_cast<const Codex::CoinHG*>(coin)) {
             insererHG(c, f, ligne, colonne);
@@ -358,7 +360,6 @@ vector<pair<size_t, size_t>> Plateau::emplacementsDisponibles(const Codex::Carte
     }
     return emplacements;
 }
-
 void Plateau::afficher(std::ostream& f) const {
     //Numeros de colonne (chaque case fait 5 caracteres de large)
     f << "    ";
