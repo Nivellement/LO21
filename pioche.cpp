@@ -1,4 +1,6 @@
 #include "pioche.h"
+#include <algorithm>
+#include <random>
 
 const Codex::Carte& Pioche::piocher() {
     if(estVide()){
@@ -26,3 +28,7 @@ void Pioche::remettreAuFond(const Carte* c) {
     cartes.insert(cartes.begin(), c);
 }
 
+void Pioche::melanger() {
+    static std::mt19937 generateur(std::random_device{}());
+    std::shuffle(cartes.begin(), cartes.end(), generateur);
+}
