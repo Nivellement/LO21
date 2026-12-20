@@ -79,10 +79,9 @@ namespace Codex {
     Je vais pour le moment considerer les milieux comme des coins car la classe Coin repond parfaitement aux demandes (peut etre une ressource ou un objet)
 
     */
-
-    class CartePlacement : public Carte {
 // Ressource au centre du verso d'une carte Ressource ou Dorure : celle de sa couleur
 RessourceType ressourceCentre(Couleur c);
+    class CartePlacement : public Carte {
     protected :
         Couleur couleur;
         vector<Coin*> verso;
