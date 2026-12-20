@@ -3,20 +3,16 @@
 
 CarteObjectif::CarteObjectif(
     int i,
-    const Codex::ConditionScore* condition,
-    int p,
-    TypeObjectif t
-) : Carte(i), conditionScore(condition), points(p), type(t) {}
+    const Codex::ConditionScore* condition) : Carte(i), conditionScore(condition) {}
 
 void CarteObjectif::afficherRecto(std::ostream& f) const {
     f << "Objectif " << getId() << " (";
-    f << (type == TypeObjectif::SECRET ? "secret" : "commun");
-    f << "), " << points << " points";
+    f << "), " << "REFLECHIR A L'AFFICHAGE DE CARTEOBJECTIF" << " points";
 }
 
-ostream& operator<<(ostream& f, const CarteObjectif& cd) {
-    f << "Recto : "; cd.afficherRecto(f);
-    f << "\t" <<"Verso : "; cd.afficherVerso(f);
+ostream& operator<<(ostream& f, const CarteObjectif& co) {
+    f << "Recto : "; co.afficherRecto(f);
+    f << "\t" <<"Verso : "; co.afficherVerso(f);
 
     return f;
 }

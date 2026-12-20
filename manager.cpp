@@ -134,18 +134,18 @@ namespace Codex {
 	void Manager::afficherPiocheRessourceEtCartesVisibles() const {
 		cout << "\n# ===================================== Pioche Ressource =====================================\n" ;
 		piocheRessource->afficher(cout);
-		cout << "\t";
+		cout << "\n";
 		cartesRessourceVisibles[0]->afficherRecto(cout);
-		cout << "\t";
+		cout << "\n";
 		cartesRessourceVisibles[1]->afficherRecto(cout);
 	}
 
 	void Manager::afficherPiocheDorureEtCartesVisibles() const {
 		cout << "\n# ===================================== Pioche Dorure =====================================\n" ;
 		piocheDorure->afficher(cout);
-		cout << "\t";
+		cout << "\n";
 		cartesDorureVisibles[0]->afficherRecto(cout);
-		cout << "\t";
+		cout << "\n";
 		cartesDorureVisibles[1]->afficherVerso(cout);
 	}
 
@@ -182,7 +182,7 @@ namespace Codex {
 			nbFois++;
 			requis.insert(requis.end(), base.begin(), base.end());
 		}
-		return static_cast<size_t>(o.getPoints()) * nbFois;
+		return static_cast<size_t>(o.getPoint() * nbFois);
 	}
 
 	//Permet de calculer le score obtenu avec les cartesObjectifs communs et secrets
@@ -336,10 +336,9 @@ namespace Codex {
 	//Decisions du joueur (version console)
 
 	Face Manager::choisirFaceDepart(const std::string& nom, const CarteDepart& carte) const {
-		std::cout << nom << ", voici ta carte de depart :\n" << carte << "\n";
+		std::cout << "\n" << nom << ", voici ta carte de depart :\n" << carte << "\n";
 		std::cout << "Face (0 = recto, 1 = verso) : ";
-		int r;
-		std::cin >> r;
+		int r = lireEntier(0, 1);
 		if (r == 1)
 			return Face::Verso;
 		return Face::Recto;
@@ -372,7 +371,7 @@ namespace Codex {
 			std::cout << "Face (0 = recto, 1 = verso) : ";
 			choix = lireEntier(0, 1);
 			c.face = choix == 0 ? Face::Recto : Face::Verso;
-			affichageCoupsPossibles(j.getCarteMain(c.indiceMain), c.face, j);
+			size_t nbCoupsPossible = affichageCoupsPossibles(j.getCarteMain(c.indiceMain), c.face, j);
 
 			cout << "\nSouhaitez-vous confirmer le choix de votre carte (0 = NON , 1 = OUI) ? ";
 			choix = lireEntier(0, 1);
@@ -401,7 +400,8 @@ namespace Codex {
 
 		if (pd != nullptr) {
 			afficherPiocheDorureEtCartesVisibles();
-			cout << "Choisissez une carte : \n";
+			cout << "\n"
+		   "\nChoisissez une carte : \n";
 			std::cout << "0 = dorure cachee, 1 = 1ere dorure visible, 2 : 2eme dorure visible : ";
 			int i = lireEntier(0, 2);
 			if (i == 0) {
@@ -420,7 +420,7 @@ namespace Codex {
 
 		if (pr != nullptr) {
 			afficherPiocheRessourceEtCartesVisibles();
-			cout << "Choisissez une carte : \n";
+			cout << "\nChoisissez une carte : \n";
 			std::cout << "0 = ressource cachee, 1 = 1ere ressource visible, 2 : 2eme ressource visible : ";
 			int i = lireEntier(0, 2);
 			if (i == 0) {
@@ -557,7 +557,8 @@ namespace Codex {
 		}
 	}
 
-	void Manager::affichageCoupsPossibles(const CartePlacement& c, const Face& f, const Joueur& j) const {
+	//Methode qui affiche les coups dispo et renvoie le nombre de coup dispo
+	size_t Manager::affichageCoupsPossibles(const CartePlacement& c, const Face& f, const Joueur& j) const {
 		cout << "\n" <<j.getNom() << ", voici les coups que vous pouvez jouer : \n";
 		vector<pair<size_t, size_t>> coupsPossibles = j.getPlateau().emplacementsDisponibles(c, f);
 		size_t i = 0;
@@ -565,6 +566,8 @@ namespace Codex {
 			cout << i << " : <" << k.first << ", " << k.second << ">\n";
 			i++;
 		}
+
+		return i;
 	}
 
 

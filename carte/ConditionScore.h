@@ -22,6 +22,7 @@ namespace Codex {
         virtual ~ConditionScore() = default;
         ConditionScore(size_t pts) : coeff_points(pts) {}
         virtual std::size_t calculerPoints(const Plateau& plateau) const = 0;
+        size_t getCoeffPoints() const {return coeff_points;}
     };
 
 
@@ -52,24 +53,20 @@ namespace Codex {
 
 
     // Points pour chaque motif de couleur construit sur le plateau
-    //class ConditionScoreDispositionCouleurs : public ConditionScore {
+    //class ConditionScoreMotif : public ConditionScore {
     class ConditionScoreMotif : public ConditionScore {
     private:
         // Principe : on cherche à identifier une sous-matrice respectant les mêmes couleurs
         // On cherchera les cartes formant les extremités de ces motifs, elles seront marquées par un compteur = 1
         //vector<vector<Couleur>> matriceCouleurs;
-        std::vector<array<size_t, 2>> indicesMotif;
+        std::vector<array<int, 2>> indicesMotif;
         vector<Couleur> couleurs;
 
     public:
         /*ConditionScoreDispositionCouleurs(size_t pts, const vector<vector<Couleur>>& motif_couleurs) : ConditionScore(pts), matriceCouleurs(motif_couleurs) {}
         std::size_t calculerPoints(const Plateau& plateau) const override;
         */
-        ConditionScoreMotif(size_t pts, const std::vector<array<size_t, 2>>& im, const vector<Couleur>& c) : ConditionScore(pts), indicesMotif {im}, couleurs(c) {
-            if (im.size() != couleurs.size()) { //On souhaite avoir les deux vector de meme taille
-                throw ConditionScoreException("On ne peut avoir le vector indicesMotif et couleur qui ne soient pas de la meme taille");
-            }
-        }
+        ConditionScoreMotif(size_t pts, const std::vector<array<int, 2>>& im, const vector<Couleur>& c) : ConditionScore(pts), indicesMotif {im}, couleurs(c) {}
         std::size_t calculerPoints(const Plateau& plateau) const override;
 
     protected :
