@@ -112,8 +112,16 @@ int main()
         else if (niveau == 2)
             d = Difficulte::Difficile;
 
-        ManagerSolo manager_solo(nomSolo, d);
-        manager_solo.jouerPartie();
+        try {
+            ManagerSolo manager_solo(nomSolo, d);
+            manager_solo.jouerPartie();
+        }
+        catch (const ManagerException& e) {
+            cout << "\nPartie arretee : " << e.getInfo() << endl;
+        }
+        catch (const TyborException& e) {
+            cout << "\nPartie arretee : " << e.getInfo() << endl;
+        }
         return 0;
     }
 
@@ -138,8 +146,13 @@ int main()
         i++;
     }
 
-    ManagerMulti manager_multi(noms);
-    manager_multi.jouerPartie();
+    try {
+        ManagerMulti manager_multi(noms);
+        manager_multi.jouerPartie();
+    }
+    catch (const ManagerException& e) {
+        cout << "\nPartie arretee : " << e.getInfo() << endl;
+    }
 
     return 0;
 }
