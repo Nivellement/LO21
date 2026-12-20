@@ -81,6 +81,8 @@ namespace Codex {
     */
 
     class CartePlacement : public Carte {
+// Ressource au centre du verso d'une carte Ressource ou Dorure : celle de sa couleur
+RessourceType ressourceCentre(Couleur c);
     protected :
         Couleur couleur;
         vector<Coin*> verso;
@@ -93,7 +95,11 @@ namespace Codex {
     public :
         CartePlacement( int i, const Couleur& c, RessourceType vhg, RessourceType vhd, RessourceType vbg, RessourceType vbd
         , RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd, const vector<RessourceType>& vm, const vector<RessourceType>& rm, size_t pts = 0); // v = verso, r = recto
-
+// Les 8 coins sont crees avec new dans le constructeur : on les detruit ici
+~CartePlacement();
+// Pas de copie : deux cartes partageraient les memes coins
+CartePlacement(const CartePlacement&) = delete;
+CartePlacement& operator=(const CartePlacement&) = delete;
         Couleur getCouleur() const {return couleur;}
         const Coin& getCoin(Position p, Face f) const; //Permet de renvoyer n'importe quel coin (meme les coins du milieu)
         Milieu& getMilieu(size_t i, Face f);
@@ -137,11 +143,13 @@ ostream& operator<<(ostream& f, const CartePlacement& cp);
         const ConditionScore& condition;
         const vector<RessourceType> ressourcesRequises;
     public :
-        CarteDorure(int i, const Couleur& c, RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd, const ConditionScore& cs, const vector<RessourceType>& res, size_t pts = 0) : CartePlacement(i, c, RessourceType::Vide, RessourceType::Vide,RessourceType::Vide, RessourceType::Vide ,rhg, rhd, rbg, rbd,{} ,{}, pts), condition(cs), ressourcesRequises(res){}
+        CarteDorure(int i, const Couleur& c, RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd, const ConditionScore& cs, const vector<RessourceType>& res, size_t pts = 0) : CartePlacement(i, c, RessourceType::Vide, RessourceType::Vide,RessourceType::Vide, RessourceType::Vide ,rhg, rhd, rbg, rbd, {ressourceCentre(c)}, {}, pts), condition(cs), ressourcesRequises(res){}
         bool verifierRessourcesDispo(const vector<size_t>& resDispo) const;
         void afficherRecto(std::ostream &f) const override;
         void afficherVerso(std::ostream &f) const override;
         size_t getPointsCarte(const Plateau& p) const {return condition.calculerPoints(p);}
+const ConditionScore& getCondition() const {return condition;}
+const vector<RessourceType>& getRessourcesRequises() const {return ressourcesRequises;}
     };
 
     ostream& operator<<(ostream& f, const CarteDorure& cp);
