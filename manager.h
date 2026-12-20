@@ -55,6 +55,9 @@ namespace Codex {
 		size_t tour;// numero du tour (commence a 1), augmente quand tous les joueurs ont joue
 		bool finDeclenchee;// un joueur a atteint SEUIL_FIN points ou les pioches sont epuisees
 		size_t dernierTour;// numero du dernier tour a jouer, n'a de sens que si finDeclenchee
+bool cartePoseeCeTour = false;   // Qt : une seule pose par tour, avant la pioche
+bool cartePiocheeCeTour = false; // Qt : une seule pioche par tour
+bool scoresFinauxCalcules = false; // les objectifs ne sont ajoutes qu'une fois
 
 		static const size_t SEUIL_FIN = 20;
 
@@ -158,6 +161,7 @@ public:
     void finirTour() override;// en solo, Tybor joue apres le joueur
     bool verifierFinPartie() const override;// le score de Tybor compte aussi
     const IA& getIA() const { return *ia; }
+bool joueurGagne() const;// regle solo : le joueur gagne s'il a strictement plus de points que Tybor
 };
 
 }
