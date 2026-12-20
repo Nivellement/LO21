@@ -162,6 +162,7 @@ namespace Codex {
 		while (!verifierFinPartie())
 			jouerTour();
 		calculerScoresFinaux();
+		afficherResultats();
 	}
 
 	bool Manager::verifierFinPartie() const {
@@ -171,21 +172,10 @@ namespace Codex {
 
 	// Points rapportes par un objectif sur un plateau :
 	// points de la carte x nombre de fois ou l'ensemble de ressources de la condition est present
-	static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
-		const ConditionScore* cond = o.getConditionScore();
-		const ConditionScoreRessource* condScoreRes = dynamic_cast<const ConditionScoreRessource*>(&o);
-		if (condScoreRes == nullptr || condScoreRes->getConditionRessource().empty())
-			return 0;
-
-		const std::vector<RessourceType>& base = condScoreRes->getConditionRessource();
-		std::vector<RessourceType> requis = base;
-		size_t nbFois = 0;
-		while (p.verifConditionRessource(requis)) {// on exige 1 ensemble de plus a chaque tour
-			nbFois++;
-			requis.insert(requis.end(), base.begin(), base.end());
-		}
-		return static_cast<size_t>(o.getPoint() * nbFois);
-	}
+	// Chaque condition sait compter ses points (calculerPoints est virtuelle)
+static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
+    return o.getConditionScore()->calculerPoints(p);
+}
 
 	//Permet de calculer le score obtenu avec les cartesObjectifs communs et secrets
 	//A quoi sert @Ulysse avecObjectifSecret car le seul cas d'utilisation de calculerScoreFin c'est avec true a la place
@@ -289,8 +279,14 @@ namespace Codex {
 		j.getPlateau().ajouterCarte(carte, c.face, c.i, c.j);
 
 		// Une carte posee sur son verso ne rapporte pas de points
-		if (c.face == Face::Recto)
-			j.ajouterPoints(carte.getPoints());
+		if (c.face == Face::Recto) {
+    // Dorure : points de sa condition, calcules juste apres la pose (coins recouverts, objets...)
+    const CarteDorure* d = dynamic_cast<const CarteDorure*>(&carte);
+    if (d != nullptr)
+        j.ajouterPoints(d->getPointsCarte(j.getPlateau()));
+    else
+        j.ajouterPoints(carte.getPoints());
+}
 
 		j.retirerCarteMain(c.indiceMain);
 	}
@@ -357,28 +353,39 @@ namespace Codex {
 	}
 
 	Coup Manager::choisirCoup(const Joueur& j) const {
-		std::cout << "\n--- Tour de " << j.getNom() << " (score : " << j.getScore() << ") ---\n";
-		menuInformations(j); //On propose d'abord au joueur les infos qu'il aurait besoin pour son cout
+    std::cout << "\n--- Tour de " << j.getNom() << " (score : " << j.getScore() << ") ---\n";
+    menuInformations(j);
 
-		cout << "\nVoici votre main et veuillez choisir une carte : \n";
-		for (size_t k = 0; k < j.getNbCartesMain(); k++)
-			std::cout << k << " :\n" << j.getCarteMain(k) << "\n";
+    std::cout << "\nVotre main :\n";
+    for (size_t k = 0; k < j.getNbCartesMain(); k++)
+        std::cout << k << " :\n" << j.getCarteMain(k) << "\n";
 
-		Coup c;
-		int choix;
-		bool validerCoup = 0;
-		while (validerCoup == 0) {
-			std::cout << "\nChoisissez une carte a poser pour voir les coups possibles : ";
-			c.indiceMain = lireEntier(0, 2);
-			std::cout << "Face (0 = recto, 1 = verso) : ";
-			choix = lireEntier(0, 1);
-			c.face = choix == 0 ? Face::Recto : Face::Verso;
-			size_t nbCoupsPossible = affichageCoupsPossibles(j.getCarteMain(c.indiceMain), c.face, j);
+    while (true) {
+        Coup c;
+        std::cout << "\nCarte a poser : ";
+        c.indiceMain = lireEntier(0, static_cast<int>(j.getNbCartesMain()) - 1);
+        std::cout << "Face (0 = recto, 1 = verso) : ";
+        c.face = (lireEntier(0, 1) == 0) ? Face::Recto : Face::Verso;
 
-			cout << "\nSouhaitez-vous confirmer le choix de votre carte (0 = NON , 1 = OUI) ? ";
-			choix = lireEntier(0, 1);
-			validerCoup = choix == 0 ? 1 : 0;
-		}
+        const CartePlacement& carte = j.getCarteMain(c.indiceMain);
+        std::vector<std::pair<size_t, size_t>> coups = j.getPlateau().emplacementsDisponibles(carte, c.face);
+        if (coups.empty()) { // ex : Dorure au recto sans les ressources
+            std::cout << "Impossible de poser cette carte sur cette face, choisissez autre chose.\n";
+            continue;
+        }
+
+        j.getPlateau().afficher(std::cout);
+        affichageCoupsPossibles(carte, c.face, j); // liste numerotee des positions
+        std::cout << coups.size() << " : changer de carte\nPosition : ";
+        const size_t choix = static_cast<size_t>(lireEntier(0, static_cast<int>(coups.size())));
+        if (choix == coups.size())
+            continue;
+
+        c.i = coups[choix].first;
+        c.j = coups[choix].second;
+        return c;
+    }
+}
 
 		//Choisir la position
 		int i = 0;
@@ -452,9 +459,8 @@ namespace Codex {
 			std::cout << j.getNom() << ", quelle pioche ? (0 = ressource, 1 = dorure) : ";
 
 			int r = lireEntier(0, 1);
-			if (r == 0) return choixSourcePioche(*piocheDorure);
-			else return choixSourcePioche(*piocheRessource);
-		}
+if (r == 0) return choixSourcePioche(*piocheRessource);
+else return choixSourcePioche(*piocheDorure);		}
 		//Dans ce cas l'une des deux pioches est bonne ou aucune des deux
 		//Si aucune des 2 est bonne alors c'est pas grave d'appeler choixSourcePioche sur l'une des deux car la methode s'occupe du cas vide
 		if (dorureOk) return choixSourcePioche(*piocheDorure);
@@ -589,47 +595,219 @@ namespace Codex {
 
 	//ManagerSolo
 
-	ManagerSolo::ManagerSolo(const std::string& nom)
-		: Manager(std::vector<std::string>(1, nom)), ia(nullptr)
-	{
-		ia = new Tybor();
-	}
+ManagerSolo::ManagerSolo(const std::string& nom, Difficulte d)
+    : Manager(std::vector<std::string>(1, nom)), ia(nullptr)
+{
+    ia = new Tybor(d);
+}
 
-	ManagerSolo::~ManagerSolo() {
-		delete ia;
-	}
-/* Je met en commentaire pour le moment le ManagerSolo pour pouvoir compiler
-	void ManagerSolo::distribuer() {
-		Manager::distribuer();
+ManagerSolo::~ManagerSolo() {
+    delete ia;
+}
 
-		// Mise en place de Tybor : meme main de depart qu'un joueur
-		ia->ajouterCarteMain(piocheRessource->piocher());
-		ia->ajouterCarteMain(piocheRessource->piocher());
-		ia->ajouterCarteMain(piocheDorure->piocher());
-	}
+void ManagerSolo::distribuer() {
+    // Regle du mode solo : on installe Tybor avant la mise en place du joueur
+    mettreEnPlaceTybor();
+    Manager::distribuer();
+}
 
-	void ManagerSolo::jouerTour() {
-		// Tour du joueur
-		jouerTourJoueur(*joueurs[0]);
-		majFinDePartie();
+// Tybor commence avec des cartes Ressource de couleurs differentes, verso visible (4, ou 2 en facile).
+// Si la couleur de la carte piochee est deja prise, la carte retourne au fond de la pioche.
+void ManagerSolo::mettreEnPlaceTybor() {
+    std::vector<Couleur> couleurs;
+    size_t essais = 0;// securite si la pioche n'a pas assez de couleurs differentes
+    while (couleurs.size() < ia->getNbCartesDepart() && !piocheRessource->estVide()
+           && essais < jeu.getNbCartesRessource()) {
+        const CarteRessource& c = piocheRessource->piocher();
+        bool dejaPrise = false;
+        for (Couleur coul : couleurs)
+            if (coul == c.getCouleur())
+                dejaPrise = true;
 
-		// Tour de Tybor
-		ia->jouerTour();
-		if (!piocheRessource->estVide())// a adapter selon la logique de pioche de Tybor
-			ia->ajouterCarteMain(piocheRessource->piocher());
+        if (dejaPrise)
+            piocheRessource->remettreAuFond(&c);
+        else
+            couleurs.push_back(c.getCouleur());
+        essais++;
+    }
+    ia->initialiser(couleurs);// TyborException s'il manque des couleurs
+    std::cout << "Mise en place de Tybor :\n" << *ia;
+}
 
-		if (!finDeclenchee && ia->getScore() >= SEUIL_FIN) {
-			finDeclenchee = true;
-			dernierTour = tour + 1;
-		}
+static bool estUnObjet(RessourceType r) {
+    return r == RessourceType::Plume || r == RessourceType::Encrier || r == RessourceType::Manuscrit;
+}
 
-		passerAuJoueurSuivant();// 1 seul joueur : on passe directement au tour suivant
-	}
-*/
-	bool ManagerSolo::verifierFinPartie() const {
-		// Le score de Tybor est deja pris en compte dans jouerTour() (finDeclenchee / dernierTour)
-		return Manager::verifierFinPartie();
-	}
+// Couleur des cartes qui donnent cette ressource (NaN pour un objet)
+static Couleur couleurDeRessource(RessourceType r) {
+    switch (r) {
+        case RessourceType::Ch:      return Couleur::Rouge;
+        case RessourceType::Feuille: return Couleur::Vert;
+        case RessourceType::Loup:    return Couleur::Bleu;
+        case RessourceType::Insecte: return Couleur::Violet;
+        default:                     return Couleur::NaN;
+    }
+}
 
+// true si un coin de la Dorure montre cet objet.
+// On regarde les 2 faces : le dos d'une Dorure n'a jamais d'objet, donc ca ne change rien.
+static bool montreObjet(const CarteDorure& d, RessourceType objet) {
+    const Position coins[4] = { Position::HG, Position::HD, Position::BG, Position::BD };
+    for (Position p : coins) {
+        if (d.getCoin(p, Face::Recto).getRessource() == objet || d.getCoin(p, Face::Verso).getRessource() == objet)
+            return true;
+    }
+    return false;
+}
 
+// Couleur la plus presente dans un objectif de motif (ex : 2 rouges + 1 verte -> rouge)
+static Couleur couleurPrincipale(const std::vector<Couleur>& couleurs) {
+    const Couleur possibles[4] = { Couleur::Rouge, Couleur::Vert, Couleur::Bleu, Couleur::Violet };
+    Couleur meilleure = Couleur::NaN;
+    size_t max = 0;
+    for (Couleur c : possibles) {
+        size_t nb = 0;
+        for (Couleur x : couleurs)
+            if (x == c)
+                nb++;
+        if (nb > max) {
+            max = nb;
+            meilleure = c;
+        }
+    }
+    return meilleure;
+}
+
+// Regle solo : une Dorure correspond a un objectif commun si elle montre un objet de l'objectif
+// (plume, encrier, manuscrit) ou si elle a la couleur principale de l'objectif
+bool ManagerSolo::correspondObjectif(const CarteDorure& d) const {
+    for (const CarteObjectif* o : objectifsCommuns) {
+        const ConditionScore* cond = o->getConditionScore();
+
+        const ConditionScoreRessource* condRes = dynamic_cast<const ConditionScoreRessource*>(cond);
+        if (condRes != nullptr) {
+            for (RessourceType r : condRes->getConditionRessource()) {
+                if (estUnObjet(r) && montreObjet(d, r))
+                    return true;
+                if (!estUnObjet(r) && couleurDeRessource(r) == d.getCouleur())
+                    return true;
+            }
+        }
+
+        // Objectif de motif : la couleur la plus presente dans le motif
+        const ConditionScoreMotif* condMotif = dynamic_cast<const ConditionScoreMotif*>(cond);
+        if (condMotif != nullptr && couleurPrincipale(condMotif->getCouleurs()) == d.getCouleur())
+            return true;
+    }
+    return false;
+}
+
+// Infos de la colonne k (0 = gauche, 1 = droite) : la Dorure visible et la Ressource visible
+ColonneTybor ManagerSolo::creerColonne(size_t k) const {
+    Couleur couleurRessource = Couleur::NaN;// NaN : plus de carte Ressource dans la colonne
+    if (k < cartesRessourceVisibles.size())
+        couleurRessource = cartesRessourceVisibles[k]->getCouleur();
+
+    if (k >= cartesDorureVisibles.size())
+        return ColonneTybor(couleurRessource);
+
+    const CarteDorure& d = *cartesDorureVisibles[k];
+    // Tybor marque le chiffre imprime sur la carte, sans tenir compte de la condition
+    return ColonneTybor(d.getCouleur(), d.getCondition().getCoeffPoints(), d.getRessourcesRequises(),
+                        correspondObjectif(d), couleurRessource);
+}
+
+// La carte choisie quitte la colonne et piocherCarte la remplace par une carte de la pioche.
+// Une Dorure validee est defaussee ; une carte prise va chez Tybor (il ne garde que sa couleur).
+void ManagerSolo::appliquerMouvementTybor(MouvementTybor m, size_t k) {
+    switch (m) {
+        case MouvementTybor::ValiderDorure:
+        case MouvementTybor::PrendreDorure:
+            piocherCarte({ SourcePioche::VisibleDorure, k });
+            break;
+        case MouvementTybor::PrendreRessource:
+            piocherCarte({ SourcePioche::VisibleRessource, k });
+            break;
+        case MouvementTybor::Aucun:
+            break;
+    }
+}
+
+static const char* texteMouvement(MouvementTybor m) {
+    switch (m) {
+        case MouvementTybor::ValiderDorure:    return "valide la Dorure et marque ses points";
+        case MouvementTybor::PrendreDorure:    return "prend la Dorure";
+        case MouvementTybor::PrendreRessource: return "prend la carte Ressource";
+        case MouvementTybor::Aucun:            return "rien (colonne vide)";
+    }
+    return "";
+}
+
+void ManagerSolo::jouerTour() {
+    jouerTourJoueur(*joueurs[0]);
+    majFinDePartie();
+    jouerTourTybor();
+    passerAuJoueurSuivant();// 1 seul joueur : on passe directement au tour suivant
+}
+
+// Une carte dans la colonne de gauche, une dans celle de droite
+void ManagerSolo::jouerTourTybor() {
+    TourTybor t = ia->jouerTour(creerColonne(0), creerColonne(1));
+
+    // On retire d'abord a droite : quand une pioche est vide, piocherCarte enleve la carte
+    // du vecteur, et la carte de droite passerait a l'indice 0
+    appliquerMouvementTybor(t.droite, 1);
+    appliquerMouvementTybor(t.gauche, 0);
+
+    std::cout << "\n--- Tour de Tybor ---\n"
+              << "Colonne de gauche : " << texteMouvement(t.gauche) << "\n"
+              << "Colonne de droite : " << texteMouvement(t.droite) << "\n"
+              << *ia;
+
+    // Tybor peut aussi declencher la fin de partie
+    if (!finDeclenchee && (ia->getScore() >= SEUIL_FIN || piochesEpuisees())) {
+        finDeclenchee = true;
+        dernierTour = tour + 1;
+    }
+}
+
+// Tybor ne compte pas les objectifs : on compare son score au score final du joueur
+void ManagerSolo::afficherResultats() const {
+    const Joueur& j = *joueurs[0];
+    std::cout << "\n===== Fin de partie =====\n"
+              << j.getNom() << " : " << j.getScore() << " points (objectifs compris)\n"
+              << "Tybor : " << ia->getScore() << " points\n";
+    if (j.getScore() > ia->getScore())
+        std::cout << "Bravo, tu bats Tybor !\n";
+    else if (j.getScore() < ia->getScore())
+        std::cout << "Tybor gagne la partie.\n";
+    else
+        std::cout << "Egalite avec Tybor.\n";
+}
+//Etapes d'un tour pour Qt
+
+bool Manager::poserCarte(const Coup& c) {
+    Joueur& j = *joueurs[joueurCourant];
+    if (!coupValide(j, c))
+        return false;
+    appliquerCoup(j, c);
+    return true;
+}
+
+bool Manager::piocher(const ChoixPioche& choix) {
+    if (!sourceDisponible(choix))
+        return false;
+    joueurs[joueurCourant]->ajouterCarteMain(piocherCarte(choix));
+    return true;
+}
+
+void Manager::finirTour() {
+    majFinDePartie();
+    passerAuJoueurSuivant();
+}
+
+void ManagerSolo::finirTour() {
+    majFinDePartie();
+    jouerTourTybor();
+    passerAuJoueurSuivant();
 }
