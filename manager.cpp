@@ -247,7 +247,7 @@ std::vector<const Joueur*> Manager::getGagnants() const {
 		appliquerCoup(j, c);
 
 		// 2) Piocher une carte (s'il reste quelque chose a piocher)
-		if (plusDeCartesAPrendre()  && cartesRessourceVisibles.empty() && cartesDorureVisibles.empty())
+		if (plusDeCartesAPrendre() )
 			return;
 
 		ChoixPioche choix = choisirPioche(j);
