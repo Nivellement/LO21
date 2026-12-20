@@ -74,6 +74,11 @@ namespace Codex {
 		virtual bool verifierFinPartie() const;// true quand le dernier tour est termine
 
 		void jouerPartie();// distribuer(), boucle de jouerTour(), calculerScoresFinaux()
+        // Etapes d'un tour, appelees par Qt (la console continue d'utiliser jouerTour)
+        bool poserCarte(const Coup& c);         // false si le coup est interdit
+        bool piocher(const ChoixPioche& choix); // false si cette source est vide
+        virtual void finirTour();               // fin de partie ? puis joueur suivant
+        void terminerPartie() { calculerScoresFinaux(); }
 		size_t calculerScoreFin(const Joueur& j, bool avecObjectifSecret) const;
 		std::vector<const Joueur*> getGagnants() const;// plusieurs joueurs en cas d'egalite
 
