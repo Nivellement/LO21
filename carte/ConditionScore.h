@@ -55,32 +55,28 @@ namespace Codex {
     // Points pour chaque motif de couleur construit sur le plateau
     //class ConditionScoreMotif : public ConditionScore {
     class ConditionScoreMotif : public ConditionScore {
-    private:
-        // Principe : on cherche à identifier une sous-matrice respectant les mêmes couleurs
-        // On cherchera les cartes formant les extremités de ces motifs, elles seront marquées par un compteur = 1
-        //vector<vector<Couleur>> matriceCouleurs;
-        std::vector<array<int, 2>> indicesMotif;
-        vector<Couleur> couleurs;
+private:
+    // Principe : couleurs[0] = couleur de la 1ere carte du motif ; indicesMotif[k] = decalage (ligne, colonne)
+    // dans la matrice du plateau entre le centre de la 1ere carte et celui de la carte k+1, de couleur couleurs[k+1].
+    // Deux cartes en diagonale : decalage (2, 2) ; deux cartes l'une sous l'autre : (4, 0).
+    std::vector<array<int, 2>> indicesMotif;
+    vector<Couleur> couleurs;
 
-    public:
-        /*ConditionScoreDispositionCouleurs(size_t pts, const vector<vector<Couleur>>& motif_couleurs) : ConditionScore(pts), matriceCouleurs(motif_couleurs) {}
-        std::size_t calculerPoints(const Plateau& plateau) const override;
-        */
-        ConditionScoreMotif(size_t pts, const std::vector<array<int, 2>>& im, const vector<Couleur>& c) : ConditionScore(pts), indicesMotif {im}, couleurs(c) {}
-        std::size_t calculerPoints(const Plateau& plateau) const override;
+public:
+    ConditionScoreMotif(size_t pts, const std::vector<array<int, 2>>& im, const vector<Couleur>& c) : ConditionScore(pts), indicesMotif {im}, couleurs(c) {
+        if (couleurs.size() != indicesMotif.size() + 1)
+            throw ConditionScoreException("Motif : il faut une couleur par carte (une de plus que de decalages)");
+    }
+    std::size_t calculerPoints(const Plateau& plateau) const override;
 
-    protected :
-        bool verifConditionMotif(const Plateau& plateau, const size_t& i, const size_t& j) const;
+    const vector<Couleur>& getCouleurs() const { return couleurs; }
 
-        // Cette methode va nous permettre d'eviter que l'on compte des motifs en trop
-        // Exemple : avoir une diag de 3 cartes de couleur bleu -> si c'est pas verifier si on une suite de 4 cartes en diag de la bonne couleur
-        // la condition sera verifie 2 fois au lieu de 1 fois (car dans ces 4 cartes en diag on peut trouver deux fois le motif)
-        // il faut donc faire attention a bien verifier que une carte ne soit pas considerer dans deux motifs
-        // On va donc faire une matrice pour savoir combien de fois une carte est implique dans des motifs. Seuls celles qui apparaissent une fois dans
-        // le motif sera considere pour le comptage de points
-        vector<vector<size_t>> matriceOccCarteDansMotif(const Plateau& plateau) const;
-
-    };
+protected :
+    // true si le motif est present en partant de la carte dont le centre est en (i, j).
+    // On regarde les centres des cartes (cases Milieu) : un centre n'est jamais recouvert, contrairement aux coins.
+    // Une carte deja utilisee pour un motif ne compte plus (une diagonale de 4 cartes = 1 seul motif, pas 2).
+    bool motifPresent(const vector<vector<const Coin*>>& mat, size_t i, size_t j, vector<vector<bool>>& utilisee) const;
+};
 
 }
 
