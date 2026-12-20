@@ -38,6 +38,8 @@ namespace Codex {
 					return valeur;
 				std::cout << "Le choix doit etre entre " << min << " et " << max << " : ";
 			} else {
+				if (std::cin.eof())// plus rien a lire (Ctrl+D ou fichier fini) : sinon on boucle a l'infini
+                throw ManagerException("Plus rien a lire au clavier, partie arretee");
 				std::cin.clear();
 				std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 				std::cout << "Entre un nombre : ";
