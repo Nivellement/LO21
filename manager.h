@@ -80,7 +80,7 @@ bool scoresFinauxCalcules = false; // les objectifs ne sont ajoutes qu'une fois
         // Etapes d'un tour, appelees par Qt (la console continue d'utiliser jouerTour)
         bool poserCarte(const Coup& c);         // false si le coup est interdit
         bool piocher(const ChoixPioche& choix); // false si cette source est vide
-        virtual void finirTour();               // fin de partie ? puis joueur suivant
+        virtual bool finirTour();               // fin de partie ? puis joueur suivant
         void terminerPartie() { calculerScoresFinaux(); }
 		size_t calculerScoreFin(const Joueur& j, bool avecObjectifSecret) const;
 		std::vector<const Joueur*> getGagnants() const;// plusieurs joueurs en cas d'egalite
@@ -126,6 +126,9 @@ bool scoresFinauxCalcules = false; // les objectifs ne sont ajoutes qu'une fois
 		void passerAuJoueurSuivant();// joueurCourant + 1 ; tour + 1 apres le dernier joueur
 		void majFinDePartie();// a appeler apres chaque tour de joueur ! : declenche la fin
 		bool piochesEpuisees() const;// pioches ressource ET dorure vides
+bool plusDeCartesAPrendre() const;// regle FR : pioches vides ET plus de carte visible -> declenche la fin
+bool peutPoser(const Joueur& j) const;// au moins une carte de la main a un emplacement
+bool tourComplet() const;// Qt : carte posee (si possible) et carte piochee (si possible)
 		virtual void afficherResultats() const;
 
 		void menuInformations(const Joueur& j) const;
@@ -158,7 +161,7 @@ public:
     void distribuer() override;// mise en place de Tybor + Manager::distribuer()
     void jouerTour() override;// tour du joueur puis tour de Tybor
     void jouerTourTybor();// tour de Tybor seul (Qt l'appelle apres le tour du joueur)
-    void finirTour() override;// en solo, Tybor joue apres le joueur
+    bool finirTour() override;// en solo, Tybor joue apres le joueur
     bool verifierFinPartie() const override;// le score de Tybor compte aussi
     const IA& getIA() const { return *ia; }
 bool joueurGagne() const;// regle solo : le joueur gagne s'il a strictement plus de points que Tybor
