@@ -61,6 +61,7 @@ namespace Codex {
     public:
         virtual ~IA() = default;
         virtual void initialiser(const std::vector<Couleur>& couleursDepart) = 0;
+        virtual std::size_t getNbCartesDepart() const = 0; // nombre de cartes Ressource a donner au depart
         virtual TourTybor jouerTour(const ColonneTybor& gauche, const ColonneTybor& droite) = 0;
         virtual std::size_t getScore() const = 0;
         virtual void afficher(std::ostream& f) const = 0;
