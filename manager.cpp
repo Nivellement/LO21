@@ -821,12 +821,11 @@ bool Manager::peutPoser(const Joueur& j) const {
     return false;
 }
 
-// Un tour est fini quand le joueur a pose une carte (sauf s'il ne peut rien poser)
-// et en a pioche une (sauf s'il n'y a plus rien a prendre)
 bool Manager::tourComplet() const {
     // Regle : poser une carte, puis en piocher une (sauf s'il n'y a plus rien a prendre)
     return cartePoseeCeTour && (cartePiocheeCeTour || plusDeCartesAPrendre());
-}bool Manager::finirTour() {
+}
+bool Manager::finirTour() {
     if (!tourComplet())
         return false;
     majFinDePartie();
