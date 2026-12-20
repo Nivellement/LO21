@@ -220,6 +220,19 @@ void CarteDorure::afficherVerso(std::ostream &f) const {
 }
 
 
+ bool CarteDorure::verifierRessourcesDispo(const vector<RessourceType>& res) const {
+    vector<size_t> coutCarte = transformeListeOccurences(ressourcesRequises);
+    vector<size_t> resDispo = transformeListeOccurences(res);
+
+    for (size_t i = 0; i < coutCarte.size(); i++) {
+        if (coutCarte[i] > resDispo[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+
 //Affichage cout << pour les cartes :
 
 ostream& Codex::operator<<(ostream& f, const CarteDepart& cd) {
