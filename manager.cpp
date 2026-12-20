@@ -1,4 +1,6 @@
 #include <iostream>
+#include <algorithm>
+#include <random>
 #include "manager.h"
 
 namespace Codex {
@@ -49,6 +51,10 @@ namespace Codex {
 
 	//Mise en place
 	void Manager::distribuer() {
+		// Regle : le premier joueur est tire au hasard (on melange l'ordre des joueurs)
+		static std::mt19937 generateur(std::random_device{}());
+		std::shuffle(nomsJoueurs.begin(), nomsJoueurs.end(), generateur);
+
 		initialiserCartesVisibles();
 		creerJoueurs();
 		distribuerMains();
@@ -127,19 +133,21 @@ namespace Codex {
 	void Manager::afficherPiocheRessourceEtCartesVisibles() const {
 		cout << "\n# ===================================== Pioche Ressource =====================================\n" ;
 		piocheRessource->afficher(cout);
-		cout << "\n";
-		cartesRessourceVisibles[0]->afficherRecto(cout);
-		cout << "\n";
-		cartesRessourceVisibles[1]->afficherRecto(cout);
+		// il peut rester 0, 1 ou 2 cartes visibles quand la pioche est vide
+		for (size_t k = 0; k < cartesRessourceVisibles.size(); k++) {
+			cout << "\n";
+			cartesRessourceVisibles[k]->afficherRecto(cout);
+		}
 	}
 
 	void Manager::afficherPiocheDorureEtCartesVisibles() const {
 		cout << "\n# ===================================== Pioche Dorure =====================================\n" ;
 		piocheDorure->afficher(cout);
-		cout << "\n";
-		cartesDorureVisibles[0]->afficherRecto(cout);
-		cout << "\n";
-		cartesDorureVisibles[1]->afficherVerso(cout);
+		// il peut rester 0, 1 ou 2 cartes visibles ; une carte visible se montre sur son recto
+		for (size_t k = 0; k < cartesDorureVisibles.size(); k++) {
+			cout << "\n";
+			cartesDorureVisibles[k]->afficherRecto(cout);
+		}
 	}
 
 	void Manager::afficherPioches() const {
@@ -191,6 +199,9 @@ static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
 	}
 
 	void Manager::calculerScoresFinaux() {
+		if (scoresFinauxCalcules)// deja fait : sinon les objectifs seraient comptes 2 fois
+			return;
+		scoresFinauxCalcules = true;
 		for (size_t k = 0; k < joueurs.size(); k++) {
 			const size_t scoreFinal = calculerScoreFin(*joueurs[k], true);
 			joueurs[k]->ajouterPoints(scoreFinal - joueurs[k]->getScore());
@@ -472,6 +483,8 @@ else return choixSourcePioche(*piocheDorure);		}
 
 	//Avancement de la partie
 	void Manager::passerAuJoueurSuivant() {
+		cartePoseeCeTour = false;
+		cartePiocheeCeTour = false;
 		joueurCourant++;
 		if (joueurCourant >= joueurs.size()) {
 			joueurCourant = 0;
@@ -757,12 +770,16 @@ void ManagerSolo::afficherResultats() const {
     std::cout << "\n===== Fin de partie =====\n"
               << j.getNom() << " : " << j.getScore() << " points (objectifs compris)\n"
               << "Tybor : " << ia->getScore() << " points\n";
-    if (j.getScore() > ia->getScore())
+    if (joueurGagne())
         std::cout << "Bravo, tu bats Tybor !\n";
     else if (j.getScore() < ia->getScore())
         std::cout << "Tybor gagne la partie.\n";
     else // regle solo : il faut PLUS de points que Tybor pour gagner
         std::cout << "Egalite : il faut plus de points que Tybor pour gagner, tu ne gagnes pas cette partie.\n";}
+bool ManagerSolo::joueurGagne() const {
+    return joueurs[0]->getScore() > ia->getScore();
+}
+
 bool ManagerSolo::verifierFinPartie() const {
     // Le score de Tybor est deja pris en compte dans jouerTourTybor() (finDeclenchee / dernierTour)
     return Manager::verifierFinPartie();
@@ -772,16 +789,19 @@ bool ManagerSolo::verifierFinPartie() const {
 
 bool Manager::poserCarte(const Coup& c) {
     Joueur& j = *joueurs[joueurCourant];
-    if (!coupValide(j, c))
+    if (cartePoseeCeTour || !coupValide(j, c))// une seule carte par tour
         return false;
     appliquerCoup(j, c);
+    cartePoseeCeTour = true;
     return true;
 }
 
 bool Manager::piocher(const ChoixPioche& choix) {
-    if (!sourceDisponible(choix))
+    // on pioche apres avoir pose, et une seule fois par tour
+    if (!cartePoseeCeTour || cartePiocheeCeTour || !sourceDisponible(choix))
         return false;
     joueurs[joueurCourant]->ajouterCarteMain(piocherCarte(choix));
+    cartePiocheeCeTour = true;
     return true;
 }
 
