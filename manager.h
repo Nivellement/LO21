@@ -100,7 +100,7 @@ namespace Codex {
 		void creerJoueurs();// par joueur : carte depart piochee, face choisie, Joueur cree
 		void distribuerMains();// 2 cartes ressource + 1 carte dorure par joueur
 		void initialiserCartesVisibles();// 2 ressource + 2 dorure face visible
-		ChoixPioche choixSourcePioche(const Pioche& pioche) const;
+		virtual ChoixPioche choixSourcePioche(const Pioche& pioche) const;
 		void affichageObjectifsCommuns(ostream& os) const;
 		int lireEntier(int min, int max) const;
 
@@ -123,7 +123,7 @@ namespace Codex {
 		void passerAuJoueurSuivant();// joueurCourant + 1 ; tour + 1 apres le dernier joueur
 		void majFinDePartie();// a appeler apres chaque tour de joueur ! : declenche la fin
 		bool piochesEpuisees() const;// pioches ressource ET dorure vides
-		void afficherResultats() const;
+		virtual afficherResultats() const;
 
 		void menuInformations(const Joueur& j) const;
 
@@ -139,15 +139,26 @@ namespace Codex {
 
 
 	class ManagerSolo : public Manager {
-	private:
-		IA* ia;// Tybor : cree et detruit par ManagerSolo (composition)
-	public:
-		explicit ManagerSolo(const std::string& nom);
-		~ManagerSolo() override;
-		//void distribuer() override;// Manager::distribuer() + mise en place de Tybor
-		//void jouerTour() override;
-		bool verifierFinPartie() const override;// le score de Tybor compte aussi
-	};
+private:
+    IA* ia;// Tybor : cree et detruit par ManagerSolo (composition)
+
+protected:
+    void mettreEnPlaceTybor();// cartes de depart de Tybor (couleurs differentes)
+    ColonneTybor creerColonne(size_t k) const;// cartes visibles de la colonne k (0 = gauche, 1 = droite)
+    bool correspondObjectif(const CarteDorure& d) const;// la Dorure correspond a un objectif commun ?
+    void appliquerMouvementTybor(MouvementTybor m, size_t k);// retire la carte choisie par Tybor
+    void afficherResultats() const override;// le joueur contre Tybor
+
+public:
+    explicit ManagerSolo(const std::string& nom, Difficulte d = Difficulte::Normal);
+    ~ManagerSolo() override;
+    void distribuer() override;// mise en place de Tybor + Manager::distribuer()
+    void jouerTour() override;// tour du joueur puis tour de Tybor
+    void jouerTourTybor();// tour de Tybor seul (Qt l'appelle apres le tour du joueur)
+    void finirTour() override;// en solo, Tybor joue apres le joueur
+    bool verifierFinPartie() const override;// le score de Tybor compte aussi
+    const IA& getIA() const { return *ia; }
+};
 
 }
 
