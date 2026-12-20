@@ -43,7 +43,7 @@ protected:
     vector< const Codex::Carte*> cartes;
 
     //Constructeur dans protected pour ne pas permettre d'etre instancie par n'importe qui
-    explicit Pioche(const vector<const Codex::Carte*>& c) : cartes(c) {} //J'utilise vector car il  nous permet de convertir CarteFille vers Carte
+    explicit Pioche(const vector<const Codex::Carte*>& c) : cartes(c) { melanger(); } //J'utilise vector car il  nous permet de convertir CarteFille vers Carte
     //mais puisque ce sont des pointeurs on garde bien les informations propres a la classe fille
 public:
     
@@ -51,6 +51,7 @@ public:
     virtual ~Pioche() = default;
     bool estVide() const { return cartes.empty(); } //non virtual car identique pour chaque class fille
     virtual const Codex::Carte& piocher();
+void melanger(); // ordre aleatoire, appele a la creation de la pioche
     void remettreAuFond(const Carte* c); //On ne souhaite pas que le pointeur de carte change d'adresse
     void afficher(ostream& f) const;
 };
