@@ -59,85 +59,84 @@ Jeu::Jeu() {
     //Cration des Coins :
     //
     // Raccourcis pour les conditions de scoring sur les cartes dorure et les cartes objectif
-    const ConditionScoreDirect pts3 = ConditionScoreDirect(3);
-    const ConditionScoreDirect pts5 = ConditionScoreDirect(5);
-    const ConditionScoreRessource ComptePlumes = ConditionScoreRessource(1, {PLUME});
-    const ConditionScoreRessource CompteEncriers = ConditionScoreRessource(1, {ENCRIER});
-    const ConditionScoreRessource CompteManuscrits = ConditionScoreRessource(1, {MANUSCRIT});
-    const ConditionScore& RCartes = ConditionScoreRecouvrement();
+    // static : ces conditions doivent vivre jusqu'a la fin du programme (les cartes gardent une reference dessus)
+    static const ConditionScoreDirect pts3(3);
+    static const ConditionScoreDirect pts5(5);
+    static const ConditionScoreRessource ComptePlumes(1, {PLUME});
+    static const ConditionScoreRessource CompteEncriers(1, {ENCRIER});
+    static const ConditionScoreRessource CompteManuscrits(1, {MANUSCRIT});
+    static const ConditionScoreRecouvrement RCartes;
 
-    // Cartes objectif à finaliser
-    const ConditionScoreRessource paireManuscrits = ConditionScoreRessource(2, {MANUSCRIT});
-
-    const ConditionScoreMotif condition_score_motif0(2,                                   // pts
+    // Cartes objectif (decalages entre centres de cartes : diagonale = (2, 2), l'une sous l'autre = (4, 0))
+    static const ConditionScoreMotif condition_score_motif0(2,                                   // pts
     {{2, -2}, {4, -4}},            // indices du motif : vector<array<size_t,2>>
-    {Couleur::Rouge, Couleur::Rouge}      // couleurs : vector<Couleur>
-    );
-
-    const ConditionScoreMotif condition_score_motif1(2,                                   // pts
-    {{2, 2}, {4, 4}},            // indices du motif : vector<array<size_t,2>>
     {Couleur::Rouge, Couleur::Rouge, Couleur::Rouge}      // couleurs : vector<Couleur>
     );
 
-    const ConditionScoreMotif condition_score_motif2(2,                                   // pts
+    static const ConditionScoreMotif condition_score_motif1(2,                                   // pts
+    {{2, 2}, {4, 4}},            // indices du motif : vector<array<size_t,2>>
+    {Couleur::Vert, Couleur::Vert, Couleur::Vert}      // couleurs : vector<Couleur>
+    );
+
+    static const ConditionScoreMotif condition_score_motif2(2,                                   // pts
     {{2, -2}, {4, -4}},            // indices du motif : vector<array<size_t,2>>
     {Couleur::Bleu, Couleur::Bleu, Couleur::Bleu}      // couleurs : vector<Couleur>
     );
 
-    const ConditionScoreMotif condition_score_motif3(2,                                   // pts
+    static const ConditionScoreMotif condition_score_motif3(2,                                   // pts
     {{2, 2}, {4, 4}},            // indices du motif : vector<array<size_t,2>>
     {Couleur::Violet, Couleur::Violet, Couleur::Violet}      // couleurs : vector<Couleur>
     );
 
-    const ConditionScoreMotif condition_score_motif4(3,                                   // pts
-    {{3, 0}, {5, -2}},            // indices du motif : vector<array<size_t,2>>
+    static const ConditionScoreMotif condition_score_motif4(3,                                   // pts
+    {{4, 0}, {6, -2}},            // indices du motif : vector<array<size_t,2>>
+    {Couleur::Vert, Couleur::Vert, Couleur::Violet}      // couleurs : vector<Couleur>
+    );
+
+    static const ConditionScoreMotif condition_score_motif5(3,                                   // pts
+    {{4, 0}, {6, 2}},            // indices du motif : vector<array<size_t,2>>
     {Couleur::Rouge, Couleur::Rouge, Couleur::Vert}      // couleurs : vector<Couleur>
     );
 
-    const ConditionScoreMotif condition_score_motif5(3,                                   // pts
-    {{3, 0}, {5, 2}},            // indices du motif : vector<array<size_t,2>>
-    {Couleur::Rouge, Couleur::Rouge, Couleur::Vert}      // couleurs : vector<Couleur>
-    );
-
-    const ConditionScoreMotif condition_score_motif6(3,                                   // pts
-    {{2, -2}, {5, -2}},            // indices du motif : vector<array<size_t,2>>
+    static const ConditionScoreMotif condition_score_motif6(3,                                   // pts
+    {{2, -2}, {6, -2}},            // indices du motif : vector<array<size_t,2>>
     {Couleur::Rouge, Couleur::Bleu, Couleur::Bleu}      // couleurs : vector<Couleur>
     );
 
-    const ConditionScoreMotif condition_score_motif7(3,                                   // pts
-    {{2, 2}, {5, 2}},            // indices du motif : vector<array<size_t,2>>
+    static const ConditionScoreMotif condition_score_motif7(3,                                   // pts
+    {{2, 2}, {6, 2}},            // indices du motif : vector<array<size_t,2>>
     {Couleur::Bleu, Couleur::Violet, Couleur::Violet}      // couleurs : vector<Couleur>
     );
 
-    const ConditionScoreRessource condition_score_motif8(2,                                   // pts
+    static const ConditionScoreRessource condition_score_motif8(2,                                   // pts
         {RessourceType::Ch, RessourceType::Ch, RessourceType::Ch}
     );
 
-    const ConditionScoreRessource condition_score_motif9(2,                                   // pts
+    static const ConditionScoreRessource condition_score_motif9(2,                                   // pts
         {RessourceType::Feuille, RessourceType::Feuille, RessourceType::Feuille}
     );
 
-    const ConditionScoreRessource condition_score_motif10(2,                                   // pts
+    static const ConditionScoreRessource condition_score_motif10(2,                                   // pts
         {RessourceType::Loup, RessourceType::Loup, RessourceType::Loup}
     );
 
-    const ConditionScoreRessource condition_score_motif11(2,                                   // pts
+    static const ConditionScoreRessource condition_score_motif11(2,                                   // pts
         {RessourceType::Insecte, RessourceType::Insecte, RessourceType::Insecte}
     );
 
-    const ConditionScoreRessource condition_score_motif12(3,                                   // pts
+    static const ConditionScoreRessource condition_score_motif12(3,                                   // pts
         {RessourceType::Plume, RessourceType::Encrier, RessourceType::Manuscrit}
     );
 
-    const ConditionScoreRessource condition_score_motif13(2,                                   // pts
+    static const ConditionScoreRessource condition_score_motif13(2,                                   // pts
         {RessourceType::Manuscrit, RessourceType::Manuscrit}
     );
 
-    const ConditionScoreRessource condition_score_motif14(2,                                   // pts
+    static const ConditionScoreRessource condition_score_motif14(2,                                   // pts
         {RessourceType::Encrier, RessourceType::Encrier}
     );
 
-    const ConditionScoreRessource condition_score_motif15(2,                                   // pts
+    static const ConditionScoreRessource condition_score_motif15(2,                                   // pts
         {RessourceType::Plume, RessourceType::Plume}
     );
     // CARTES RESSOURCES
@@ -274,67 +273,24 @@ Jeu::Jeu() {
 
 
 vector<const CarteRessource*> Jeu::getCartesRessource() const {
-    vector<const CarteRessource*> vCartesRessources;
-    size_t i = 0;
-    while (i < 40 && cartesRessource[i] != nullptr) { //Je prefere mettre le != nullptr au cas ou mais normalement il est inutile
-        vCartesRessources.push_back(cartesRessource[i]);
-        i++;
-    }
-
-    return vCartesRessources;
+    return vector<const CarteRessource*>(cartesRessource, cartesRessource + getNbCartesRessource());
 }
+
 vector<const CarteDorure*> Jeu::getCartesDorure() const {
-    vector<const CarteDorure*> vCartesDorures;
-    size_t i = 0;
-    while (i < 40 && cartesDorure[i] != nullptr) { //Je prefere mettre le != nullptr au cas ou mais normalement il est inutile
-        vCartesDorures.push_back(cartesDorure[i]);
-        i++;
-    }
-
-    return vCartesDorures;
+    return vector<const CarteDorure*>(cartesDorure, cartesDorure + getNbCartesDorure());
 }
-vector<const CarteDepart*> Jeu::getCartesDepart() const {
-    vector<const CarteDepart*> vCartesDeparts;
-    size_t i = 0;
-    while (i < 6 && cartesDorure[i] != nullptr) { //Je prefere mettre le != nullptr au cas ou mais normalement il est inutile
-        vCartesDeparts.push_back(cartesDepart[i]);
-        i++;
-    }
 
-    return vCartesDeparts;
+vector<const CarteDepart*> Jeu::getCartesDepart() const {
+    return vector<const CarteDepart*>(cartesDepart, cartesDepart + getNbCartesDepart());
 }
 
 vector<const CarteObjectif*> Jeu::getCartesObjectif() const {
-    vector<const CarteObjectif*> vCartesObjectifs;
-    size_t i = 0;
-    while (i < 16 && cartesDorure[i] != nullptr) { //Je prefere mettre le != nullptr au cas ou mais normalement il est inutile
-        vCartesObjectifs.push_back(cartesObjectif[i]);
-        i++;
-    }
-
-    return vCartesObjectifs;
+    return vector<const CarteObjectif*>(cartesObjectif, cartesObjectif + getNbCartesObjectif());
 }
 
 Jeu::~Jeu() {
-    size_t i = 0;
-
-    while (i < 40 && cartesRessource[i] != nullptr) {
-        delete cartesRessource[i];
-        i++;
-    }
-
-    i = 0;
-    while (i < 40 && cartesDorure[i] != nullptr) {
-        delete cartesDorure[i];
-    }
-
-    i = 0;
-    while (i < 6 && cartesDepart[i] != nullptr) {
-        delete cartesDepart[i];
-    }
-
-    i = 0;
-    while (i < 16 && cartesObjectif[i] != nullptr) {
-        delete cartesObjectif[i];
-    }
+    for (size_t k = 0; k < getNbCartesRessource(); k++) delete cartesRessource[k];
+    for (size_t k = 0; k < getNbCartesDorure(); k++) delete cartesDorure[k];
+    for (size_t k = 0; k < getNbCartesDepart(); k++) delete cartesDepart[k];
+    for (size_t k = 0; k < getNbCartesObjectif(); k++) delete cartesObjectif[k];
 }
