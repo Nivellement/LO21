@@ -39,81 +39,39 @@ std::size_t ConditionScoreRecouvrement::calculerPoints(const Plateau& plateau) c
     return  coeff_points * plateau.getNbCoinsRecouverts();
 }
 
-bool ConditionScoreMotif::verifConditionMotif(const Plateau& plateau, const size_t& i, const size_t& j) const
-{
-    // On verifie d'abord que on va pas essayer d'acceder a des indices out of range :
+bool ConditionScoreMotif::motifPresent(const vector<vector<const Coin*>>& mat, size_t i, size_t j, vector<vector<bool>>& utilisee) const {
+    // 1ere carte du motif : un centre de carte (Milieu) de la bonne couleur, pas encore utilise
+    const Milieu* centre = dynamic_cast<const Milieu*>(mat[i][j]);
+    if (centre == nullptr || centre->getCouleur() != couleurs[0] || utilisee[i][j])
+        return false;
 
-    if ((plateau.getMatrice()[i][j])->getCouleur() != couleurs[0]) return false;
-
-    size_t index = 1;
-    for (auto& coord : indicesMotif) {
-        if (coord[0] > plateau.getNbLignes() || coord[1] > plateau.getNbColonnes()) {
+    // Les autres cartes : on verifie qu'on reste dans la matrice (les decalages peuvent etre negatifs)
+    for (size_t k = 0; k < indicesMotif.size(); k++) {
+        const int li = static_cast<int>(i) + indicesMotif[k][0];
+        const int co = static_cast<int>(j) + indicesMotif[k][1];
+        if (li < 0 || co < 0 || li >= static_cast<int>(mat.size()) || co >= static_cast<int>(mat[li].size()))
             return false;
-        }
-        else if ((plateau.getMatrice()[i + coord[0]][j + coord[1]])->getCouleur() == couleurs[index]) {
-            index += 1;
-        }
-        else return false;
+        const Milieu* autre = dynamic_cast<const Milieu*>(mat[li][co]);
+        if (autre == nullptr || autre->getCouleur() != couleurs[k + 1] || utilisee[li][co])
+            return false;
     }
 
+    // Le motif est la : ses cartes ne pourront plus servir pour cet objectif
+    utilisee[i][j] = true;
+    for (size_t k = 0; k < indicesMotif.size(); k++)
+        utilisee[i + indicesMotif[k][0]][j + indicesMotif[k][1]] = true;
     return true;
 }
 
-// Cette methode va nous permettre d'eviter que l'on compte des motifs en trop
-// Exemple : avoir une diag de 3 cartes de couleur bleu -> si c'est pas verifier si on une suite de 4 cartes en diag de la bonne couleur
-// la condition sera verifie 2 fois au lieu de 1 fois (car dans ces 4 cartes en diag on peut trouver deux fois le motif)
-// il faut donc faire attention a bien verifier que une carte ne soit pas considerer dans deux motifs
-// On va donc faire une matrice pour savoir combien de fois une carte est implique dans des motifs. Seuls celles qui apparaissent une fois dans
-// le motif sera considere pour le comptage de points
-vector<vector<size_t>> ConditionScoreMotif::matriceOccCarteDansMotif(const Plateau& plateau) const
-{
-    //On cree la matrice de meme taille que le plateau (avec des 0 partout)
-    vector<vector<size_t>> matriceOcc;
-    for (size_t i = 0; i < plateau.getNbLignes(); i++) {
-        matriceOcc.push_back(vector<size_t>());          // crée la ligne i
-        for (size_t j = 0; j < plateau.getNbColonnes(); j++) {
-            matriceOcc[i].push_back(0);
-        }
-    }
-
-    //On parcours le plateau et on incremente les coordonnees qui font partie d'un motif
-    for (size_t i = 0; i < plateau.getNbLignes(); i++) {
-        for (size_t j = 0; j < plateau.getNbColonnes(); j++) {
-            //Puisque toutes les cartes possedent des CoinHG on va se baser sur eux (choix arbitraire)
-            if (dynamic_cast<const CoinHG*>(plateau.getMatrice()[i][j]) && verifConditionMotif(plateau, i, j)) {
-                matriceOcc[i][j] += 1;
-
-                for (auto& coord : indicesMotif) {
-                    matriceOcc[ i + coord[0] ][j + coord[1] ] += 1;
-                }
-            }
-        }
-
-    }
-
-    return matriceOcc;
-
-}
-
-
 std::size_t ConditionScoreMotif::calculerPoints(const Plateau& plateau) const {
-    size_t nbPointsGagne = 0;
-    vector<vector<size_t>> matriceOcc = matriceOccCarteDansMotif(plateau);
+    const vector<vector<const Coin*>> mat = plateau.getMatrice();
+    vector<vector<bool>> utilisee(mat.size(), vector<bool>(mat.empty() ? 0 : mat[0].size(), false));
 
-    for (vector<size_t>& occurences : matriceOcc) {
-        for (size_t& occurence : occurences) {
-            if (occurence == 1) {
-                nbPointsGagne += coeff_points;
-            }
-        }
-    }
+    size_t nbMotifs = 0;
+    for (size_t i = 0; i < mat.size(); i++)
+        for (size_t j = 0; j < mat[i].size(); j++)
+            if (motifPresent(mat, i, j, utilisee))
+                nbMotifs++;
 
-    return nbPointsGagne;
+    return coeff_points * nbMotifs; // coeff_points par motif complet
 }
-
-
-
-
-
-
-
