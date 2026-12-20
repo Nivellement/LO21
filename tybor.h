@@ -17,7 +17,6 @@ namespace Codex {
 
         static const std::size_t SCORE_DEPART_DIFFICILE = 4;
 
-        std::size_t getNbCartesDepart() const;
         bool aLesRessources(const std::vector<RessourceType>& ressourcesExigees) const;
         MouvementTybor choisirMouvement(const ColonneTybor& c) const;
         void appliquerMouvement(const ColonneTybor& c, MouvementTybor m);
@@ -26,6 +25,7 @@ namespace Codex {
         explicit Tybor(Difficulte d = Difficulte::Normal);
 
         void initialiser(const std::vector<Couleur>& couleursDepart) override;
+        std::size_t getNbCartesDepart() const override;
         TourTybor jouerTour(const ColonneTybor& gauche, const ColonneTybor& droite) override;
 
         std::size_t getScore() const override { return score; }
