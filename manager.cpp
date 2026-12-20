@@ -505,6 +505,12 @@ else return choixSourcePioche(*piocheDorure);		}
 			finDeclenchee = true;
 			dernierTour = tour + 1;// on finit le tour en cours, puis on joue encore 1 tour
 		}
+		// Cas tres rare : un joueur qui ne peut rien poser ne pioche pas, donc il reste bloque.
+// Si tous les joueurs sont bloques, plus personne ne peut jouer : on finit le tour en cours et la partie s'arrete
+else if (!peutPoser(*joueurs[joueurCourant]) && tousBloques()) {
+    finDeclenchee = true;
+    dernierTour = tour;
+}
 	}
 // Regle (livret francais) : la fin est declenchee "s'il n'y a plus de cartes a prendre sur la table",
 // donc pioches vides ET plus aucune carte visible
@@ -821,7 +827,13 @@ bool Manager::peutPoser(const Joueur& j) const {
                 return true;
     return false;
 }
-
+bool Manager::tousBloques() const {
+    for (size_t k = 0; k < joueurs.size(); k++) {
+        if (peutPoser(*joueurs[k]))
+            return false;
+    }
+    return true;
+}
 // Un tour est fini quand le joueur a pose une carte (sauf s'il ne peut rien poser)
 // et en a pioche une (sauf s'il n'y a plus rien a prendre)
 bool Manager::tourComplet() const {
