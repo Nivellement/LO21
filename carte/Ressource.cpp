@@ -15,26 +15,18 @@ char symbole(const RessourceType& ressource) {
 
 // Obtenir l'indice d'une ressource dans la liste d'occurrences
 size_t getIndiceRessource(const RessourceType res) {
+    // Meme ordre que Plateau::ressourceDisponible
     switch (res) {
-        case RessourceType::Feuille:
-            return 0;
-        case RessourceType::Ch:
-            return 1;
-        case RessourceType::Insecte:
-            return 2;
-        case RessourceType::Loup:
-            return 3;
-        case RessourceType::Encrier:
-            return 4;
-        case RessourceType::Plume:
-            return 5;
-        case RessourceType::Manuscrit:
-            return 6;
-        default:
-            return 7;
+        case RessourceType::Ch:        return 0;
+        case RessourceType::Insecte:   return 1;
+        case RessourceType::Loup:      return 2;
+        case RessourceType::Feuille:   return 3;
+        case RessourceType::Manuscrit: return 4;
+        case RessourceType::Encrier:   return 5;
+        case RessourceType::Plume:     return 6;
+        default:                       return 7; // Vide ou NaN : pas une ressource
     }
 }
-
 // Renvoyer une liste d'occurrences à partir d'une liste de ressources
 std::vector<size_t> transformeListeOccurences(const std::vector<RessourceType>& res) {
     std::vector<size_t> liste_occurences = {0, 0, 0, 0, 0, 0, 0};
