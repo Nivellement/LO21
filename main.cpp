@@ -13,27 +13,6 @@ void afficherTitre() {
         \/            \/    \/      \/            \/     \/                       \/             \/
 )" << std::endl;
 }
-cout << "Mode de jeu (0 = solo contre Tybor, 1 = multijoueur) : ";
-int mode;
-cin >> mode;
-if (mode == 0) {
-    string nomSolo;
-    cout << "Entrer ton nom : ";
-    cin >> nomSolo;
-    cout << "Difficulte (0 = facile, 1 = normal, 2 = difficile) : ";
-    int niveau;
-    cin >> niveau;
-    Difficulte d = Difficulte::Normal;
-    if (niveau == 0)
-        d = Difficulte::Facile;
-    else if (niveau == 2)
-        d = Difficulte::Difficile;
-
-    ManagerSolo manager_solo(nomSolo, d);
-    manager_solo.jouerPartie();
-    return 0;
-}
-
 int main()
 {
     /*
@@ -116,6 +95,28 @@ int main()
 
 
     afficherTitre();
+
+    cout << "Mode de jeu (0 = solo contre Tybor, 1 = multijoueur) : ";
+    int mode;
+    cin >> mode;
+    if (mode == 0) {
+        string nomSolo;
+        cout << "Entrer ton nom : ";
+        cin >> nomSolo;
+        cout << "Difficulte (0 = facile, 1 = normal, 2 = difficile) : ";
+        int niveau;
+        cin >> niveau;
+        Difficulte d = Difficulte::Normal;
+        if (niveau == 0)
+            d = Difficulte::Facile;
+        else if (niveau == 2)
+            d = Difficulte::Difficile;
+
+        ManagerSolo manager_solo(nomSolo, d);
+        manager_solo.jouerPartie();
+        return 0;
+    }
+
     size_t i = 0;
     bool fin = false;
     vector<string> noms;
