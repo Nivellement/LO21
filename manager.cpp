@@ -78,22 +78,13 @@ namespace Codex {
 		cout <<  "┌─────────────────────────────────────────────┐ \n";
 		cout <<  "│           Constitution des mains            │ \n";
 		cout <<  "└─────────────────────────────────────────────┘ \n\n";
-		for (size_t k = 0; k < joueurs.size(); k++) {
-
-			cout << "### Initialisation de la main du joueur " << joueurs[k]->getNom() << "###\n";
-			cout << "Choix de la premiere carte ressource : ";
-			ChoixPioche sourcePioche1 = choixSourcePioche(*piocheRessource); //sourcePioche contient le choix du joueur (quel carte exactement il veut piocher dans la piocheRessource)
-			joueurs[k]->ajouterCarteMain(piocherCarte(sourcePioche1));
-
-			cout << "\nChoix de la seconde carte ressource : ";
-			ChoixPioche sourcePioche2 = choixSourcePioche(*piocheRessource); //sourcePioche contient le choix du joueur (quel carte exactement il veut piocher dans la piocheRessource)
-			joueurs[k]->ajouterCarteMain(piocherCarte(sourcePioche2));
-
-			cout << "\nChoix de la carte dorure : ";
-			ChoixPioche sourcePioche3 = choixSourcePioche(*piocheDorure); //sourcePioche contient le choix du joueur (quel carte exactement il veut piocher dans la piocheRessource)
-			joueurs[k]->ajouterCarteMain(piocherCarte(sourcePioche3));
-		}
-	}
+		    for (size_t k = 0; k < joueurs.size(); k++) {
+        joueurs[k]->ajouterCarteMain(piocheRessource->piocher());
+        joueurs[k]->ajouterCarteMain(piocheRessource->piocher());
+        joueurs[k]->ajouterCarteMain(piocheDorure->piocher());
+    }
+}
+	
 
 	void Manager::initialiserCartesVisibles() {
 		for (int k = 0; k < 2; k++) {
@@ -206,18 +197,28 @@ static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
 		}
 	}
 
-	std::vector<const Joueur*> Manager::getGagnants() const {
-		size_t max = 0;
-		for (size_t k = 0; k < joueurs.size(); k++)
-			if (joueurs[k]->getScore() > max)
-				max = joueurs[k]->getScore();
+	// Le plus de points gagne. En cas d'egalite : celui qui a le plus de points d'objectifs.
+// Si c'est encore egal, la victoire est partagee (plusieurs gagnants).
+std::vector<const Joueur*> Manager::getGagnants() const {
+    // points des objectifs (2 communs + secret) = score de fin - score sur la piste
+    auto pointsObjectifs = [this](const Joueur& j) { return calculerScoreFin(j, true) - j.getScore(); };
 
-		std::vector<const Joueur*> gagnants;
-		for (size_t k = 0; k < joueurs.size(); k++)
-			if (joueurs[k]->getScore() == max)
-				gagnants.push_back(joueurs[k]);
-		return gagnants;
-	}
+    size_t max = 0;
+    for (size_t k = 0; k < joueurs.size(); k++)
+        if (joueurs[k]->getScore() > max)
+            max = joueurs[k]->getScore();
+
+    size_t maxObjectifs = 0;
+    for (size_t k = 0; k < joueurs.size(); k++)
+        if (joueurs[k]->getScore() == max && pointsObjectifs(*joueurs[k]) > maxObjectifs)
+            maxObjectifs = pointsObjectifs(*joueurs[k]);
+
+    std::vector<const Joueur*> gagnants;
+    for (size_t k = 0; k < joueurs.size(); k++)
+        if (joueurs[k]->getScore() == max && pointsObjectifs(*joueurs[k]) == maxObjectifs)
+            gagnants.push_back(joueurs[k]);
+    return gagnants;
+}
 
 
 	//Tour d'un joueur
@@ -261,15 +262,7 @@ static size_t pointsObjectif(const CarteObjectif& o, const Plateau& p) {
 			return false;// position hors du plateau
 		}
 
-		// Cout de pose est seulement pour une carte dorure posee sur son recto
-		const CarteDorure* dorure = dynamic_cast<const CarteDorure*>(&carte);
-		//if (dorure != nullptr && c.face == Face::Recto && !dorure->coutPossible(j.getPlateau()))
-		////CETTE VERIF DOIT ETRE FAIT EN INTERNE (coutPossible)
-		///NORMALEMENT CHOIXCOUP() DOIT PERMETTRE DE FAIRE QUE DES COUPS CORRECTES
-		//IL FAUT DONC QUE LES VERIFS POUR LA PROPOSITION DES <I, J> SOIENT CORRECTES ET VERIFIES LES CONDITIONS DE LA CARTE DORURE
-		if (dorure != nullptr && c.face == Face::Recto)
-			return false;
-
+		// Le cout d'une Dorure posee au recto est deja verifie dans Plateau::peutAjouterCarte
 		return true;
 	}
 
@@ -768,9 +761,8 @@ void ManagerSolo::afficherResultats() const {
         std::cout << "Bravo, tu bats Tybor !\n";
     else if (j.getScore() < ia->getScore())
         std::cout << "Tybor gagne la partie.\n";
-    else
-        std::cout << "Egalite avec Tybor.\n";
-}
+    else // regle solo : il faut PLUS de points que Tybor pour gagner
+        std::cout << "Egalite : il faut plus de points que Tybor pour gagner, tu ne gagnes pas cette partie.\n";}
 bool ManagerSolo::verifierFinPartie() const {
     // Le score de Tybor est deja pris en compte dans jouerTourTybor() (finDeclenchee / dernierTour)
     return Manager::verifierFinPartie();
