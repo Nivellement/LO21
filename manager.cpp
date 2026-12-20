@@ -838,13 +838,14 @@ bool Manager::tousBloques() const {
 // et en a pioche une (sauf s'il n'y a plus rien a prendre)
 bool Manager::tourComplet() const {
     // Cas tres rare : aucune carte de la main ne peut etre posee -> le joueur passe son tour sans piocher
-    if (!cartePoseeCeTour)
+    if (!cartePoseeCeTour) {
         return !peutPoser(*joueurs[joueurCourant]);
-	if (!cartePiocheeCeTour && !plusDeCartesAPrendre())
+    }
+    if (!cartePiocheeCeTour && !plusDeCartesAPrendre()) {
         return false;
+    }
     return true;
 }
-
 bool Manager::finirTour() {
     if (!tourComplet())
         return false;
