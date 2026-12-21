@@ -72,8 +72,6 @@ Nous avons découpé le code en cinq parties, qui reprennent à peu près les mo
 - **l’IA** : la classe commune à toutes les IA, et Tybor ;
 - **le Manager** : il gère la partie, de la mise en place jusqu’au gagnant.
 
-*Diagram: Le Manager est le seul lien entre l’interface et le jeu (Figure 1 · architecture en 5 parties)*
-
 L’interface ne passe que par le Manager. Tybor, lui, ne touche jamais aux cartes : le Manager lui envoie seulement les informations dont il a besoin pour décider.
 
 ### 3.2 Les cartes
@@ -91,7 +89,8 @@ Pour les points, nous avions un vrai problème : les Dorures et les objectifs ra
 
 Une Dorure ou un objectif garde juste un pointeur vers sa condition et lui demande ses points. Grâce au polymorphisme, c’est la bonne version de `calculerPoints` qui est appelée. C’est le design pattern Stratégie vu en cours.
 
-*Diagram: Dorures et objectifs comptent leurs points avec la même classe (Figure 2 · hiérarchie des cartes et des conditions de score)*
+<p align="center"><img src="images/figure1-cartes-conditions.png" width="700" alt="Hiérarchie des cartes et des conditions de score"></p>
+<p align="center"><em>Figure 1 – Hiérarchie des cartes et des conditions de score</em></p>
 
 Toutes les cartes sont créées une seule fois dans la classe `Jeu`, qui les détruit à la fin (composition). Les pioches, les mains et les plateaux ne contiennent que des pointeurs vers ces cartes. Nous avons interdit la copie des cartes (`= delete`), parce qu’une carte alloue ses coins avec `new` : une copie aurait fini par libérer deux fois les mêmes coins.
 
@@ -127,7 +126,8 @@ Tybor ne manipule jamais les vraies cartes. À chaque tour, `ManagerSolo` lui pr
 
 Avec ce découpage, nous avons pu coder et tester Tybor tout seul, avant que le reste du jeu soit prêt (compte rendu 3). Et on pourrait remplacer Tybor par une autre IA sans toucher aux cartes ni au plateau.
 
-*Diagram: En solo, ManagerSolo fait le lien entre Tybor et les vraies cartes (Figure 3 · Manager, modes de jeu et IA)*
+<p align="center"><img src="images/figure2-manager-ia.png" width="700" alt="Manager, modes de jeu et IA"></p>
+<p align="center"><em>Figure 2 – Manager, modes de jeu et IA (italique : classe abstraite, triangle : héritage, flèche : association)</em></p>
 
 ### 3.7 Quelques choix d’implémentation
 
@@ -179,7 +179,8 @@ Le sujet cite un article de ludikbazar qui imagine une extension marine pour Cod
 
 **Le plateau marin et la zone profonde.** Les règles de pose sont les mêmes que sur le plateau normal : on peut réutiliser `Plateau` et en donner un deuxième à chaque joueur. Il faut juste ajouter dans `Coup` (la structure qui décrit un coup) le plateau visé. Pour la zone profonde, on crée `PlateauMarin`, fille de `Plateau`, qui ajoute ses propres conditions de pose. Pour ça, il faut d’abord rendre virtuelle la méthode `peutAjouterCarte` du plateau.
 
-*Diagram: L’extension marine s’ajoute surtout par des classes filles (Figure 4 · classes à créer pour l'extension marine)*
+<p align="center"><img src="images/figure3-extension-marine.png" width="700" alt="Classes à créer pour l'extension marine"></p>
+<p align="center"><em>Figure 3 – Classes à créer pour l'extension marine (en couleur : classes à créer)</em></p>
 
 Le schéma montre qu’on ajoute surtout des classes filles de classes qui existent déjà. Les nouvelles ressources n’y apparaissent pas, puisque ce sont seulement de nouvelles valeurs de l’énumération.
 
