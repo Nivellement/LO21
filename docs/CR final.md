@@ -98,7 +98,7 @@ Une Dorure ou un objectif garde juste un pointeur vers sa condition et lui deman
 <p align="center"><img src="figure1-cartes-conditions.png" width="700" alt="Hiérarchie des cartes et des conditions de score"></p>
 <p align="center"><em>Figure 1 – Hiérarchie des cartes et des conditions de score</em></p>
 
-Toutes les cartes sont créées une seule fois dans la classe `Jeu`, qui les détruit à la fin (composition). Les pioches, les mains et les plateaux ne contiennent que des pointeurs vers ces cartes. Nous avons interdit la copie des cartes (`= delete`), parce qu’une carte alloue ses coins avec `new` : une copie aurait fini par libérer deux fois les mêmes coins.
+Toutes les cartes sont créées une seule fois dans la classe `Jeu`, qui les détruit à la fin (composition). Les pioches et les mains ne contiennent que des pointeurs vers ces cartes, et le plateau des pointeurs vers leurs coins (`const Coin*`). Nous avons interdit la copie des cartes (`= delete`), parce qu’une carte alloue ses coins avec `new` : une copie aurait fini par libérer deux fois les mêmes coins.
 
 **Comment chaque condition calcule ses points.**
 
@@ -142,8 +142,7 @@ Une partie suit toujours les mêmes étapes : la mise en place, les tours jusqu�
 
 Tous les choix du joueur (face de la carte de départ, objectif secret, coup, pioche) passent par des méthodes virtuelles comme `choisirCoup` ou `choisirPioche`. Par défaut, elles lisent au clavier. Pour Qt, ou pour nos tests, il suffit de les redéfinir dans une classe fille, sans toucher aux règles.
 
-Avec Qt, nous avons eu un problème : une fenêtre ne peut pas rester bloquée à attendre une saisie au clavier. Nous avons donc découpé un tour en petites étapes que l’interface appelle une par une : `poserCarte`, `piocher`, `finirTour`, puis `terminerPartie` à la fin. Chaque méthode renvoie `false` si l’action est interdite : coup impossible, pioche vide, pioche avant d’avoir posé, deuxième pose dans le même tour, ou tour pas terminé. Les règles restent donc dans le Manager, et l’interface n’a qu’à afficher un message. En solo, `finirTour` fait aussi jouer Tybor.
-
+Avec Qt, nous avons eu un problème : une fenêtre ne peut pas rester bloquée à attendre une saisie au clavier. Nous avons donc découpé un tour en petites étapes que l’interface appelle une par une : `poserCarte`, `piocher`, `finirTour`, puis `terminerPartie` à la fin. Les trois premières renvoient `false` si l’action est interdite : coup impossible, pioche vide, pioche avant d’avoir posé, deuxième pose dans le même tour, ou tour pas terminé. `terminerPartie` ne renvoie rien : elle calcule les scores finaux, une seule fois même si on l’appelle plusieurs fois. Les règles restent donc dans le Manager, et l’interface n’a qu’à afficher un message. En solo, `finirTour` fait aussi jouer Tybor.
 
 **Une partie en console, étape par étape :**
 
@@ -153,7 +152,6 @@ Avec Qt, nous avons eu un problème : une fenêtre ne peut pas rester bloquée �
 4. Après le tour, `majFinDePartie` regarde si le joueur a atteint 20 points ou s’il n’y a plus de cartes à prendre. Si c’est le cas, la fin est déclenchée et on note le dernier tour à jouer : le tour en cours plus un.
 5. `passerAuJoueurSuivant` passe au joueur suivant, et augmente le numéro du tour quand on revient au premier joueur. La partie s’arrête quand on dépasse le dernier tour : tout le monde a donc joué le même nombre de tours.
 6. À la fin, `calculerScoresFinaux` ajoute les points des objectifs (une seule fois, même si la méthode est rappelée), puis `getGagnants` cherche le meilleur score. En cas d’égalité, on compare les points d’objectifs ; si c’est encore égal, il y a plusieurs gagnants.
-
 
 ### 3.6 Tybor
 
@@ -329,7 +327,7 @@ Elle s’est ensuite occupée de tout le mode solo : les classes `IA`, `Tybor` e
 | Rapport final | Hans Vinçon et Zeineb Mokded |
 | Vidéo de présentation | **\[À compléter\]** |
 
-Nous sommes quatre pour cinq livrables, alors Hans et Zeineb ont partagé la responsabilité du compte rendu 3 et du rapport final.;
+Nous sommes quatre pour cinq livrables, alors Hans et Zeineb ont partagé la responsabilité du compte rendu 3 et du rapport final.
 
 ## 8. Pour conclure
 
