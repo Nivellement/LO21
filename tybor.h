@@ -34,6 +34,8 @@ namespace Codex {
         Difficulte getDifficulte() const { return difficulte; }
         bool estInitialise() const { return initialise; }
         void afficher(std::ostream& f) const override;
+        void sauvegarder(std::ostream& f) const override;// difficulte, score, couleurs des cartes
+        void charger(std::istream& f) override;
     };
 }
 
