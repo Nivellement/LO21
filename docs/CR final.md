@@ -100,6 +100,15 @@ Une Dorure ou un objectif garde juste un pointeur vers sa condition et lui deman
 
 Toutes les cartes sont créées une seule fois dans la classe `Jeu`, qui les détruit à la fin (composition). Les pioches, les mains et les plateaux ne contiennent que des pointeurs vers ces cartes. Nous avons interdit la copie des cartes (`= delete`), parce qu’une carte alloue ses coins avec `new` : une copie aurait fini par libérer deux fois les mêmes coins.
 
+**Comment chaque condition calcule ses points.**
+
+- `ConditionScoreDirect` renvoie simplement son nombre de points.
+- `ConditionScoreRessource` regarde, pour chaque ressource demandée, combien de fois on peut la fournir avec ce qui est visible sur le plateau (nombre visible divisé par nombre demandé). Le nombre de lots complets est le plus petit de ces résultats, et on le multiplie par les points de la carte. Par exemple, pour l’objectif « 3 points par lot plume + encrier + manuscrit », avec 3 plumes, 2 encriers et 4 manuscrits, on a 2 lots, donc 6 points.
+- `ConditionScoreRecouvrement` multiplie ses points par le nombre de coins que la carte qu’on vient de poser a recouverts. C’est le plateau qui compte ces coins au moment de la pose.
+- `ConditionScoreMotif` parcourt tous les centres de cartes du plateau. Pour chaque centre de la bonne couleur, elle regarde si les autres cartes du motif sont aux bons décalages, par exemple (2, 2) pour la carte suivante d’une diagonale. Une carte déjà utilisée dans un motif est marquée, pour qu’elle ne compte pas deux fois pour le même objectif.
+
+**Quand les points sont comptés.** Les points d’une Dorure sont calculés juste après sa pose : son propre objet compte donc, et un objet ajouté plus tard ne rapporte rien de plus, comme dans la règle. Les points des objectifs ne sont comptés qu’une fois, à la fin de la partie.
+
 ### 3.3 Le plateau
 
 Le manuscrit d’un joueur est une matrice de pointeurs vers des coins. Elle commence en 3×3 avec la carte de départ et s’agrandit quand on pose une carte sur un bord. Une carte occupe un carré de 3×3 cases : ses quatre coins dans les angles et son centre au milieu.
@@ -107,6 +116,17 @@ Le manuscrit d’un joueur est une matrice de pointeurs vers des coins. Elle com
 Cette représentation est pratique : poser une carte sur le coin d’une autre revient à décaler son centre de deux cases en diagonale. Du coup, deux cartes ne peuvent pas se retrouver côte à côte, et une carte ne peut pas recouvrir deux coins de la même carte. La structure respecte donc déjà une partie des règles de pose.
 
 Le plateau garde aussi le nombre de chaque ressource et de chaque objet visibles, mis à jour à chaque pose. C’est ce compteur que nous utilisons pour le coût des Dorures et pour les objectifs. Enfin, le plateau peut donner la liste des emplacements où une carte peut être posée : la console les affiche dans un menu, et Qt peut s’en servir pour les surligner.
+
+**Comment on vérifie qu’une carte peut être posée.** C’est le rôle de `peutAjouterCarte(carte, face, i, j)`, où (i, j) est le coin du plateau qu’on veut recouvrir. Elle vérifie dans l’ordre :
+
+1. que (i, j) est bien dans la matrice ;
+2. pour une Dorure posée au recto, que les ressources demandées sont visibles (`verifierRessourcesDispo`) ;
+3. que la case (i, j) est un coin visible : un coin caché ne peut pas être recouvert ;
+4. selon le type de ce coin, trouvé avec `dynamic_cast`, une des quatre méthodes `verifInsereHG`, `verifInsereHD`, `verifInsereBG` ou `verifInsereBD`. Elle vérifie que la place du centre de la nouvelle carte est libre, et que ses trois autres coins ne tombent pas sur des coins cachés.
+
+`emplacementsDisponibles` appelle simplement `peutAjouterCarte` sur toutes les cases de la matrice et garde celles qui marchent.
+
+**Ce qui se passe quand on pose une carte.** `ajouterCarte` commence par agrandir la matrice s’il n’y a pas deux cases libres autour de l’endroit visé : `agrandir` ajoute des lignes ou des colonnes vides et décale les indices. Elle compte ensuite les coins déjà posés que la nouvelle carte recouvre, pour les Dorures « 2 points par coin recouvert ». Enfin, elle place les quatre coins et le centre de la carte, et met à jour le compteur de ressources : la ressource du nouveau coin est ajoutée, et celle du coin recouvert est retirée.
 
 ### 3.4 Le joueur, le jeu et les pioches
 
@@ -124,6 +144,17 @@ Tous les choix du joueur (face de la carte de départ, objectif secret, coup, pi
 
 Avec Qt, nous avons eu un problème : une fenêtre ne peut pas rester bloquée à attendre une saisie au clavier. Nous avons donc découpé un tour en petites étapes que l’interface appelle une par une : `poserCarte`, `piocher`, `finirTour`, puis `terminerPartie` à la fin. Chaque méthode renvoie `false` si l’action est interdite : coup impossible, pioche vide, pioche avant d’avoir posé, deuxième pose dans le même tour, ou tour pas terminé. Les règles restent donc dans le Manager, et l’interface n’a qu’à afficher un message. En solo, `finirTour` fait aussi jouer Tybor.
 
+
+**Une partie en console, étape par étape :**
+
+1. `jouerPartie()` appelle `distribuer()`. L’ordre des joueurs est mélangé pour tirer le premier au sort, et on retourne 2 cartes Ressource et 2 Dorures visibles. Chaque joueur reçoit sa carte de départ (il choisit la face), puis 2 cartes Ressource et 1 Dorure. Viennent ensuite les objectifs : 2 communs, puis 2 cartes par joueur, qui en garde une ; l’autre retourne sous la pioche.
+2. Tant que `verifierFinPartie()` renvoie faux, on appelle `jouerTour()`.
+3. Dans un tour, `jouerTourJoueur` demande un coup (`choisirCoup`) et le pose (`appliquerCoup`, qui ajoute aussi les points de la carte si elle est au recto). Il demande ensuite où piocher (`choisirPioche`) et pioche (`piocherCarte`). Une carte visible prise est remplacée par le dessus de sa pioche.
+4. Après le tour, `majFinDePartie` regarde si le joueur a atteint 20 points ou s’il n’y a plus de cartes à prendre. Si c’est le cas, la fin est déclenchée et on note le dernier tour à jouer : le tour en cours plus un.
+5. `passerAuJoueurSuivant` passe au joueur suivant, et augmente le numéro du tour quand on revient au premier joueur. La partie s’arrête quand on dépasse le dernier tour : tout le monde a donc joué le même nombre de tours.
+6. À la fin, `calculerScoresFinaux` ajoute les points des objectifs (une seule fois, même si la méthode est rappelée), puis `getGagnants` cherche le meilleur score. En cas d’égalité, on compare les points d’objectifs ; si c’est encore égal, il y a plusieurs gagnants.
+
+
 ### 3.6 Tybor
 
 `IA` est une classe abstraite qui décrit ce que doit savoir faire une IA : se mettre en place, jouer un tour, donner son score et s’afficher. `Tybor` hérite de `IA` et applique l’arbre de décision de la règle solo.
@@ -131,6 +162,14 @@ Avec Qt, nous avons eu un problème : une fenêtre ne peut pas rester bloquée �
 Tybor ne manipule jamais les vraies cartes. À chaque tour, `ManagerSolo` lui prépare une `ColonneTybor` par colonne visible, avec seulement ce qu’il faut pour décider : la couleur et les points de la Dorure, les ressources qu’elle demande, si elle correspond à un objectif commun, et la couleur de la carte Ressource. Tybor renvoie ses deux décisions, et c’est `ManagerSolo` qui enlève les cartes et les remplace.
 
 Avec ce découpage, nous avons pu coder et tester Tybor tout seul, avant que le reste du jeu soit prêt (compte rendu 3). Et on pourrait remplacer Tybor par une autre IA sans toucher aux cartes ni au plateau.
+
+Le mode solo en détail :
+• Mise en place. ManagerSolo pioche des cartes Ressource jusqu’à avoir le bon nombre de couleurs différentes : 2 en facile, 4 sinon. Une carte d’une couleur déjà prise retourne sous la pioche. En difficile, Tybor commence avec 4 points.
+• Ressources. Tybor ne garde que la couleur de ses cartes. Le nombre de cartes d’une couleur donne le nombre de ressources correspondantes : rouge pour le champignon, vert pour la feuille, bleu pour le loup, violet pour l’insecte.
+• Valider une Dorure. Tybor compte combien de fois chaque ressource est demandée et vérifie qu’il en a assez. S’il valide, il marque le nombre de points imprimé sur la carte, et la Dorure est défaussée.
+• Objectif commun. Une Dorure « correspond » à un objectif commun si elle montre un objet demandé par l’objectif (plume, encrier, manuscrit), si sa couleur est celle d’une ressource demandée, ou si c’est la couleur principale d’un objectif de motif.
+• Ordre des colonnes. Tybor joue la colonne de gauche, puis celle de droite : une carte prise à gauche peut donc déjà lui servir à droite.
+• Fin de partie. Tybor peut lui aussi déclencher la fin, s’il atteint 20 points ou s’il n’y a plus de cartes à prendre.
 
 <p align="center"><img src="figure2-manager-ia.png" width="700" alt="Manager, modes de jeu et IA"></p>
 <p align="center"><em>Figure 2 – Manager, modes de jeu et IA (italique : classe abstraite, triangle : héritage, flèche : association)</em></p>
@@ -140,6 +179,20 @@ Avec ce découpage, nous avons pu coder et tester Tybor tout seul, avant que le 
 - Chaque partie du code a sa classe d’exception (`CarteException`, `PlateauException`, `ManagerException`, `TyborException`…). Le `main` attrape celles des cartes, du Manager et de Tybor pour afficher un message au lieu de planter.
 - Pendant la partie, on ne copie ni ne modifie jamais une carte : nous passons par des pointeurs constants. Les conditions de score sont des objets `static`, pour qu’une carte ne pointe jamais vers un objet déjà détruit.
 - Nous utilisons la STL : des `vector` pour les mains, les pioches et la matrice du plateau, et `std::shuffle` pour mélanger les pioches et tirer le premier joueur au sort.
+
+**Qui crée et qui détruit quoi.** Pour éviter les fuites de mémoire et les doubles libérations, nous avons fixé un propriétaire pour chaque objet :
+
+| Objet | Créé par | Détruit par |
+| --- | --- | --- |
+| Les 102 cartes | `Jeu`, avec `new` | le destructeur de `Jeu` |
+| Les coins d’une carte | le constructeur de `CartePlacement` | le destructeur de `CartePlacement` |
+| Les conditions de score | des variables `static` dans `jeu.cpp` | automatiquement, à la fin du programme |
+| `Jeu` | attribut du `Manager` | avec le `Manager` |
+| Les 4 pioches et les joueurs | le `Manager`, avec `new` | le destructeur du `Manager` |
+| Tybor | `ManagerSolo`, avec `new` | le destructeur de `ManagerSolo` |
+| Le plateau d’un joueur | attribut de `Joueur` | avec le `Joueur` |
+
+Les pioches, les mains, les plateaux et les cartes visibles ne possèdent rien : ils gardent seulement des pointeurs vers des objets qui appartiennent à quelqu’un d’autre.
 
 **\[À compléter — Victor : ajouter ici une partie « 3.8 L’interface Qt ». Elle donne la liste de tes classes (fenêtre principale, affichage du plateau, de la main, des pioches…) et le rôle de chacune en une phrase. Elle explique comment elles utilisent le Manager : poserCarte, piocher, finirTour, et la redéfinition de choisirFaceDepart et choisirObjectifSecret. Ajouter une capture d’écran ou un petit diagramme UML.\]**
 
@@ -276,7 +329,7 @@ Elle s’est ensuite occupée de tout le mode solo : les classes `IA`, `Tybor` e
 | Rapport final | Hans Vinçon et Zeineb Mokded |
 | Vidéo de présentation | **\[À compléter\]** |
 
-Nous sommes quatre pour cinq livrables, alors Hans et Zeineb ont partagé la responsabilité du compte rendu 3 et du rapport final.&#32;
+Nous sommes quatre pour cinq livrables, alors Hans et Zeineb ont partagé la responsabilité du compte rendu 3 et du rapport final.;
 
 ## 8. Pour conclure
 
