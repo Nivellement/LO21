@@ -23,6 +23,7 @@ namespace Codex {
         ConditionScore(size_t pts) : coeff_points(pts) {}
         virtual std::size_t calculerPoints(const Plateau& plateau) const = 0;
         size_t getCoeffPoints() const {return coeff_points;}
+        virtual ostream& afficher(ostream& f) const = 0;
     };
 
 
@@ -30,7 +31,8 @@ namespace Codex {
     class ConditionScoreDirect : public ConditionScore {
     public:
         ConditionScoreDirect(size_t pts) : ConditionScore(pts) {}
-        std::size_t calculerPoints(const Plateau& plateau) const override {return coeff_points;};
+        std::size_t calculerPoints(const Plateau& plateau) const override {return coeff_points;}
+        ostream& afficher(ostream& f) const override;
     };
 
 
@@ -41,14 +43,18 @@ namespace Codex {
     public:
         ConditionScoreRessource(size_t pts, const std::vector<RessourceType>& res) : ConditionScore(pts), ressources(res) {}
         std::size_t calculerPoints(const Plateau& plateau) const override;
-        std::vector<RessourceType> getConditionRessource() const {return ressources;};
+        std::vector<RessourceType> getConditionRessource() const {return ressources;}
+        ostream& afficher(ostream& f) const override;
+
     };
+
 
     // Points par nombre de cartes recouvertes
     class ConditionScoreRecouvrement : public ConditionScore {
     public:
         ConditionScoreRecouvrement(size_t pts=2) : ConditionScore(pts) {}
         std::size_t calculerPoints(const Plateau& plateau) const override;
+        ostream& afficher(ostream& f) const override;
     };
 
 
@@ -61,6 +67,7 @@ private:
     // Deux cartes en diagonale : decalage (2, 2) ; deux cartes l'une sous l'autre : (4, 0).
     std::vector<array<int, 2>> indicesMotif;
     vector<Couleur> couleurs;
+    ostream& afficher(ostream& f) const override;
 
 public:
     ConditionScoreMotif(size_t pts, const std::vector<array<int, 2>>& im, const vector<Couleur>& c) : ConditionScore(pts), indicesMotif {im}, couleurs(c) {
