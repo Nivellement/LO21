@@ -247,7 +247,7 @@ En écrivant cette partie, nous avons aussi repéré les limites de notre archit
 
 - **Les ressources sont listées dans plusieurs `switch`.** En ajouter une oblige à modifier plusieurs fonctions. Une table qui associe chaque ressource à son symbole et à son indice éviterait ça.
 - **`peutAjouterCarte` n’est pas virtuelle.** On ne peut donc pas encore créer un plateau avec d’autres règles de pose sans modifier `Plateau`.
-- **Les cartes sont écrites en dur dans `Jeu`.** Pour ajouter des cartes, il faut modifier le code et recompiler. Au compte rendu 1, nous avions prévu une base de données ou un fichier JSON. **\[À compléter — Ulysse : une phrase pour dire pourquoi nous ne l’avons pas fait, par exemple le manque de temps et la priorité donnée à un jeu jouable.\]**
+- **Les cartes sont écrites en dur dans `Jeu`.** Pour ajouter des cartes, il faut modifier le code et recompiler. Au compte rendu 1, nous avions prévu une base de données ou un fichier JSON. Nous y avons renoncé en décembre : les classes Carte et Coin ont encore changé jusqu'au 18, et figer un format de fichier avant elles nous aurait obligés à le reprendre à chaque modification. Nous avons préféré consacrer le temps restant à rendre une partie complète et jouable puisque, de toute façon, les cartes n'avaient pas lieu de changer.
 
 Ces trois limites restent locales : les corriger ne changerait pas le reste de l’architecture.
 
@@ -264,12 +264,13 @@ Le projet s’est fait en quatre grandes étapes, rythmées par les trois compte
 **Novembre : les gros modules.** Hans a codé les pioches (7 novembre), puis le plateau avec Victor, qui avait réfléchi sur papier à la façon d’y ajouter une carte (du 13 novembre au 1er décembre). Ulysse a écrit la première version du Manager (1er décembre), et Zeineb a développé Tybor et ses tests. C’est le contenu du compte rendu 3 (semaine du 30 novembre).
 
 **Décembre : tout assembler.** **\[À compléter — chacun : une phrase sur ce qu’il a fait en décembre, avec les dates. Par exemple : qui a fait la classe `Joueur`, l’affichage des pioches, le calcul des points des objectifs, les objectifs de motif et la création des 102 cartes dans `Jeu`.\]** Du 18 au 20 décembre, Zeineb a intégré Tybor dans le jeu, ajouté les étapes de tour pour Qt, corrigé plusieurs règles et testé des parties complètes. Elle a aussi rédigé un plan de ce qu’il restait à faire, que le groupe s’est réparti.
+Ulysse a réécrit le Manager les 12 et 14 décembre, après une première version le 2.
 
 **Les derniers jours, du 20 au 22 décembre.** Hans et Zeineb ont rédigé le rapport final. **\[À compléter — Victor : ce que tu as fait sur l’interface Qt ces jours-là, et quand elle a été branchée sur le moteur de jeu.\]** **\[À compléter — celui qui s’en occupe : si la reprise d’une partie est faite, qui l’a faite et quand ; sinon, supprimer ce passage.\]** **\[À compléter — responsable de la vidéo : qui a filmé, commenté et monté la vidéo, et quand.\]**
 
 ### 5.2 Ce qui ne s’est pas passé comme prévu
 
-- **La base de données** prévue aux comptes rendus 1 et 3 n’a pas été faite : les cartes sont créées directement dans `Jeu`. **\[À compléter — Ulysse : la même raison qu’en partie 4.4, en une phrase.\]**
+- **La base de données** prévue aux comptes rendus 1 et 3 n’a pas été faite : les cartes sont créées directement dans `Jeu`. Nous avons préféré assurer une partie jouable et le format de fichier aurait dû être figé avant les classes Carte et Coin, qui ont changé jusqu'à la mi-décembre. Encore une fois, sans raison particulière de changer les cartes nous avons concentrer nos efforts ailleurs.
 - **Le plateau** nous a pris beaucoup plus de temps que prévu : pour le coder, il a fallu revoir les classes `Coin` et `Carte`.
 - **Le mode solo** s’est fait en deux temps : Tybor tout seul en novembre, puis intégré au jeu en décembre. Ça nous a permis d’avancer en parallèle.
 - **L’intégration** est arrivée tard. Les modules ont longtemps été développés chacun de leur côté, et la première partie complète en console date de décembre, alors que nous la visions pour le compte rendu 3.
@@ -285,7 +286,7 @@ Ici, chaque membre explique ce qu’il a apporté au projet, sur le code comme s
 
 Ulysse s’est surtout occupé de l’organisation du groupe : il a mis en place le dépôt GitHub, le GitHub Project et le serveur Discord, et il annonçait les tâches à faire. Il a été responsable du compte rendu 1 et a posé le cadre de l’analyse conceptuelle. Côté code, il a écrit la première version de `Carte` avec Hans, puis le premier Manager, qui a donné sa structure au projet et les méthodes attendues dans les autres classes.
 
-**\[À compléter — Ulysse : 2 ou 3 phrases sur ce que tu as fait en décembre (méthodes du Manager, tests, corrections…), sur ce que tu as apporté au rapport (parties écrites, relecture) et à la vidéo (tournage, commentaire, montage).\]**
+En décembre, Ulysse a repris le Manager en profondeur: après une première version le 2 décembre, il l'a réécrit entièrement le 12, puis allégé le 14. C'est cette version qui est rendue: manager.h en vient pour l'essentiel, ainsi que la mise en place (distribuer, creerJoueurs, initialiserCartesVisibles, distribuerObjectifs), la boucle de jeu (jouerPartie, jouerTourJoueur, passerAuJoueurSuivant, majFinDePartie), la validation des coups (coupValide, appliquerCoup), la pioche (piocherCarte, sourceDisponible, choisirPioche) et le calcul du vainqueur (calculerScoreFin, getGagnants). Il a également relu et déposé le compte rendu 3 les 4 et 5 décembre. Tout au long du projet, il a tenu le dépôt: il a relu et intégré les branches de chacun, en réalisant 9 des 32 fusions pour les autres, ce qui a permis à quatre personnes de travailler en parallèle sans écraser le travail des autres.
 
 ### 6.2 Hans Vinçon
 
@@ -309,12 +310,12 @@ Elle s’est ensuite occupée de tout le mode solo : les classes `IA`, `Tybor` e
 
 | Membre | Part du projet (%) | Heures de travail |
 | --- | --- | --- |
-| Ulysse Virlogeux--Chabaille | **\[%\]** | **\[h\]** |
+| Ulysse Virlogeux--Chabaille | **15~20% code, 40% organisation\]** | **\[~35h\]** |
 | Hans Vinçon | **\[%\]** | **\[h\]** |
 | Victor Pottier | **\[%\]** | **\[h\]** |
 | Zeineb Mokded | **\[%\]** | **\[h\]** |
 | **Total** | **100 %** |  |
-
+*Note Ulysse: C'est les heures sans le CR de ce soir, mais j'ai peur d'oublier si je le fais à la fin donc voilà. Au pire qlq peut me rajouter une bonne heure... voir deux avec le système de sauvegarde*
 **\[À compléter — tous ensemble : la part du projet de chacun, décidée ensemble, avec un total de 100 %. Pour les heures, chacun additionne ses heures du semestre : réunions, code, comptes rendus, rapport et vidéo. On peut partir des durées notées dans les comptes rendus et y ajouter décembre. Pour se repérer, le sujet compte 5 à 6 h par semaine pendant 8 à 10 semaines, soit environ 40 à 60 h.\]**
 
 ## 7. Les responsables des livrables
@@ -325,7 +326,7 @@ Elle s’est ensuite occupée de tout le mode solo : les classes `IA`, `Tybor` e
 | Compte rendu 2 (semaine du 3 novembre) | Victor Pottier |
 | Compte rendu 3 (semaine du 30 novembre) | Hans Vinçon et Zeineb Mokded |
 | Rapport final | Hans Vinçon et Zeineb Mokded |
-| Vidéo de présentation | **\[À compléter\]** |
+| Vidéo de présentation | Ulysse |
 
 Nous sommes quatre pour cinq livrables, alors Hans et Zeineb ont partagé la responsabilité du compte rendu 3 et du rapport final.
 
