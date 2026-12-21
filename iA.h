@@ -65,6 +65,9 @@ namespace Codex {
         virtual TourTybor jouerTour(const ColonneTybor& gauche, const ColonneTybor& droite) = 0;
         virtual std::size_t getScore() const = 0;
         virtual void afficher(std::ostream& f) const = 0;
+        // Sauvegarde : l'IA ecrit puis relit elle-meme son etat (une ligne de texte)
+        virtual void sauvegarder(std::ostream& f) const = 0;
+        virtual void charger(std::istream& f) = 0;
     };
 
     std::ostream& operator<<(std::ostream& f, const IA& ia);

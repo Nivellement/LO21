@@ -1,6 +1,9 @@
 #include <iostream>
 #include <algorithm>
 #include <random>
+#include <fstream>
+#include <cstdio>
+#include <memory>
 #include "manager.h"
 
 namespace Codex {
@@ -77,6 +80,7 @@ namespace Codex {
 			const CarteDepart& depart = piocheDepart->piocher();
 			Face f = choisirFaceDepart(nomsJoueurs[k], depart);
 			joueurs.push_back(new Joueur(nomsJoueurs[k], depart, f));
+			historique.push_back({ depart.getId(), static_cast<int>(f) });
 		}
 	}
 
@@ -102,7 +106,7 @@ namespace Codex {
 	void Manager::affichageObjectifsCommuns(ostream& os) const {
 		cout << "\n### Voici les objectifs communs : ###\n";
 		objectifsCommuns[0]->afficherRecto(os);
-		cout << "\t";
+		cout << "\n";
 		objectifsCommuns[1]->afficherRecto(os);
 		cout << "\n";
 	}
@@ -157,11 +161,145 @@ namespace Codex {
 
 	//Deroulement
 	void Manager::jouerPartie() {
-		distribuer();
-		while (!verifierFinPartie())
+		if (joueurs.empty())// partie neuve : une partie chargee a deja ses joueurs
+			distribuer();
+		while (!verifierFinPartie()) {
+			sauvegarder(FICHIER_SAUVEGARDE);// au debut de chaque tour : c'est la qu'on reprendra
 			jouerTour();
+		}
+		std::remove(FICHIER_SAUVEGARDE.c_str());// partie terminee : plus rien a reprendre
 		calculerScoresFinaux();
 		afficherResultats();
+	}
+
+	//Sauvegarde et reprise
+
+	const std::string Manager::FICHIER_SAUVEGARDE = "sauvegarde_codex.txt";
+
+	// Un fichier texte, une ligne par element : une etiquette, puis les valeurs. Les cartes sont ecrites par leur id.
+	// Le plateau n'est pas ecrit case par case : on ecrit l'historique des poses, que charger() rejoue.
+	void Manager::sauvegarder(const std::string& fichier) const {
+		std::ofstream f(fichier);
+		if (!f)
+			throw ManagerException("Impossible d'ecrire la sauvegarde " + fichier);
+
+		auto ecrireCartes = [&f](const char* etiquette, const auto& cartes) {
+			f << etiquette << ' ' << cartes.size();
+			for (const auto* c : cartes)
+				f << ' ' << c->getId();
+			f << '\n';
+		};
+
+		f << "joueurs " << joueurs.size() << '\n';
+		for (const Joueur* j : joueurs)
+			f << j->getNom() << '\n';// seul sur sa ligne : un nom peut contenir des espaces
+		f << "etat " << tour << ' ' << joueurCourant << ' ' << finDeclenchee << ' ' << dernierTour << '\n';
+		ecrireCartes("piocheRessource", piocheRessource->getCartes());
+		ecrireCartes("piocheDorure", piocheDorure->getCartes());
+		ecrireCartes("piocheDepart", piocheDepart->getCartes());
+		ecrireCartes("piocheObjectif", piocheObjectif->getCartes());
+		ecrireCartes("visiblesRessource", cartesRessourceVisibles);
+		ecrireCartes("visiblesDorure", cartesDorureVisibles);
+		ecrireCartes("objectifsCommuns", objectifsCommuns);
+		for (size_t k = 0; k < joueurs.size(); k++) {
+			std::vector<const Carte*> main;
+			for (size_t c = 0; c < joueurs[k]->getNbCartesMain(); c++)
+				main.push_back(&joueurs[k]->getCarteMain(c));
+			f << "joueur " << joueurs[k]->getScore() << ' ' << joueurs[k]->getObjectifSecret().getId() << '\n';
+			ecrireCartes("main", main);
+			f << "poses " << historique[k].size();
+			for (int x : historique[k])
+				f << ' ' << x;
+			f << '\n';
+		}
+		sauvegarderIA(f);
+	}
+
+	Manager* Manager::charger(const std::string& fichier) {
+		std::ifstream f(fichier);
+		if (!f)
+			throw ManagerException("Impossible d'ouvrir la sauvegarde " + fichier);
+		std::string etiquette;
+
+		// Les noms d'abord : 1 joueur = partie solo, sinon multijoueur
+		size_t nb = 0;
+		f >> etiquette >> nb >> std::ws;
+		std::vector<std::string> noms(nb < 5 ? nb : 0);
+		for (std::string& nom : noms)
+			std::getline(f, nom);
+		std::unique_ptr<Manager> m;// detruit tout si le fichier est abime
+		if (noms.size() == 1)
+			m.reset(new ManagerSolo(noms[0]));
+		else
+			m.reset(new ManagerMulti(noms));// ManagerException si le nombre de joueurs est faux
+
+		auto lireListe = [&]() {// "etiquette n v1 ... vn"
+			size_t n = 0;
+			f >> etiquette >> n;
+			if (!f || n > 1000)
+				throw ManagerException("Sauvegarde abimee : " + fichier);
+			std::vector<int> v(n);
+			for (int& x : v)
+				f >> x;
+			return v;
+		};
+		auto carte = [&m](int id) -> const Carte* {// la carte du Jeu de ce Manager qui a cet id
+			for (const Carte* c : m->jeu.getCartesRessource()) if (c->getId() == id) return c;
+			for (const Carte* c : m->jeu.getCartesDorure()) if (c->getId() == id) return c;
+			for (const Carte* c : m->jeu.getCartesDepart()) if (c->getId() == id) return c;
+			for (const Carte* c : m->jeu.getCartesObjectif()) if (c->getId() == id) return c;
+			throw ManagerException("Sauvegarde abimee : carte " + std::to_string(id) + " inconnue");
+		};
+		auto lirePioche = [&](Pioche* p) {// meme ordre que dans le fichier (le constructeur l'avait melangee)
+			while (!p->estVide())
+				p->piocher();
+			std::vector<int> ids = lireListe();
+			for (size_t k = ids.size(); k > 0; k--)
+				p->remettreAuFond(carte(ids[k - 1]));
+		};
+
+		f >> etiquette >> m->tour >> m->joueurCourant >> m->finDeclenchee >> m->dernierTour;
+		lirePioche(m->piocheRessource);
+		lirePioche(m->piocheDorure);
+		lirePioche(m->piocheDepart);
+		lirePioche(m->piocheObjectif);
+		for (int id : lireListe())
+			m->cartesRessourceVisibles.push_back(static_cast<const CarteRessource*>(carte(id)));
+		for (int id : lireListe())
+			m->cartesDorureVisibles.push_back(static_cast<const CarteDorure*>(carte(id)));
+		for (int id : lireListe())
+			m->objectifsCommuns.push_back(static_cast<const CarteObjectif*>(carte(id)));
+
+		for (size_t k = 0; k < noms.size(); k++) {
+			size_t score = 0;
+			int objectif = 0;
+			f >> etiquette >> score >> objectif;
+			std::vector<int> main = lireListe();
+			std::vector<int> poses = lireListe();
+			if (poses.size() % 4 != 2)
+				throw ManagerException("Sauvegarde abimee : " + fichier);
+
+			// Carte de depart, puis chaque pose rejouee dans l'ordre : on retrouve le meme plateau
+			Joueur* joueur = new Joueur(noms[k], *static_cast<const CarteDepart*>(carte(poses[0])), static_cast<Face>(poses[1]));
+			m->joueurs.push_back(joueur);
+			m->historique.push_back(poses);
+			for (size_t p = 2; p < poses.size(); p += 4) {
+				const CartePlacement& c = *static_cast<const CartePlacement*>(carte(poses[p]));
+				const Face face = static_cast<Face>(poses[p + 1]);
+				const size_t i = poses[p + 2], j = poses[p + 3];
+				if (!joueur->getPlateau().peutAjouterCarte(c, face, i, j))
+					throw ManagerException("Sauvegarde abimee : pose impossible");
+				joueur->getPlateau().ajouterCarte(c, face, i, j);
+			}
+			joueur->ajouterPoints(score);
+			for (int id : main)
+				joueur->ajouterCarteMain(*static_cast<const CartePlacement*>(carte(id)));
+			joueur->setObjectifSecret(*static_cast<const CarteObjectif*>(carte(objectif)));
+		}
+		m->chargerIA(f);// Tybor en solo
+		if (!f)
+			throw ManagerException("Sauvegarde abimee ou incomplete : " + fichier);
+		return m.release();
 	}
 
 	bool Manager::verifierFinPartie() const {
@@ -285,6 +423,9 @@ if (!peutPoser(j))
 		const CartePlacement& carte = j.getCarteMain(c.indiceMain);
 
 		j.getPlateau().ajouterCarte(carte, c.face, c.i, c.j);
+		for (size_t k = 0; k < joueurs.size(); k++)// historique des poses, pour la sauvegarde
+			if (joueurs[k] == &j)
+				historique[k].insert(historique[k].end(), { carte.getId(), static_cast<int>(c.face), static_cast<int>(c.i), static_cast<int>(c.j) });
 
 		// Une carte posee sur son verso ne rapporte pas de points
 		if (c.face == Face::Recto) {

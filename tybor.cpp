@@ -121,4 +121,27 @@ namespace Codex {
         for (std::size_t i = 0; i < 4; i++)
             f << "  " << noms[i] << " : " << getNbRessources(ressourceDeCouleur(couleurs[i])) << "\n";
     }
+
+    // Une ligne : "tybor difficulte score nbCartes couleur..." (enums ecrits comme des entiers)
+    void Tybor::sauvegarder(std::ostream& f) const {
+        f << "tybor " << static_cast<int>(difficulte) << ' ' << score << ' ' << cartes.size();
+        for (Couleur c : cartes)
+            f << ' ' << static_cast<int>(c);
+        f << '\n';
+    }
+
+    void Tybor::charger(std::istream& f) {
+        std::string etiquette;
+        int d = 0;
+        std::size_t nb = 0;
+        f >> etiquette >> d >> score >> nb;
+        difficulte = static_cast<Difficulte>(d);
+        cartes.clear();
+        for (std::size_t k = 0; k < nb && f; k++) {
+            int c = 0;
+            f >> c;
+            cartes.push_back(static_cast<Couleur>(c));
+        }
+        initialise = true;// la mise en place a deja eu lieu dans la partie sauvegardee
+    }
 }

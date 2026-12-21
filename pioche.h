@@ -54,6 +54,7 @@ public:
 void melanger(); // ordre aleatoire, appele a la creation de la pioche
     void remettreAuFond(const Carte* c); //On ne souhaite pas que le pointeur de carte change d'adresse
     void afficher(ostream& f) const;
+    const vector<const Codex::Carte*>& getCartes() const { return cartes; } // pour la sauvegarde (le dessus est la derniere carte)
 };
 
 class PiocheRessource : public Pioche {

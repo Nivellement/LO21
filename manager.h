@@ -58,6 +58,9 @@ namespace Codex {
 bool cartePoseeCeTour = false;   // Qt : une seule pose par tour, avant la pioche
 bool cartePiocheeCeTour = false; // Qt : une seule pioche par tour
 bool scoresFinauxCalcules = false; // les objectifs ne sont ajoutes qu'une fois
+		// Pour la sauvegarde, par joueur : id de la carte depart, face, puis (id, face, i, j) de chaque carte posee.
+		// Rejouer ces poses dans l'ordre reconstruit exactement le meme plateau.
+		std::vector<std::vector<int>> historique;
 
 		static const size_t SEUIL_FIN = 20;
 
@@ -76,7 +79,14 @@ bool scoresFinauxCalcules = false; // les objectifs ne sont ajoutes qu'une fois
 		virtual void jouerTour() = 0;
 		virtual bool verifierFinPartie() const;// true quand le dernier tour est termine
 
-		void jouerPartie();// distribuer(), boucle de jouerTour(), calculerScoresFinaux()
+		void jouerPartie();// distribuer() (sauf partie chargee), boucle de jouerTour() avec sauvegarde, calculerScoresFinaux()
+
+		// Sauvegarde et reprise d'une partie (fichier texte). jouerPartie() sauvegarde au debut de chaque tour
+		// et supprime le fichier a la fin. charger() renvoie un ManagerSolo (1 joueur) ou un ManagerMulti,
+		// a detruire par l'appelant ; ManagerException si le fichier est absent ou abime.
+		static const std::string FICHIER_SAUVEGARDE;
+		void sauvegarder(const std::string& fichier) const;
+		static Manager* charger(const std::string& fichier);
         // Etapes d'un tour, appelees par Qt (la console continue d'utiliser jouerTour)
         bool poserCarte(const Coup& c);         // false si le coup est interdit
         bool piocher(const ChoixPioche& choix); // false si cette source est vide
@@ -130,6 +140,9 @@ bool plusDeCartesAPrendre() const;// regle FR : pioches vides ET plus de carte v
 bool peutPoser(const Joueur& j) const;// au moins une carte de la main a un emplacement
 bool tourComplet() const;
 		virtual void afficherResultats() const;
+		// Etat propre a un mode de jeu, ajoute a la sauvegarde : rien par defaut, l'IA en solo
+		virtual void sauvegarderIA(std::ostream&) const {}
+		virtual void chargerIA(std::istream&) {}
 
 		void menuInformations(const Joueur& j) const;
 
@@ -154,6 +167,8 @@ protected:
     bool correspondObjectif(const CarteDorure& d) const;// la Dorure correspond a un objectif commun ?
     void appliquerMouvementTybor(MouvementTybor m, size_t k);// retire la carte choisie par Tybor
     void afficherResultats() const override;// le joueur contre Tybor
+    void sauvegarderIA(std::ostream& f) const override { ia->sauvegarder(f); }
+    void chargerIA(std::istream& f) override { ia->charger(f); }
 
 public:
     explicit ManagerSolo(const std::string& nom, Difficulte d = Difficulte::Normal);
