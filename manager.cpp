@@ -102,7 +102,7 @@ namespace Codex {
 	void Manager::affichageObjectifsCommuns(ostream& os) const {
 		cout << "\n### Voici les objectifs communs : ###\n";
 		objectifsCommuns[0]->afficherRecto(os);
-		cout << "\t";
+		cout << "\n";
 		objectifsCommuns[1]->afficherRecto(os);
 		cout << "\n";
 	}
