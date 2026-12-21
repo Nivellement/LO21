@@ -3,7 +3,7 @@
 | | |
 |:--|:--|
 | **Date de rendu** |  |
-| **Responsables du livrable** | Vinçon Hans et Zeineb Mokded |
+| **Responsables du livrable** | Zeineb Mokded et Vinçon Hans |
 | **Membres** | Ulysse Virlogeux--Chabaille · Hans Vinçon · Victor Pottier · Zeineb Mokded |
 
 ## 1. Introduction
