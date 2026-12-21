@@ -163,14 +163,14 @@ Tybor ne manipule jamais les vraies cartes. À chaque tour, `ManagerSolo` lui pr
 
 Avec ce découpage, nous avons pu coder et tester Tybor tout seul, avant que le reste du jeu soit prêt (compte rendu 3). Et on pourrait remplacer Tybor par une autre IA sans toucher aux cartes ni au plateau.
 
-Le mode solo en détail :
-• Mise en place. ManagerSolo pioche des cartes Ressource jusqu’à avoir le bon nombre de couleurs différentes : 2 en facile, 4 sinon. Une carte d’une couleur déjà prise retourne sous la pioche. En difficile, Tybor commence avec 4 points.
-• Ressources. Tybor ne garde que la couleur de ses cartes. Le nombre de cartes d’une couleur donne le nombre de ressources correspondantes : rouge pour le champignon, vert pour la feuille, bleu pour le loup, violet pour l’insecte.
-• Valider une Dorure. Tybor compte combien de fois chaque ressource est demandée et vérifie qu’il en a assez. S’il valide, il marque le nombre de points imprimé sur la carte, et la Dorure est défaussée.
-• Objectif commun. Une Dorure « correspond » à un objectif commun si elle montre un objet demandé par l’objectif (plume, encrier, manuscrit), si sa couleur est celle d’une ressource demandée, ou si c’est la couleur principale d’un objectif de motif.
-• Ordre des colonnes. Tybor joue la colonne de gauche, puis celle de droite : une carte prise à gauche peut donc déjà lui servir à droite.
-• Fin de partie. Tybor peut lui aussi déclencher la fin, s’il atteint 20 points ou s’il n’y a plus de cartes à prendre.
+**Le mode solo en détail :**
 
+- **Mise en place.** `ManagerSolo` pioche des cartes Ressource jusqu’à avoir le bon nombre de couleurs différentes : 2 en facile, 4 sinon. Une carte d’une couleur déjà prise retourne sous la pioche. En difficile, Tybor commence avec 4 points.
+- **Ressources.** Tybor ne garde que la couleur de ses cartes. Le nombre de cartes d’une couleur donne le nombre de ressources correspondantes : rouge pour le champignon, vert pour la feuille, bleu pour le loup, violet pour l’insecte.
+- **Valider une Dorure.** Tybor compte combien de fois chaque ressource est demandée et vérifie qu’il en a assez. S’il valide, il marque le nombre de points imprimé sur la carte, et la Dorure est défaussée.
+- **Objectif commun.** Une Dorure « correspond » à un objectif commun si elle montre un objet demandé par l’objectif (plume, encrier, manuscrit), si sa couleur est celle d’une ressource demandée, ou si c’est la couleur principale d’un objectif de motif.
+- **Ordre des colonnes.** Tybor joue la colonne de gauche, puis celle de droite : une carte prise à gauche peut donc déjà lui servir à droite.
+- **Fin de partie.** Tybor peut lui aussi déclencher la fin, s’il atteint 20 points ou s’il n’y a plus de cartes à prendre.
 <p align="center"><img src="figure2-manager-ia.png" width="700" alt="Manager, modes de jeu et IA"></p>
 <p align="center"><em>Figure 2 – Manager, modes de jeu et IA (italique : classe abstraite, triangle : héritage, flèche : association)</em></p>
 
