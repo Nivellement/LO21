@@ -2,8 +2,12 @@
 // Created by Victor Pottier on 13/12/2026.
 //
 
+#include <iomanip>
+
 #include "ConditionScore.h"
 #include "Ressource.h"
+#include <map>
+#include <set>
 
 using namespace Codex;
 
@@ -74,4 +78,93 @@ std::size_t ConditionScoreMotif::calculerPoints(const Plateau& plateau) const {
                 nbMotifs++;
 
     return coeff_points * nbMotifs; // coeff_points par motif complet
+}
+
+
+ostream& ConditionScoreRessource::afficher(ostream& f) const {
+
+    f << "| " << "\033[33m" ;
+    size_t i =0;
+    for (auto& r : ressources) {
+        f << symbole(r);
+        i++;
+    }
+    while (i<6) { f<< " "; i++;}
+    f << "\033[0m";
+    f << " |\n";
+    f << "|        |\n";
+    f << "|        |\n";
+
+    return f;
+}
+
+
+
+ostream& ConditionScoreDirect::afficher(ostream& f) const {
+
+    f << "| ";
+    f << "\033[33m" << setw(3) << coeff_points << "pts "<<"\033[0m";
+
+    f << " |\n";
+    f << "|        |\n";
+    f << "|        |\n";
+
+    return f;
+}
+
+ostream& ConditionScoreRecouvrement::afficher(ostream& f) const {
+
+    f << "| " << "\033[33m" << coeff_points << "pts/█"<<"\033[0m";
+    f << " |\n";
+    f << "|        |\n";
+    f << "|        |\n";
+    return f;
+}
+
+ostream& ConditionScoreMotif::afficher(ostream& f) const {
+    constexpr size_t LARGEUR_INT = 8;       // caracteres visibles entre les deux '|'
+    constexpr size_t LARGEUR_CELLULE = 2;   // une carte du motif = "██"
+    constexpr size_t NB_LIGNES = 3;         // lignes de la carte reservees au contenu
+
+    // 1. Toutes les cartes du motif : (ligne, colonne, couleur). La 1ere est en (0, 0).
+    struct Cellule { int ligne; int colonne; Couleur couleur; };
+    vector<Cellule> cellules;
+    cellules.push_back({0, 0, couleurs[0]});
+    for (size_t k = 0; k < indicesMotif.size(); k++)
+        cellules.push_back({indicesMotif[k][0], indicesMotif[k][1], couleurs[k + 1]});
+
+    // 2. Compression : on ne garde que les valeurs de ligne / colonne distinctes, triees.
+    //    Le dessin ne depend donc pas de l'ecart exact entre deux cartes (2, 3, 4...).
+    set<int> lignes, colonnes;
+    for (const Cellule& c : cellules) { lignes.insert(c.ligne); colonnes.insert(c.colonne); }
+    map<int, size_t> numLigne, numColonne;
+    size_t n = 0;
+    for (int l : lignes) numLigne[l] = n++;
+    n = 0;
+    for (int c : colonnes) numColonne[c] = n++;
+    const size_t nbL = lignes.size(), nbC = colonnes.size();
+    if (nbL > NB_LIGNES || nbC * LARGEUR_CELLULE > LARGEUR_INT)
+        throw ConditionScoreException("Motif trop grand pour etre affiche sur une carte");
+
+    // 3. Grille du dessin : nullptr = case vide, sinon adresse de la couleur de la carte
+    vector<vector<const Couleur*>> grille(nbL, vector<const Couleur*>(nbC, nullptr));
+    for (const Cellule& c : cellules)
+        grille[numLigne[c.ligne]][numColonne[c.colonne]] = &c.couleur;
+
+    // 4. Ecriture : toujours NB_LIGNES lignes, dessin centre
+    const size_t margeGauche = (LARGEUR_INT - nbC * LARGEUR_CELLULE) / 2;
+    const size_t margeHaut = (NB_LIGNES - nbL) / 2;
+    for (size_t l = 0; l < NB_LIGNES; l++) {
+        f << "|" << string(margeGauche, ' ');
+        size_t visibles = margeGauche;                 // on compte les caracteres VISIBLES
+        if (l >= margeHaut && l < margeHaut + nbL) {   // (les codes ANSI ne prennent pas de place)
+            for (const Couleur* c : grille[l - margeHaut]) {
+                if (c) f << ansi(*c) << "██" << "\033[0m";
+                else   f << "  ";
+                visibles += LARGEUR_CELLULE;
+            }
+        }
+        f << string(LARGEUR_INT - visibles, ' ') << "|\n";
+    }
+    return f;
 }
