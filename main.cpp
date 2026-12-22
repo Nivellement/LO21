@@ -132,7 +132,7 @@ int main()
     string nom;
 
     while (i < 4 && fin == false) {
-        cout << "Entrer the nom : ";
+        cout << "Entrer ton nom : ";
         cin >> nom;
         std::cout << std::endl;
         noms.push_back(nom);
