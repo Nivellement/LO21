@@ -121,6 +121,10 @@ void CartePlacement::afficherRecto(std::ostream& f) const {
         f << "\n";
         i++; //J'aimerais que toutes les cartes ont la me dimension d'affichage malgre le fait que leur vecteur milieu n'est pas de la meme taille
     }
+    if (pointsCarte > 0) { // carte Ressource qui rapporte des points
+        f << "| " << "\033[33m" << pointsCarte << (pointsCarte > 1 ? " pts " : " pt  ") << "\033[0m" << " |\n";
+        i++;
+    }
     while (i<4) {
         f << "|        |\n";
         i++;
@@ -163,21 +167,38 @@ void CarteDorure::afficherRecto(std::ostream &f) const {
     for (auto& m : milieuRecto) {
         f << "|"; m.print(f); f << "  |";
         f << "\n";
-        i++; //J'aimerais que toutes les cartes ont la me dimension d'affichage malgre le fait que leur vecteur milieu n'est pas de la meme taille
+        i++;
     }
+    f << "| " << "\033[33m" << textePoints(condition) << "\033[0m" << " |\n"; // points de la Dorure
+    i++;
     while (i<3) {
         f << "|        |\n";
         i++;
     }
     f << "| " << "\033[33m" ;
+    size_t n = 0;
     for (auto& ressReq : ressourcesRequises) {
         f << symbole(ressReq);
+        n++;
     }
-    f << " |" << "\033[0m" << "\n";
-    //Couleur Jaune : "\033[33m"
-    //Couleur defaut "\033[0m"
+    while (n < 6) { f << " "; n++; } // meme largeur que les autres lignes
+    f << "\033[0m" << " |" << "\n";
     recto[2]->print(f);
     recto[3]->print(f);
+}
+// Points d'une Dorure en 6 caracteres : "3 pts", "1/P" (1 point par plume) ou "2/coin"
+static std::string textePoints(const ConditionScore& c) {
+    std::string s = std::to_string(c.getCoeffPoints());
+    if (const ConditionScoreRessource* r = dynamic_cast<const ConditionScoreRessource*>(&c)) {
+        s += "/";
+        for (RessourceType x : r->getConditionRessource()) s += symbole(x);
+    }
+    else if (dynamic_cast<const ConditionScoreRecouvrement*>(&c) != nullptr)
+        s += "/coin";
+    else
+        s += " pts";
+    while (s.size() < 6) s += ' ';
+    return s;
 }
 
 void CarteDorure::afficherVerso(std::ostream &f) const {
