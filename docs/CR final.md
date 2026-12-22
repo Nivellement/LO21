@@ -10,17 +10,17 @@
 
 Dans le cadre de LO21, nous avons développé en C++ une application pour jouer à Codex Naturalis, un jeu de cartes de Thomas Dupont édité par Bombyx. Dans ce jeu, chaque joueur construit son manuscrit en posant ses cartes sur les coins des cartes déjà posées, pour récupérer des ressources, marquer des points et remplir des objectifs.
 
-L’application permet de jouer de 1 à 4 joueurs : seul contre Tybor Kwelein, le moine qui sert d’adversaire en mode solo, ou à plusieurs, de 2 à 4. On peut jouer en console, et l’interface Qt utilise le même moteur de jeu. Le projet se compile avec CMake.
+L’application permet de jouer de 1 à 4 joueurs : seul contre Tybor Kwelein, le moine qui sert d’adversaire en mode solo, ou à plusieurs, de 2 à 4. On peut jouer en mode console, ou éventuellement exporter le jeu dans une interface grahique Qt. Le projet se compile avec CMake.
 
 Nous sommes quatre dans le groupe : Ulysse Virlogeux--Chabaille, Hans Vinçon, Victor Pottier et Zeineb Mokded.
 
-Nous présentons d’abord ce que fait l’application, puis son architecture et la façon dont elle peut évoluer. Nous terminons par le planning réel du projet, la contribution de chacun et les responsables des livrables. Certaines parties reprennent et complètent nos trois comptes rendus.
+Nous présentons d’abord ce que fait l’application, puis son architecture et la façon dont elle peut évoluer. Nous terminons par le planning réel du projet, la contribution de chacun et les responsables des livrables. Certaines parties reprennent et complètent nos trois comptes rendus intermédiaires.
 
 > Note pour le groupe : chaque passage **\[À compléter\]** dit qui doit l’écrire et ce qu’il faut y mettre. Remplacez-le par votre texte, puis supprimez les crochets avant le rendu.
 
 ## 2. Ce que permet l’application
 
-En console, on peut jouer une partie complète de Codex Naturalis, seul contre Tybor ou de 2 à 4 joueurs, avec toutes les règles de pose, de score et de fin de partie. **\[À compléter — Victor : une phrase sur ce que permet l’interface Qt, par exemple « L’interface Qt permet aussi de jouer une partie complète, en solo comme en multijoueur. » Puis une phrase pour dire si la reprise d’une partie est faite ou non.\]**
+En console, on peut jouer une partie complète de Codex Naturalis, seul contre Tybor ou de 2 à 4 joueurs, avec toutes les règles de pose, de score et de fin de partie. **\[À compléter —  une phrase pour dire si la reprise d’une partie est faite ou non.\]**. Une interface graphique Qt dans laquelle on pourrait théoriquement exporter le jeu a également été développée. L'interface Qt permet en particulier de mieux visualiser les mécanismes de choix et placement des cartes.
 
 ### 2.1 Ce qui est fait, et ce qui ne l’est pas
 
@@ -34,7 +34,7 @@ En console, on peut jouer une partie complète de Codex Naturalis, seul contre T
 | Compter les points | Fait : cartes, Dorures et les 16 objectifs |
 | Désigner le gagnant | Fait, avec le départage des égalités |
 | Jouer en console | Fait |
-| Jouer avec une interface Qt | **\[À compléter — Victor : « Fait » ou « En partie », puis ce qu’on peut faire dans la fenêtre : choisir le mode, poser une carte, piocher, voir les plateaux et les scores, jouer contre Tybor…\]** |
+| Jouer avec une interface Qt | Partiellement : les mécanismes de la GUI indépendants du mode console ont été implémentés notamment le choix mode solo / mode multijoueurs ; choix du nombre de joueurs ; choix carte départ ; choix carte objectif secret ; alternance entre chaque joueur ; navigation rapide pour consulter les différents éléments visibles du jeu ; placement dynamique des cartes à un emplacement sélectionné. Le code du projet et la GUI devant encore être connectés, il n'est pas encore possible de jouer une partie sur l'interface Qt. |
 
 ### 2.2 Une partie, du début à la fin
 
@@ -60,7 +60,8 @@ Il y a trois niveaux de difficulté. En facile, Tybor commence avec 2 couleurs, 
 
 Pour vérifier que le jeu marche, nous avons écrit de petits programmes de test qui jouent des parties complètes tout seuls : en solo dans les trois difficultés, et à 2, 3 et 4 joueurs. D’autres tests vérifient les règles une par une (pose, coût des Dorures, coins recouverts, main de départ, départage, fin de partie…). Nous les avons compilés avec les options `-fsanitize` de g++, qui détectent les erreurs mémoire, et ils passent tous.
 
-**\[À compléter — Victor : 2 ou 3 phrases sur les tests de l’interface Qt. Les parties que tu as jouées (solo, multijoueur), ce que tu as vérifié (coups refusés, fin de partie, affichage des scores), et les bugs trouvés puis corrigés.\]**
+
+Sur l'interface Qt, on teste directement si on obtient bien les résultats attendus en termes de visuel. Une attention particulière a été portée sur l'alternance entre les tours des joueurs et la mise à jour des widgets propres à chaque joueur (mains et cartes posées notamment). La méthode qDebug() a été utilisée pour effectuer le déboguage.
 
 ## 3. Notre architecture
 
@@ -350,16 +351,16 @@ Le projet s’est fait en quatre grandes étapes, rythmées par les trois compte
 
 ### 5.1 Ce que nous avons fait, et quand
 
-**Septembre : découvrir le jeu.** Nous avons commencé par jouer plusieurs parties pour bien comprendre les règles. Hans a créé le Google Doc commun, Zeineb a remis les règles au propre et décrit le mode solo avec l’arbre de décision de Tybor, et Ulysse a mis en place le dépôt GitHub et le GitHub Project. Nous avons fait l’analyse conceptuelle ensemble, et elle a été rendue avec le compte rendu 1 (semaine du 21 septembre).
+**Septembre : découvrir le jeu.** Nous avons commencé par jouer plusieurs parties pour bien comprendre les règles. Hans a créé le Google Doc commun, Zeineb a remis les règles au propre et décrit le mode solo avec l’arbre de décision de Tybor, Victor a identifié les cas limites décrits dans les règles, et Ulysse a mis en place le dépôt GitHub et le GitHub Project. Nous avons fait l’analyse conceptuelle ensemble, et elle a été rendue avec le compte rendu 1 (semaine du 21 septembre).
 
-**Octobre et début novembre : l’UML et les premières classes.** Hans et Zeineb ont détaillé l’UML, que nous avons validé ensemble le 26 octobre. Ulysse a ouvert un serveur Discord pour organiser les tâches. Ensuite sont venues les premières classes : `Carte` et ses dépendances (Ulysse et Hans, 30 octobre), puis `CarteObjectif` et `ConditionScore` (Zeineb, 31 octobre). C’est ce que présente le compte rendu 2 (semaine du 3 novembre).
+**Octobre et début novembre : l’UML et les premières classes.** Hans et Zeineb ont détaillé l’UML, que nous avons validé ensemble le 26 octobre. Ulysse a ouvert un serveur Discord pour organiser les tâches. Victor a continué à réfléchir sur la conception et la représentations des cartes et coins. Ensuite sont venues les premières classes : `Carte` et ses dépendances (Ulysse et Hans, 30 octobre), puis `CarteObjectif` et `ConditionScore` (Zeineb, 31 octobre). C’est ce que présente le compte rendu 2 (semaine du 3 novembre).
 
 **Novembre : les gros modules.** Hans a codé les pioches (7 novembre), puis le plateau avec Victor, qui avait réfléchi sur papier à la façon d’y ajouter une carte (du 13 novembre au 1er décembre). Ulysse a écrit la première version du Manager (1er décembre), et Zeineb a développé Tybor et ses tests. C’est le contenu du compte rendu 3 (semaine du 30 novembre).
 
 **Décembre : tout assembler.** **\[À compléter — chacun : une phrase sur ce qu’il a fait en décembre, avec les dates. Par exemple : qui a fait la classe `Joueur`, l’affichage des pioches, le calcul des points des objectifs, les objectifs de motif et la création des 102 cartes dans `Jeu`.\]** Du 18 au 20 décembre, Zeineb a intégré Tybor dans le jeu, ajouté les étapes de tour pour Qt, corrigé plusieurs règles et testé des parties complètes. Elle a aussi rédigé un plan de ce qu’il restait à faire, que le groupe s’est réparti.
-Ulysse a réécrit le Manager les 12 et 14 décembre, après une première version le 2.
+Ulysse a réécrit le Manager les 12 et 14 décembre, après une première version le 2. Victor a modifié les différentes classes Carte et développé les classes ConditionScore pour les réadapter afin de faciliter le développement de la classe Jeu (instanciation et représentation des 102 cartes) dont il était le responsable.
 
-**Les derniers jours, du 20 au 22 décembre.** Hans et Zeineb ont rédigé le rapport final. **\[À compléter — Victor : ce que tu as fait sur l’interface Qt ces jours-là, et quand elle a été branchée sur le moteur de jeu.\]** **\[À compléter — celui qui s’en occupe : si la reprise d’une partie est faite, qui l’a faite et quand ; sinon, supprimer ce passage.\]** **\[À compléter — responsable de la vidéo : qui a filmé, commenté et monté la vidéo, et quand.\]**
+**Les derniers jours, du 19 au 22 décembre.** Hans et Zeineb ont rédigé le rapport final. **\[À compléter — celui qui s’en occupe : si la reprise d’une partie est faite, qui l’a faite et quand ; sinon, supprimer ce passage.\]** **\[À compléter — responsable de la vidéo : qui a filmé, commenté et monté la vidéo, et quand.\]**. Victor a passé 4 jours à concevoir l'intégralité éléments de la GUI Qt, qu'il fallait construire à partir d'un modèle de base proposé par Hans. Enfin, il a réalisé la démonstration vidéo de l'interface Qt ainsi construite.
 
 ### 5.2 Ce qui ne s’est pas passé comme prévu
 
@@ -367,7 +368,7 @@ Ulysse a réécrit le Manager les 12 et 14 décembre, après une première versi
 - **Le plateau** nous a pris beaucoup plus de temps que prévu : pour le coder, il a fallu revoir les classes `Coin` et `Carte`.
 - **Le mode solo** s’est fait en deux temps : Tybor tout seul en novembre, puis intégré au jeu en décembre. Ça nous a permis d’avancer en parallèle.
 - **L’intégration** est arrivée tard. Les modules ont longtemps été développés chacun de leur côté, et la première partie complète en console date de décembre, alors que nous la visions pour le compte rendu 3.
-- **L’interface Qt** a commencé tard. **\[À compléter — Victor : quand tu as commencé Qt, et pourquoi pas plus tôt (par exemple, il fallait attendre que le moteur de jeu soit prêt).\]**
+- **L’interface Qt** a commencé tard. **\[À compléter — Victor : quand tu as commencé Qt, et pourquoi pas plus tôt (par exemple, il fallait attendre que le moteur de jeu soit prêt).\]** Nous avions attendu d'avoir un jeu complet en mode console alors que l'interface Qt aurait en réalité pu être développée en parallèle. Ainis, nous n'avions pas pu intégrer dans la GUI Qt le code du jeu développée mode console (conditions de pose, gains de points, IA en mode solo).
 
 Ces retards viennent en partie d’un semestre perturbé à l’UTC et des médians reportés plusieurs fois. Nous avons rarement réussi à nous réunir à quatre, donc nous avons souvent travaillé à deux ou trois.
 
@@ -389,9 +390,11 @@ Hans a créé et tenu à jour le Google Doc commun, qui nous a servi de référe
 
 ### 6.3 Victor Pottier
 
-Victor a été responsable du compte rendu 2. Il a réfléchi sur papier à la conception du plateau et à la façon d’y ajouter une carte en respectant les règles, puis il a travaillé dessus avec Hans.
+Victor a été responsable du compte rendu 2. L'essentiel de son travail concerne la conception "papier" des algorithmes du jeu, et notamment du plateau, ainsi que la représentation des différentes cartes et coins. Ce travail sur la représentation des cartes lui a permis de développer la classe Jeu.
 
-**\[À compléter — Victor : 3 ou 4 phrases sur la classe `Joueur` si c’est toi qui l’as faite, sur l’interface Qt (ses fenêtres et la façon dont elle utilise le Manager), sur les parties du rapport que tu as écrites et sur ta participation à la vidéo.\]**
+Comme tâche complexe, il a réfléchi sur le système de pose des cartes sur le plateau en respectant les contraintes imposées par les règles du jeu, puis il a travaillé dessus avec Hans.
+
+Sur les 4 derniers jours, il a développé en accéléré une interface graphique Qt incluant les éléments visuels qui permettrait, après inclusion et intégration des différents modules back-end programmés, de jouer une partie avec une meilleure interactivité. Il a également réalisé la vidéo concernant la démonstration de l'interface Qt.
 
 ### 6.4 Zeineb Mokded
 
@@ -425,10 +428,10 @@ Nous sommes quatre pour cinq livrables, alors Hans et Zeineb ont partagé la res
 
 ## 8. Pour conclure
 
-Nous rendons un jeu complet et jouable en console, seul contre Tybor ou à plusieurs, qui respecte les règles du livret. **\[À compléter — Victor : si l’interface Qt fonctionne, ajouter à la fin de la phrase précédente « ainsi qu’une interface Qt qui permet de … ».\]** Notre architecture sépare les cartes, le déroulement de la partie et l’interface, ce qui rend les ajouts simples, que ce soit une nouvelle IA ou une extension.
+Nous rendons un jeu complet et jouable en console, seul contre Tybor ou à plusieurs, qui respecte les règles du livret, ainsi qu'une interface Qt qui permettrait, après intégration des modules, de jouer une partie de manière plus intuitive. Notre architecture sépare les cartes, le déroulement de la partie et l’interface, ce qui rend les ajouts simples, que ce soit une nouvelle IA ou une extension.
 
 Ce projet n’a pas toujours été simple. Le plateau nous a obligés à revoir plusieurs fois nos classes, et c’est en assemblant les modules, assez tard, que nous avons découvert des détails de règles mal appliqués. Le semestre perturbé a aussi rendu les réunions à quatre très rares.
 
 Si c’était à refaire, nous assemblerions les modules beaucoup plus tôt, même incomplets, pour pouvoir jouer dès le compte rendu 3. Nous écririons aussi des tests au fur et à mesure, comme nous l’avons fait pour Tybor.
 
-Au final, ce projet nous a fait pratiquer concrètement ce que nous avons vu en LO21 : l’héritage, les classes abstraites, le polymorphisme, la gestion de la mémoire et plusieurs design patterns. Il nous a surtout appris qu’une architecture se construit petit à petit, et qu’il est normal de la remettre en question en avançant.
+Au final, ce projet nous a fait pratiquer concrètement ce que nous avons vu en LO21 : l’héritage, les classes abstraites, le polymorphisme, la programmation générique et évènementielle (Qt), la gestion de la mémoire et plusieurs design patterns. Il nous a surtout appris qu’une architecture se construit petit à petit, et qu’il est normal de la remettre en question en avançant.
