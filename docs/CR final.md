@@ -195,20 +195,18 @@ Le plateau garde aussi le nombre de chaque ressource et de chaque objet visibles
 
 **Illustration du fonctionnement du plateau.** Les captures suivantes montrent trois situations en console : une pose autorisée, un emplacement interdit et la mise à jour des ressources.
 
-Voici la carte de départ dont vont partir les test :
-<p align="center"><img width="779" height="119" alt="image" src="https://github.com/user-attachments/assets/7eff2c95-2367-40ed-8cb6-d9302db68a98" /></p>
+Voici la carte de départ dont vont partir les test : [IMAGE]
 <p align="center"><em>Figure X – Carte de départ</em></p>
 Nous pouvons remarquer que le comptage des ressources est bien réalisé.
 
-*Pose d'une carte.* Si je souhaite ajouter la carte suivante : <img width="96" height="153" alt="image" src="https://github.com/user-attachments/assets/797edb21-20db-4aa1-9c9f-b016b145a48e" />
-voici les propositions du jeu : <img width="609" height="28" alt="image" src="https://github.com/user-attachments/assets/b6fd6e31-dfd8-4991-86ea-0e9fc6dbaffd" />
+*Pose d'une carte.* Si je souhaite ajouter la carte suivante : [IMAGE]
+voici les propositions du jeu : [IMAGE]
 C'est cohérent puisque je dispose pas de 2 feuilles et donc je ne rempli pas la condition pour poser la carte.
 
-Si je souhaite maintenant ajouter cette carte : <img width="101" height="156" alt="image" src="https://github.com/user-attachments/assets/03c66926-065d-4c9d-ac97-cd8294a485e8" />
-voici les propositions que me propose le jeu : <img width="369" height="136" alt="image" src="https://github.com/user-attachments/assets/d88f798a-780a-43ac-bd02-4333cc62c930" />
+Si je souhaite maintenant ajouter cette carte : [IMAGE]
+voici les propositions que me propose le jeu : [IMAGE]
 Les propositions sont cohérents car tous les coins de la carte de départ sont visibles et aucune condition n'est présente sur cette face de la carte. 
-Apres avoir pose la carte en `<0,0>`, voici a quoi ressemble le plateau : 
-<img width="243" height="129" alt="image" src="https://github.com/user-attachments/assets/a7847b4b-5211-47c2-b752-d0db553a40cf" />
+Après avoir pose la carte en `<0,0>`, voici a quoi ressemble le plateau : [IMAGE]
 
 
 
