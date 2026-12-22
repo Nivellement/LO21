@@ -110,17 +110,68 @@ Toutes les cartes sont créées une seule fois dans la classe `Jeu`, qui les dé
 - `ConditionScoreRecouvrement` multiplie ses points par le nombre de coins que la carte qu’on vient de poser a recouverts. C’est le plateau qui compte ces coins au moment de la pose.
 - `ConditionScoreMotif` parcourt tous les centres de cartes du plateau. Pour chaque centre de la bonne couleur, elle regarde si les autres cartes du motif sont aux bons décalages, par exemple (2, 2) pour la carte suivante d’une diagonale. Une carte déjà utilisée dans un motif est marquée, pour qu’elle ne compte pas deux fois pour le même objectif.
 
-La `ConditionScoreMotif` s'est avéré la plus compliqué à implémenter. Nous avons choisi de penser en terme d'indices. 
-`ConditionScoreMotif` sert aux objectifs du type « des cartes de telles couleurs, disposées de telle façon ». Elle cherche un dessin dans la matrice du Plateau et attribue des points pour ce qu'elle trouve.
-Elle comporte comme attribut : 
-- `coeff_points` (hérité de ConditionScore) sont les points obtenus pour un motif.
-- `indicesMotif` contient les décalages {ligne, colonne} des autres cartes par rapport à une carte de départ du motif (l'ancre) ou plus précisément par rapport au CoinHG de la carte de départ du motif. La carte de départ de motif est la carte qui sera parcouru en premier lors d'un parcours du plateau. Ainsi la carte d'ancrage sera la carte la plus haute du motif et la plus a gauche lorsque deux cartes se trouve au même niveau. 
-- couleurs contient la couleur attendue pour l'ancre, puis pour chaque décalage, dans le même ordre.
+`ConditionScoreMotif` s'est avérée la plus compliquée à implémenter. Elle sert aux objectifs du type « des cartes de telles couleurs, disposées de telle façon ». Elle utilise trois attributs :
+
+- `coeff_points` (hérité de `ConditionScore`) : les points obtenus pour un motif ;
+- `indicesMotif` : les décalages {ligne, colonne} des centres des autres cartes par rapport au centre d'une carte de référence, appelée **ancre** ;
+- `couleurs` : la couleur attendue pour l'ancre, puis pour chaque décalage, dans le même ordre.
+
+Le plateau est parcouru ligne par ligne, de gauche à droite. L'ancre est donc la carte la plus haute du motif (la plus à gauche en cas d'égalité). Pour chaque case, l'algorithme :
+
+1. vérifie que la case contient le centre d'une carte, de la couleur de l'ancre et pas encore utilisée ;
+2. applique chaque décalage et vérifie que la case obtenue est dans la matrice, contient un centre, de la bonne couleur et non utilisé ;
+3. si toutes les cartes conviennent, les marque comme utilisées et ajoute `coeff_points`.
+
+Raisonner sur les centres a un avantage : un centre n'est jamais recouvert, le résultat ne dépend donc pas des coins qui se superposent.
+
 Une Dorure ou un objectif garde juste un pointeur vers sa condition et lui demande ses points. Grâce au polymorphisme, c’est la bonne version de `calculerPoints` qui est appelée. C’est le design pattern Stratégie vu en cours.
 
+**Exemple : une diagonale de trois cartes vertes.** Prenons l'objectif qui rapporte 2 points pour trois cartes vertes en diagonale (Figure 3). Il est créé ainsi :
 
-Voici un exemple d'une condition de score qui représente une diagonale de trois cartes rouges valant 2 points :
-                      ConditionScoreMotif(2, {{2,2}, {4,4}}, {Rouge, Rouge, Rouge});
+```cpp
+ConditionScoreMotif(2, {{2,2}, {4,4}}, {Vert, Vert, Vert});
+```
+
+Le premier paramètre donne les points d'un motif. Le deuxième donne la position des deux autres cartes par rapport à l'ancre : la deuxième est 2 lignes plus bas et 2 colonnes à droite, la troisième 4 lignes plus bas et 4 colonnes à droite. Le troisième donne la couleur des trois cartes, en commençant par l'ancre.
+
+<p align="center"><img width="993" height="662" alt="Carte objectif diagonale de trois cartes vertes" src="https://github.com/user-attachments/assets/1ca36fc3-93ed-4533-8487-026acb158033" /></p>
+<p align="center"><em>Figure 3 – Carte objectif du jeu correspondant à cette ConditionScoreMotif</em></p>
+
+**Le plateau.** Pour bien comprendre le comptage, on pose **quatre** cartes vertes `A`, `B`, `C` et `E` en diagonale, à partir de la carte de départ `d` (la lettre D désigne déjà son centre). Les majuscules sont les centres des cartes, les minuscules leurs coins visibles et `.` une case vide.
+
+```text
+     0  1  2  3  4  5  6  7  8  9 10
+ 0   d  .  d  .  .  .  .  .  .  .  .
+ 1   .  D  .  .  .  .  .  .  .  .  .
+ 2   d  .  a  .  a  .  .  .  .  .  .
+ 3   .  .  .  A  .  .  .  .  .  .  .
+ 4   .  .  a  .  b  .  b  .  .  .  .
+ 5   .  .  .  .  .  B  .  .  .  .  .
+ 6   .  .  .  .  b  .  c  .  c  .  .
+ 7   .  .  .  .  .  .  .  C  .  .  .
+ 8   .  .  .  .  .  .  c  .  e  .  e
+ 9   .  .  .  .  .  .  .  .  .  E  .
+10   .  .  .  .  .  .  .  .  e  .  e
+```
+
+Les centres sont en (3,3), (5,5), (7,7) et (9,9). Chacun est séparé du suivant par le décalage (2,2).
+
+**Le parcours.** L'algorithme lit le plateau ligne par ligne. La carte de départ n'est pas verte, la première ancre valable est donc `A`.
+
+| Ancre | Cases vérifiées | Résultat | Total |
+|---|---|---|---|
+| `A` (3,3) | (3,3), (5,5), (7,7) | Trois centres verts libres : motif validé, `A`, `B`, `C` marquées | 2 |
+| `B` (5,5) | (5,5) | `B` est déjà utilisée : rejet | 2 |
+| `C` (7,7) | (7,7) | `C` est déjà utilisée : rejet | 2 |
+| `E` (9,9) | (9,9), (11,11) | (11,11) est hors de la matrice : motif incomplet | 2 |
+
+Le joueur marque donc **2 points** : un seul motif est comptabilisé.
+
+**Pourquoi pas deux motifs ?** Les cartes `B`, `C` et `E` forment elles aussi une diagonale verte. Cependant, `B` et `C` appartiennent déjà au motif commencé en `A`, et une carte ne peut servir qu'une fois pour un même objectif. Sans ce marquage, le programme compterait 4 points au lieu de 2.
+
+Il faudrait **six** cartes vertes en diagonale pour obtenir deux motifs distincts, et donc 4 points.
+
+
                       
 **Quand les points sont comptés.** Les points d’une Dorure sont calculés juste après sa pose : son propre objet compte donc, et un objet ajouté plus tard ne rapporte rien de plus, comme dans la règle. Les points des objectifs ne sont comptés qu’une fois, à la fin de la partie.
 
@@ -185,7 +236,7 @@ Avec ce découpage, nous avons pu coder et tester Tybor tout seul, avant que le 
 - **Ordre des colonnes.** Tybor joue la colonne de gauche, puis celle de droite : une carte prise à gauche peut donc déjà lui servir à droite.
 - **Fin de partie.** Tybor peut lui aussi déclencher la fin, s’il atteint 20 points ou s’il n’y a plus de cartes à prendre.
 <p align="center"><img src="figure2-manager-ia.png" width="700" alt="Manager, modes de jeu et IA"></p>
-<p align="center"><em>Figure 3 – Manager, modes de jeu et IA (italique : classe abstraite, triangle : héritage, flèche : association)</em></p>
+<p align="center"><em>Figure 4 – Manager, modes de jeu et IA (italique : classe abstraite, triangle : héritage, flèche : association)</em></p>
 
 ### 3.7 Quelques choix d’implémentation
 
@@ -252,7 +303,7 @@ Le sujet cite un article de ludikbazar qui imagine une extension marine pour Cod
 **Le plateau marin et la zone profonde.** Les règles de pose sont les mêmes que sur le plateau normal : on peut réutiliser `Plateau` et en donner un deuxième à chaque joueur. Il faut juste ajouter dans `Coup` (la structure qui décrit un coup) le plateau visé. Pour la zone profonde, on crée `PlateauMarin`, fille de `Plateau`, qui ajoute ses propres conditions de pose. Pour ça, il faut d’abord rendre virtuelle la méthode `peutAjouterCarte` du plateau.
 
 <p align="center"><img src="figure3-extension-marine.png" width="700" alt="Classes à créer pour l'extension marine"></p>
-<p align="center"><em>Figure 4 – Classes à créer pour l'extension marine (en couleur : classes à créer)</em></p>
+<p align="center"><em>Figure 5 – Classes à créer pour l'extension marine (en couleur : classes à créer)</em></p>
 
 Le schéma montre qu’on ajoute surtout des classes filles de classes qui existent déjà. Les nouvelles ressources n’y apparaissent pas, puisque ce sont seulement de nouvelles valeurs de l’énumération.
 
