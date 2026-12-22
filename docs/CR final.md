@@ -40,7 +40,7 @@ En console, on peut jouer une partie complète de Codex Naturalis, seul contre T
 
 Au lancement, on choisit le mode de jeu (solo ou multijoueur), puis on entre le nom des joueurs. En solo, on choisit aussi la difficulté de Tybor.
 
-Chaque joueur reçoit ensuite une carte de départ et choisit sur quelle face la poser. Il reçoit aussi 2 cartes Ressource et 1 carte Dorure. Deux objectifs communs sont révélés, puis chacun garde un objectif secret parmi deux cartes. Les pioches sont mélangées et le premier joueur est tiré au sort.
+Chaque joueur reçoit ensuite une carte de départ et choisit sur quelle face la poser. Il reçoit aussi, sans les choisir, les 2 cartes Ressource et la carte Dorure du dessus des pioches, comme dans la règle. Les pioches sont mélangées et le premier joueur est tiré au sort.
 
 À chaque tour, le joueur pose une carte de sa main puis en pioche une, soit parmi les cartes visibles, soit sur le dessus d’une pioche. Une carte doit recouvrir au moins un coin visible du manuscrit. Une Dorure ne peut être posée au recto que si le joueur a les ressources demandées ; au verso, elle se pose sans condition. Le programme ne propose que les emplacements autorisés, donc on ne peut pas jouer un coup interdit.
 
@@ -84,11 +84,11 @@ L’interface ne passe que par le Manager. Tybor, lui, ne touche jamais aux cart
 
 Toutes les cartes héritent de la classe abstraite `Carte`. Les cartes qu’on pose sur le plateau (carte de départ, carte Ressource et carte Dorure) héritent de `CartePlacement`, qui contient les coins des deux faces et le centre de la carte. `CarteObjectif` hérite directement de `Carte`, car on ne la pose jamais sur le plateau.
 
-Pour les coins, nous avons fait une classe fille par position : `CoinHG`, `CoinHD`, `CoinBG`, `CoinBD`, et `Milieu` pour le centre. Nous avons fait ce choix au moment du compte rendu 3 : chaque coin s’affiche différemment selon sa position, et le plateau a besoin de savoir de quel côté de la carte il se trouve (nous utilisons `dynamic_cast` pour ça). Un coin peut contenir une ressource, un objet, rien du tout, ou être caché. Nous avons considéré que le milieu d'une carte héritait de la classe `Coin` à la différence que la classe `Milieu` ne possède pas l'attribut `recouvert` permettant de savoir si un coin (`CoinHG`, `CoinHD`, `CoinBG` ou `CoinBD`) est recouvert par un autre coin. L'attribut `recouvert` va se montrer important pour éviter d'empiler des cartes.
+Pour les coins, nous avons fait une classe fille par position : `CoinHG`, `CoinHD`, `CoinBG`, `CoinBD`, et `Milieu` pour le centre. Nous avons fait ce choix au moment du compte rendu 3 : chaque coin s’affiche différemment selon sa position, et le plateau a besoin de savoir de quel côté de la carte il se trouve (nous utilisons `dynamic_cast` pour ça). Un coin peut contenir une ressource, un objet, rien du tout, ou être caché. Nous avons fait hériter le centre d'une carte (Milieu) de Coin, pour pouvoir le ranger dans la même matrice que les coins. Il n'y a pas d'attribut « recouvert » : quand une carte en recouvre une autre, la case du plateau pointe simplement vers le coin de la nouvelle carte. C'est donc la matrice qui sait ce qui est visible, et comme le centre d'une carte n'est jamais recouvert, deux cartes ne peuvent pas s'empiler.
 
 Pour les points, nous avions un vrai problème : les Dorures et les objectifs rapportent des points de façons très différentes (points fixes, points par objet visible, par coin recouvert, par motif de cartes…). Au lieu d’écrire une longue suite de `if` dans le Manager, nous avons créé une classe abstraite `ConditionScore` avec une méthode virtuelle pure `calculerPoints(plateau)`. Chaque façon de compter devient une classe fille :
 
-- `ConditionScoreDirect` : des points fixes obtenus au moment de poser la carte;
+- `ConditionScoreDirect` : des points fixes, obtenus au moment de poser la carte ;
 - `ConditionScoreRessource` : des points par groupe de ressources ou d’objets visibles, par exemple 2 points par plume ;
 - `ConditionScoreRecouvrement` : 2 points par coin recouvert ;
 - `ConditionScoreMotif` : des points par motif de cartes de couleur, comme une diagonale ou un L.
@@ -365,7 +365,7 @@ Ulysse a réécrit le Manager les 12 et 14 décembre, après une première versi
 
 ### 5.2 Ce qui ne s’est pas passé comme prévu
 
-- **La base de données** prévue aux comptes rendus 1 et 3 n’a pas été faite : les cartes sont créées directement dans `Jeu`. Nous avons préféré assurer une partie jouable et le format de fichier aurait dû être figé avant les classes Carte et Coin, qui ont changé jusqu'à la mi-décembre. Encore une fois, sans raison particulière de changer les cartes nous avons concentrer nos efforts ailleurs.
+- **La base de données** prévue aux comptes rendus 1 et 3 n’a pas été faite : les cartes sont créées directement dans `Jeu`. Nous avons préféré assurer une partie jouable et le format de fichier aurait dû être figé avant les classes Carte et Coin, qui ont changé jusqu'à la mi-décembre. Encore une fois, sans raison particulière de changer les cartes nous avons concentré nos efforts ailleurs.
 - **Le plateau** nous a pris beaucoup plus de temps que prévu : pour le coder, il a fallu revoir les classes `Coin` et `Carte`.
 - **Le mode solo** s’est fait en deux temps : Tybor tout seul en novembre, puis intégré au jeu en décembre. Ça nous a permis d’avancer en parallèle.
 - **L’intégration** est arrivée tard. Les modules ont longtemps été développés chacun de leur côté, et la première partie complète en console date de décembre, alors que nous la visions pour le compte rendu 3.
