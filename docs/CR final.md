@@ -84,15 +84,23 @@ L’interface ne passe que par le Manager. Tybor, lui, ne touche jamais aux cart
 
 Toutes les cartes héritent de la classe abstraite `Carte`. Les cartes qu’on pose sur le plateau (carte de départ, carte Ressource et carte Dorure) héritent de `CartePlacement`, qui contient les coins des deux faces et le centre de la carte. `CarteObjectif` hérite directement de `Carte`, car on ne la pose jamais sur le plateau.
 
-Pour les coins, nous avons fait une classe fille par position : `CoinHG`, `CoinHD`, `CoinBG`, `CoinBD`, et `Milieu` pour le centre. Nous avons fait ce choix au moment du compte rendu 3 : chaque coin s’affiche différemment selon sa position, et le plateau a besoin de savoir de quel côté de la carte il se trouve (nous utilisons `dynamic_cast` pour ça). Un coin peut contenir une ressource, un objet, rien du tout, ou être caché.
+Pour les coins, nous avons fait une classe fille par position : `CoinHG`, `CoinHD`, `CoinBG`, `CoinBD`, et `Milieu` pour le centre. Nous avons fait ce choix au moment du compte rendu 3 : chaque coin s’affiche différemment selon sa position, et le plateau a besoin de savoir de quel côté de la carte il se trouve (nous utilisons `dynamic_cast` pour ça). Un coin peut contenir une ressource, un objet, rien du tout, ou être caché. Nous avons considéré que le milieu d'une carte héritait de la classe `Coin` à la différence que la classe `Milieu` ne possède pas l'attribut `recouvert` permettant de savoir si un coin (`CoinHG`, `CoinHD`, `CoinBG` ou `CoinBD`) est recouvert par un autre coin. L'attribut `recouvert` va se montrer important pour éviter d'empiler des cartes.
 
 Pour les points, nous avions un vrai problème : les Dorures et les objectifs rapportent des points de façons très différentes (points fixes, points par objet visible, par coin recouvert, par motif de cartes…). Au lieu d’écrire une longue suite de `if` dans le Manager, nous avons créé une classe abstraite `ConditionScore` avec une méthode virtuelle pure `calculerPoints(plateau)`. Chaque façon de compter devient une classe fille :
 
-- `ConditionScoreDirect` : des points fixes ;
+- `ConditionScoreDirect` : des points fixes obtenus au moment de poser la carte;
 - `ConditionScoreRessource` : des points par groupe de ressources ou d’objets visibles, par exemple 2 points par plume ;
 - `ConditionScoreRecouvrement` : 2 points par coin recouvert ;
 - `ConditionScoreMotif` : des points par motif de cartes de couleur, comme une diagonale ou un L.
+  
+<p align="center"><img width="1550" height="427" alt="image" src="https://github.com/user-attachments/assets/84c17ec5-4e71-4539-a279-8620ceda5f8c" /></p>
 
+La `ConditionScoreMotif` s'est avéré la plus complique à implémenter. Nous avons choisi de penser en terme d'indices. 
+`ConditionScoreMotif` sert aux objectifs du type « des cartes de telles couleurs, disposées de telle façon ». Elle cherche un dessin dans la matrice du Plateau et attribue des points pour ce qu'elle trouve.
+Elle comporte comme attribut : 
+- `coeff_points` (hérité de ConditionScore) sont les points obtenus pour un motif.
+- `indicesMotif` contient les décalages {ligne, colonne} des autres cartes par rapport à une carte de départ du motif (l'ancre) ou plus précisément par rapport au CoinHG de la carte de départ du motif. La carte de départ de motif est la carte qui sera parcouru en premier lors d'un parcours de haut en bas des coins du plateau.
+couleurs contient la couleur attendue pour l'ancre, puis pour chaque décalage, dans le même ordre.
 Une Dorure ou un objectif garde juste un pointeur vers sa condition et lui demande ses points. Grâce au polymorphisme, c’est la bonne version de `calculerPoints` qui est appelée. C’est le design pattern Stratégie vu en cours.
 
 <p align="center"><img src="figure1-cartes-conditions.png" width="700" alt="Hiérarchie des cartes et des conditions de score"></p>
