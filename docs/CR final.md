@@ -134,7 +134,7 @@ ConditionScoreMotif(2, {{2,2}, {4,4}}, {Vert, Vert, Vert});
 
 Le premier paramètre donne les points d'un motif. Le deuxième donne la position des deux autres cartes par rapport à l'ancre : la deuxième est 2 lignes plus bas et 2 colonnes à droite, la troisième 4 lignes plus bas et 4 colonnes à droite. Le troisième donne la couleur des trois cartes, en commençant par l'ancre.
 
-<p align="center"><img width="993" height="662" alt="Carte objectif diagonale de trois cartes vertes" src="https://github.com/user-attachments/assets/1ca36fc3-93ed-4533-8487-026acb158033" /></p>
+<p align="center"><img width="700" height="300" alt="Carte objectif diagonale de trois cartes vertes" src="https://github.com/user-attachments/assets/1ca36fc3-93ed-4533-8487-026acb158033" /></p>
 <p align="center"><em>Figure 3 – Carte objectif du jeu correspondant à cette ConditionScoreMotif</em></p>
 
 **Le plateau.** Pour bien comprendre le comptage, on pose **quatre** cartes vertes `A`, `B`, `C` et `E` en diagonale, à partir de la carte de départ `d` (la lettre D désigne déjà son centre). Les majuscules sont les centres des cartes, les minuscules leurs coins visibles et `.` une case vide.
@@ -170,7 +170,6 @@ Le joueur marque donc **2 points** : un seul motif est comptabilisé.
 **Pourquoi pas deux motifs ?** Les cartes `B`, `C` et `E` forment elles aussi une diagonale verte. Cependant, `B` et `C` appartiennent déjà au motif commencé en `A`, et une carte ne peut servir qu'une fois pour un même objectif. Sans ce marquage, le programme compterait 4 points au lieu de 2.
 
 Il faudrait **six** cartes vertes en diagonale pour obtenir deux motifs distincts, et donc 4 points.
-
 
                       
 **Quand les points sont comptés.** Les points d’une Dorure sont calculés juste après sa pose : son propre objet compte donc, et un objet ajouté plus tard ne rapporte rien de plus, comme dans la règle. Les points des objectifs ne sont comptés qu’une fois, à la fin de la partie.
