@@ -8,6 +8,7 @@ char symbole(const RessourceType& ressource) {
         case RessourceType::Loup : return 'L';
         case RessourceType::Encrier : return 'E';
         case RessourceType::Manuscrit : return 'M';
+        case RessourceType::Plume : return 'P';
         case RessourceType::Vide : return ' ';
         default: return 'X';
     }
