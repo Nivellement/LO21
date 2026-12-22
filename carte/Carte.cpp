@@ -158,6 +158,20 @@ void CartePlacement::afficherVerso(std::ostream& f) const {
 // Recto : les coins imprimes ; verso : 4 coins vides et la ressource de la couleur au centre
 CarteRessource::CarteRessource(int i, const Couleur& c, RessourceType rhg, RessourceType rhd, RessourceType rbg, RessourceType rbd,
          size_t pts) : CartePlacement(i, c, RessourceType::Vide, RessourceType::Vide,RessourceType::Vide, RessourceType::Vide, rhg, rhd, rbg, rbd, {ressourceCentre(c)}, {}, pts) {}
+// Points d'une Dorure en 6 caracteres : "3 pts", "1/P" (1 point par plume) ou "2/coin"
+static std::string textePoints(const ConditionScore& c) {
+    std::string s = std::to_string(c.getCoeffPoints());
+    if (const ConditionScoreRessource* r = dynamic_cast<const ConditionScoreRessource*>(&c)) {
+        s += "/";
+        for (RessourceType x : r->getConditionRessource()) s += symbole(x);
+    }
+    else if (dynamic_cast<const ConditionScoreRecouvrement*>(&c) != nullptr)
+        s += "/coin";
+    else
+        s += " pts";
+    while (s.size() < 6) s += ' ';
+    return s;
+}
 
 void CarteDorure::afficherRecto(std::ostream &f) const {
     recto[0]->print(f);
@@ -186,21 +200,6 @@ void CarteDorure::afficherRecto(std::ostream &f) const {
     recto[2]->print(f);
     recto[3]->print(f);
 }
-// Points d'une Dorure en 6 caracteres : "3 pts", "1/P" (1 point par plume) ou "2/coin"
-static std::string textePoints(const ConditionScore& c) {
-    std::string s = std::to_string(c.getCoeffPoints());
-    if (const ConditionScoreRessource* r = dynamic_cast<const ConditionScoreRessource*>(&c)) {
-        s += "/";
-        for (RessourceType x : r->getConditionRessource()) s += symbole(x);
-    }
-    else if (dynamic_cast<const ConditionScoreRecouvrement*>(&c) != nullptr)
-        s += "/coin";
-    else
-        s += " pts";
-    while (s.size() < 6) s += ' ';
-    return s;
-}
-
 void CarteDorure::afficherVerso(std::ostream &f) const {
     verso[0]->print(f);
     verso[1]->print(f);
