@@ -101,7 +101,7 @@ Toutes les cartes sont créées une seule fois dans la classe `Jeu`, qui les dé
 
 **Comment chaque condition calcule ses points.**
 
-<p align="center"><img width="1550" height="427" alt="image" src="https://github.com/user-attachments/assets/e389d989-0538-4c79-a86c-a18739797ce1" /></p>
+<p align="center"><img width="700" height="250" alt="image" src="https://github.com/user-attachments/assets/e389d989-0538-4c79-a86c-a18739797ce1" /></p>
 <p align="center"><em>Figure 2 – UML et hiérarchie des conditions de score</em></p>
 
 
