@@ -93,15 +93,6 @@ Pour les points, nous avions un vrai problème : les Dorures et les objectifs ra
 - `ConditionScoreRecouvrement` : 2 points par coin recouvert ;
 - `ConditionScoreMotif` : des points par motif de cartes de couleur, comme une diagonale ou un L.
   
-<p align="center"><img width="1550" height="427" alt="image" src="https://github.com/user-attachments/assets/84c17ec5-4e71-4539-a279-8620ceda5f8c" /></p>
-
-La `ConditionScoreMotif` s'est avéré la plus complique à implémenter. Nous avons choisi de penser en terme d'indices. 
-`ConditionScoreMotif` sert aux objectifs du type « des cartes de telles couleurs, disposées de telle façon ». Elle cherche un dessin dans la matrice du Plateau et attribue des points pour ce qu'elle trouve.
-Elle comporte comme attribut : 
-- `coeff_points` (hérité de ConditionScore) sont les points obtenus pour un motif.
-- `indicesMotif` contient les décalages {ligne, colonne} des autres cartes par rapport à une carte de départ du motif (l'ancre) ou plus précisément par rapport au CoinHG de la carte de départ du motif. La carte de départ de motif est la carte qui sera parcouru en premier lors d'un parcours de haut en bas des coins du plateau.
-couleurs contient la couleur attendue pour l'ancre, puis pour chaque décalage, dans le même ordre.
-Une Dorure ou un objectif garde juste un pointeur vers sa condition et lui demande ses points. Grâce au polymorphisme, c’est la bonne version de `calculerPoints` qui est appelée. C’est le design pattern Stratégie vu en cours.
 
 <p align="center"><img src="figure1-cartes-conditions.png" width="700" alt="Hiérarchie des cartes et des conditions de score"></p>
 <p align="center"><em>Figure 1 – Hiérarchie des cartes et des conditions de score</em></p>
@@ -110,11 +101,27 @@ Toutes les cartes sont créées une seule fois dans la classe `Jeu`, qui les dé
 
 **Comment chaque condition calcule ses points.**
 
+<p align="center"><img width="1550" height="427" alt="image" src="https://github.com/user-attachments/assets/e389d989-0538-4c79-a86c-a18739797ce1" /></p>
+<p align="center"><em>Figure 2 – UML et hiérarchie des conditions de score</em></p>
+
+
 - `ConditionScoreDirect` renvoie simplement son nombre de points.
 - `ConditionScoreRessource` regarde, pour chaque ressource demandée, combien de fois on peut la fournir avec ce qui est visible sur le plateau (nombre visible divisé par nombre demandé). Le nombre de lots complets est le plus petit de ces résultats, et on le multiplie par les points de la carte. Par exemple, pour l’objectif « 3 points par lot plume + encrier + manuscrit », avec 3 plumes, 2 encriers et 4 manuscrits, on a 2 lots, donc 6 points.
 - `ConditionScoreRecouvrement` multiplie ses points par le nombre de coins que la carte qu’on vient de poser a recouverts. C’est le plateau qui compte ces coins au moment de la pose.
 - `ConditionScoreMotif` parcourt tous les centres de cartes du plateau. Pour chaque centre de la bonne couleur, elle regarde si les autres cartes du motif sont aux bons décalages, par exemple (2, 2) pour la carte suivante d’une diagonale. Une carte déjà utilisée dans un motif est marquée, pour qu’elle ne compte pas deux fois pour le même objectif.
 
+La `ConditionScoreMotif` s'est avéré la plus compliqué à implémenter. Nous avons choisi de penser en terme d'indices. 
+`ConditionScoreMotif` sert aux objectifs du type « des cartes de telles couleurs, disposées de telle façon ». Elle cherche un dessin dans la matrice du Plateau et attribue des points pour ce qu'elle trouve.
+Elle comporte comme attribut : 
+- `coeff_points` (hérité de ConditionScore) sont les points obtenus pour un motif.
+- `indicesMotif` contient les décalages {ligne, colonne} des autres cartes par rapport à une carte de départ du motif (l'ancre) ou plus précisément par rapport au CoinHG de la carte de départ du motif. La carte de départ de motif est la carte qui sera parcouru en premier lors d'un parcours du plateau. Ainsi la carte d'ancrage sera la carte la plus haute du motif et la plus a gauche lorsque deux cartes se trouve au même niveau. 
+- couleurs contient la couleur attendue pour l'ancre, puis pour chaque décalage, dans le même ordre.
+Une Dorure ou un objectif garde juste un pointeur vers sa condition et lui demande ses points. Grâce au polymorphisme, c’est la bonne version de `calculerPoints` qui est appelée. C’est le design pattern Stratégie vu en cours.
+
+
+Voici un exemple d'une condition de score qui représente une diagonale de trois cartes rouges valant 2 points :
+                      ConditionScoreMotif(2, {{2,2}, {4,4}}, {Rouge, Rouge, Rouge});
+                      
 **Quand les points sont comptés.** Les points d’une Dorure sont calculés juste après sa pose : son propre objet compte donc, et un objet ajouté plus tard ne rapporte rien de plus, comme dans la règle. Les points des objectifs ne sont comptés qu’une fois, à la fin de la partie.
 
 ### 3.3 Le plateau
@@ -178,7 +185,7 @@ Avec ce découpage, nous avons pu coder et tester Tybor tout seul, avant que le 
 - **Ordre des colonnes.** Tybor joue la colonne de gauche, puis celle de droite : une carte prise à gauche peut donc déjà lui servir à droite.
 - **Fin de partie.** Tybor peut lui aussi déclencher la fin, s’il atteint 20 points ou s’il n’y a plus de cartes à prendre.
 <p align="center"><img src="figure2-manager-ia.png" width="700" alt="Manager, modes de jeu et IA"></p>
-<p align="center"><em>Figure 2 – Manager, modes de jeu et IA (italique : classe abstraite, triangle : héritage, flèche : association)</em></p>
+<p align="center"><em>Figure 3 – Manager, modes de jeu et IA (italique : classe abstraite, triangle : héritage, flèche : association)</em></p>
 
 ### 3.7 Quelques choix d’implémentation
 
@@ -245,7 +252,7 @@ Le sujet cite un article de ludikbazar qui imagine une extension marine pour Cod
 **Le plateau marin et la zone profonde.** Les règles de pose sont les mêmes que sur le plateau normal : on peut réutiliser `Plateau` et en donner un deuxième à chaque joueur. Il faut juste ajouter dans `Coup` (la structure qui décrit un coup) le plateau visé. Pour la zone profonde, on crée `PlateauMarin`, fille de `Plateau`, qui ajoute ses propres conditions de pose. Pour ça, il faut d’abord rendre virtuelle la méthode `peutAjouterCarte` du plateau.
 
 <p align="center"><img src="figure3-extension-marine.png" width="700" alt="Classes à créer pour l'extension marine"></p>
-<p align="center"><em>Figure 3 – Classes à créer pour l'extension marine (en couleur : classes à créer)</em></p>
+<p align="center"><em>Figure 4 – Classes à créer pour l'extension marine (en couleur : classes à créer)</em></p>
 
 Le schéma montre qu’on ajoute surtout des classes filles de classes qui existent déjà. Les nouvelles ressources n’y apparaissent pas, puisque ce sont seulement de nouvelles valeurs de l’énumération.
 
