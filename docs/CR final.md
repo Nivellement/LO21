@@ -134,7 +134,7 @@ ConditionScoreMotif(2, {{2,2}, {4,4}}, {Vert, Vert, Vert});
 
 Le premier paramètre donne les points d'un motif. Le deuxième donne la position des deux autres cartes par rapport à l'ancre : la deuxième est 2 lignes plus bas et 2 colonnes à droite, la troisième 4 lignes plus bas et 4 colonnes à droite. Le troisième donne la couleur des trois cartes, en commençant par l'ancre.
 
-<p align="center"><img width="700" height="300" alt="Carte objectif diagonale de trois cartes vertes" src="https://github.com/user-attachments/assets/1ca36fc3-93ed-4533-8487-026acb158033" /></p>
+<p align="center"><img width="600" height="300" alt="Carte objectif diagonale de trois cartes vertes" src="https://github.com/user-attachments/assets/1ca36fc3-93ed-4533-8487-026acb158033" /></p>
 <p align="center"><em>Figure 3 – Carte objectif du jeu correspondant à cette ConditionScoreMotif</em></p>
 
 **Le plateau.** Pour bien comprendre le comptage, on pose **quatre** cartes vertes `A`, `B`, `C` et `E` en diagonale, à partir de la carte de départ `d` (la lettre D désigne déjà son centre). Les majuscules sont les centres des cartes, les minuscules leurs coins visibles et `.` une case vide.
